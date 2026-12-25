@@ -83,6 +83,7 @@ Secrets (Settings → Secrets and variables → Actions):
 | `VOICE_REF_B64` | Base64 of a 10-15 s clip of the voice (under GitHub's 48 KB secret limit) |
 | `VOICE_REF_TEXT` | Exact words of that clip, in Telugu script (the Voice check prints a draft) |
 | `VOICE_REF_B64_EXCITED`, `VOICE_REF_TEXT_EXCITED` (also `SURPRISED`, `CURIOUS`, `CALM`, `SERIOUS`) | Optional: a 10-15 s clip read in that mood, and its words |
+| `FREELLMAPI_BASE_URL`, `FREELLMAPI_API_KEY` | Optional: your self-hosted FreeLLMAPI (OpenAI-compatible, e.g. `https://host/v1`, model `auto`). Tried first by every text agent; if it is missing, down, slow (90 s) or refuses the key, the agents use the direct keys below |
 | `TAVILY_API_KEY` | Optional: extra news and research search |
 | `HF_TOKEN` | Hugging Face token with access to ai4bharat/IndicF5 |
 | `GROQ_API_KEY`, `NVIDIA_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, `MISTRAL_API_KEY`, `SAMBANOVA_API_KEY`, `GEMINI_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY` | Free model keys, same as guides; any missing one is skipped |

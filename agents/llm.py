@@ -26,6 +26,9 @@ from typing import Callable
 from . import budget, events, store
 
 ENDPOINTS = {
+    # Sathwik's self-hosted FreeLLMAPI: an OpenAI-compatible proxy over all his provider keys, tried first
+    # when FREELLMAPI_BASE_URL (e.g. https://host/v1) and FREELLMAPI_API_KEY are set; otherwise skipped.
+    "freellmapi": ("{freellm}/chat/completions", "FREELLMAPI_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
     "github": ("https://models.github.ai/inference/chat/completions", "GITHUB_MODELS_TOKEN"),
     "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
@@ -144,10 +147,25 @@ def _listed(provider: str) -> list[str]:
     return _list_cache[provider]
 
 
+def freellm_cfg() -> dict:
+    return {"model": "auto", "kinds": ["text", "critic"], "timeout": 90,
+            **(store.config()["models"].get("freellmapi") or {})}
+
+
+def _freellm_base() -> str:
+    base = os.environ.get("FREELLMAPI_BASE_URL", "").strip().rstrip("/")
+    if base.endswith("/chat/completions"):
+        base = base[: -len("/chat/completions")]
+    return base if re.match(r"^https?://[^/\s]+", base) else ""
+
+
 def allowed(kind: str) -> list[dict]:
     entries = store.config()["models"][kind]
     seen = {(e["provider"], e["model"]) for e in entries}
     out = []
+    fl = freellm_cfg()
+    if kind in fl["kinds"] and _freellm_base() and _token("freellmapi") and "freellmapi" not in _exhausted:
+        out.append({"provider": "freellmapi", "model": fl["model"]})  # first; any failure falls through below
     for e in entries:
         if not is_open(e["model"]):
             raise LLMError(f"{e['model']} is not an open-weight model; refusing to call it")
@@ -167,6 +185,8 @@ def allowed(kind: str) -> list[dict]:
 
 def _token(provider: str) -> str | None:
     if provider == "cloudflare" and not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+        return None
+    if provider == "freellmapi" and not _freellm_base():
         return None
     _, env = ENDPOINTS[provider]
     tok = os.environ.get(env)
@@ -208,7 +228,9 @@ def _post(url: str, token: str, body: dict, timeout: int = 180, extra: dict | No
 
 def _call(provider: str, model: str, messages: list, temperature: float, json_mode: bool) -> str:
     url, _ = ENDPOINTS[provider]
-    url = url.replace("{account}", os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
+    url = url.replace("{account}", os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")).replace("{freellm}", _freellm_base())
+    proxy = provider == "freellmapi"
+    timeout = int(freellm_cfg()["timeout"]) if proxy else 180
     extra = {"X-GitHub-Api-Version": "2022-11-28"} if provider == "github" else \
         {"HTTP-Referer": "https://github.com/dataaimentor/dataaitelugu-reels", "X-Title": "dataaitelugu agents"} if provider == "openrouter" else {}
     token = _token(provider)
@@ -230,9 +252,9 @@ def _call(provider: str, model: str, messages: list, temperature: float, json_mo
     global _last_usage
     _last_usage = None
     last = None
-    for attempt in range(4):
+    for attempt in range(2 if proxy else 4):
         try:
-            data = _post(url, token, body, extra=extra)
+            data = _post(url, token, body, timeout=timeout, extra=extra)
             usage = data.get("usage") or {}
             if isinstance(usage, dict) and usage.get("total_tokens"):
                 _last_usage = int(usage["total_tokens"])
@@ -251,6 +273,8 @@ def _call(provider: str, model: str, messages: list, temperature: float, json_mo
                 body.pop("response_format")  # some hosts reject JSON mode; prompt still demands JSON
                 continue
             if exc.code in (401, 402, 403, 404, 413):
+                if proxy and exc.code != 413:
+                    _exhausted.add(provider)  # wrong key or address: no point asking it again this run
                 break
             try:
                 ra = float(exc.headers.get("retry-after", "0") or 0)
@@ -261,6 +285,10 @@ def _call(provider: str, model: str, messages: list, temperature: float, json_mo
             time.sleep(ra or 4 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, LLMError, KeyError) as exc:
             last = LLMError(f"{provider}/{model}: {type(exc).__name__}: {exc}")
+            if proxy and isinstance(exc, (urllib.error.URLError, TimeoutError)):
+                _exhausted.add(provider)  # proxy down or too slow: use the direct keys for the rest of the run
+                print("[llm] FreeLLMAPI unreachable; using the direct provider keys for this run", flush=True)
+                break
             time.sleep(3 * (attempt + 1))
     raise last or LLMError("unknown failure")
 

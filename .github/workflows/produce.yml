@@ -27,6 +27,9 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: "1"
+  # Optional self-hosted FreeLLMAPI proxy, tried before the direct keys (agents/llm.py)
+  FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL || vars.FREELLMAPI_BASE_URL }}
+  FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
   GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
   GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
