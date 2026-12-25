@@ -564,6 +564,10 @@ class VoiceLikeHimTests(TempState):
         self.assertFalse(ok)
         self.assertGreater(d["pitch_shift_st"], 4)
         self.assertEqual(video_qa.like_reference(None, ref, a)[0], True)
+        r = video_qa.Report()
+        r.add("voice_like_him", ok, d, category="audio")
+        import json
+        json.dumps(r.checks)  # numpy bools must not break the QA report
 
     def test_calm_punctuation_and_soft_moods(self):
         self.assertLess(tts.MOOD["excited"][0], 1.05)

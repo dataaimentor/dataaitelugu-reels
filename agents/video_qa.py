@@ -74,6 +74,7 @@ class Report:
 
     def add(self, name: str, ok: bool, detail, category: str = "render", skipped: bool = False,
             advisory: bool = False):
+        ok = bool(ok)  # numpy comparisons give numpy bools, which json cannot write
         self.checks.append({"check": name, "ok": ok, "skipped": skipped, "advisory": advisory, "detail": detail})
         if not ok and not skipped and not advisory:
             self.issues.append({"check": name, "category": category, "detail": detail})
