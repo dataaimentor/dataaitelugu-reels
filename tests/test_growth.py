@@ -528,3 +528,16 @@ class BrandTests(TempState):
         with mock.patch.object(LM, "_logo_jpeg_hex", lambda size=360: None):
             plain = LM.build_pdf("T", "S", [("P", ["x"])], "K")
         self.assertNotIn(b"/Logo", plain)
+
+
+class SampleReelScriptTests(TempState):
+    def test_sample_scenes_pass_the_script_checks(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("sample_reel", Path(__file__).resolve().parents[1] / "scripts" / "sample_reel.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        from engine import tinglish as TG
+        for s in [mod.HOOK] + mod.SCENES:
+            TG.check_say(s["say"], s["type"])
+        scriptwriter.check_extras(mod.SCENES, {"key_points": []})
+        self.assertGreaterEqual(len({s.get("emotion") for s in [mod.HOOK] + mod.SCENES}), 3)

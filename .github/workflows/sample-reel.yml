@@ -1,0 +1,58 @@
+name: Sample reel (not posted)
+
+# Manual: renders one 10-second reel through the real renderer in your cloned voice
+# (IndicF5 + the VOICE_REF_B64 secret), runs Video QA and attaches the MP4 to the run.
+# Posts nothing. Open the finished run and download "sample-reel" under Artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: "Voice order (indicf5 = your voice only; indicf5,kokoro = fall back to Kokoro)"
+        default: indicf5
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      AGENT_LLM: fake
+      AGENT_OUT: out
+      VOICE_ENGINES: ${{ inputs.voices || 'indicf5' }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+      VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr ffmpeg inkscape gimp >/dev/null
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - uses: ./.github/actions/voice-setup
+      - name: Render the sample
+        run: |
+          [ -n "$VOICE_REF_B64" ] || echo "::warning::VOICE_REF_B64 is not set, so this cannot be your voice"
+          python scripts/sample_reel.py samples
+      - name: Summary
+        if: always()
+        run: |
+          [ -f samples/sample-report.json ] || exit 0
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("samples/sample-report.json"))
+          print(f"**Voice:** {d['voice_engine']}  **Length:** {d['duration_sec']} s  **QA approved:** {d['approved']}\n")
+          print("| Check | OK | Detail |\n|---|---|---|")
+          for c in d["checks"]:
+              print(f"| {c['check']} | {'skipped' if c['skipped'] else c['ok']} | {str(c['detail'])[:90]} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sample-reel, path: samples/, retention-days: 14, if-no-files-found: ignore }
