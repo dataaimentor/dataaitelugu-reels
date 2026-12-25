@@ -3,7 +3,21 @@
     "handle": "@dataaitelugu",
     "spoken_name": "Data A.I. Telugu",
     "logo": "assets/logo.png",
-    "language": "Tinglish: Telugu explanations, English terms and on-screen text"
+    "language": "Tinglish: Telugu explanations, English terms and on-screen text",
+    "palette_hues": [
+      {
+        "base": 221,
+        "accent_offset": 37
+      },
+      {
+        "base": 258,
+        "accent_offset": 323
+      }
+    ],
+    "colors": {
+      "navy": "#000f30",
+      "violet": "#3800c0"
+    }
   },
   "schedule": {
     "posts_per_day": 2,

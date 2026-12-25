@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from engine import design as D
 
-from . import series, lead_magnet, llm, prompts
+from . import lead_magnet, llm, prompts, series, store
 from .curriculum import need
 
 SYSTEM = ("You are an art director for a technical education channel on Instagram Reels. You design clean, "
@@ -93,6 +93,10 @@ def direct(lesson: dict, script_scenes: list[dict], lane: dict, recent: list[dic
     if "contrast" in feedback or "caption" in feedback:
         design["caption_style"] = "block" if design["caption_style"] != "block" else "lower"
     design, changes = D.enforce_variety(design, recent, seed)
+    hues = (store.config().get("brand") or {}).get("palette_hues") or []
+    if hues:  # the channel's own colours (logo navy and violet); everything else still varies
+        design, more = D.apply_brand_hues(design, recent, hues, seed)
+        changes += more
     design["palette"] = D.build_palette(design["base_hue"], design["mood"], design["accent_offset"], min_contrast)
     worst = min(design["palette"]["checks"].values())
     need(worst >= min_contrast, f"palette contrast {worst} below {min_contrast}")
