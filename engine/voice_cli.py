@@ -81,7 +81,7 @@ def indicf5(jobs: list[dict], ref: Path, ref_text: str, budget: float) -> None:
     ref_text = ref_text.strip() or transcribe(ref)
     if len(ref_text.split()) < 3:
         raise RuntimeError("could not get the reference clip's words (set VOICE_REF_TEXT)")
-    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True)
+    model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
     for n, job in enumerate(jobs):
         pieces = []
         for sent in sentences(job["text"]):
