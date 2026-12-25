@@ -1,0 +1,36 @@
+name: Sample reel (not posted)
+on:
+  push:
+    branches: [sample-reel]
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AGENT_LLM: fake
+      AGENT_OUT: out
+      VOICE_ENGINES: kokoro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr ffmpeg inkscape gimp >/dev/null
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - name: Render the sample
+        run: python scripts/sample_reel.py samples
+      - name: Save it on the sample-output branch
+        if: always()
+        run: |
+          set -e
+          [ -d samples ] || exit 0
+          git config user.name dataaitelugu-bot && git config user.email noreply@anthropic.com
+          git checkout --orphan sample-output
+          git rm -rq --cached . && find . -mindepth 1 -maxdepth 1 ! -name samples ! -name .git -exec rm -rf {} +
+          git add samples && git commit -qm "Sample reel ${GITHUB_SHA::7}" && git push -f origin sample-output
