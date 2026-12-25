@@ -15,7 +15,7 @@ spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph A
 | Scriptwriter | Beat-by-beat script. Every line twice: `narration` (Roman Tinglish, the captions) and `say` (Telugu script, for the voice) |
 | Hook Specialist | 12 openings across 18 hook patterns from the playbook, scored, deduplicated; Day N/100 badge on challenge covers |
 | Art Director | Visual brief and design spec; all on-screen text in English |
-| Video Producer | Voice (IndicF5 → Chatterbox → Kokoro) + varied human pauses + self-made BGM and sound cues + Playwright frames + FFmpeg → 1080×1920 MP4 |
+| Video Producer | Voice (IndicF5 in your voice → Kokoro) + varied human pauses + self-made BGM and sound cues + Playwright frames + FFmpeg → 1080×1920 MP4 |
 | Video QA | Layout, frames, logo, OCR, loudness, speech length per scene, natural delivery (pitch movement, pauses), BGM under the voice, Telugu transcript (advisory), vision review |
 | Publisher | Next approved reel → Meta Graph API → Instagram; keeps a copy in `archive/` |
 | DM responder | Sends the reel's free PDF to anyone who comments its keyword |
@@ -40,7 +40,7 @@ Add accounts to learn from in `config/trend_accounts.json` (needs a `unified_log
 ## Sound and expression
 
 - Every scene has a mood (`excited`, `surprised`, `curious`, `calm`, `serious`); the script must use
-  at least two. Kokoro's pace, Chatterbox's emotion setting and every engine's pace and loudness follow it.
+  at least two. Kokoro's pace and every engine's pace and loudness follow it.
   IndicF5 copies the delivery of its reference clip, so optional per-mood clips
   (`VOICE_REF_B64_EXCITED` + `VOICE_REF_TEXT_EXCITED`, and so on) make an excited line sound excited.
   Video QA measures the loudness movement (`voice_expressive`, advisory) besides pitch and pauses.
@@ -61,11 +61,10 @@ Add accounts to learn from in `config/trend_accounts.json` (needs a `unified_log
 
 ## Voice (`engine/tts.py`, `engine/voice_cli.py`)
 
-One engine per reel, the first that voices every scene:
+One engine per reel, the first that voices every scene (Chatterbox was removed: it did not sound like him):
 
 1. **IndicF5** (AI4Bharat, MIT, gated on Hugging Face) reads `say` in the reference voice.
-2. **Chatterbox** (Resemble AI, MIT) reads the Roman line; an English model, so Telugu words get an accent.
-3. **Kokoro** (Apache-2.0) reads `say` through espeak-ng Telugu phonemes with a Hindi voice.
+2. **Kokoro** (Apache-2.0) reads `say` through espeak-ng Telugu phonemes with a Hindi voice.
 
 `VOICE_ENGINES` (variable) changes the order. The reference clip comes from the
 `VOICE_REF_B64` secret and its exact words from `VOICE_REF_TEXT`; swap both to change the voice.

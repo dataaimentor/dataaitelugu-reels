@@ -1,6 +1,6 @@
 name: Voice check
 
-# Manual: voices two Tinglish sample lines with IndicF5, Chatterbox and Kokoro,
+# Manual: voices two Tinglish sample lines with IndicF5 and Kokoro,
 # transcribes the reference clip (to fill VOICE_REF_TEXT) and every result back,
 # and uploads the WAVs to listen to. Posts nothing.
 on:
@@ -18,7 +18,6 @@ jobs:
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
       VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
       VOICE_INDICF5: ${{ vars.VOICE_INDICF5 || 'on' }}
-      VOICE_CHATTERBOX: ${{ vars.VOICE_CHATTERBOX || 'on' }}
       AGENT_OUT: out
     steps:
       - uses: actions/checkout@v4

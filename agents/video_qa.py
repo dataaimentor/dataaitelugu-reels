@@ -247,8 +247,8 @@ def check_voice(meta: dict, plan: dict, cfg: dict, r: Report) -> None:
         hyp = [t for s in segs for t in re.findall(r"[a-z0-9']+", s.text.lower())]
         ref = [w for sc in plan["scenes"] for w in norm_words(sc["narration"])]
         score = wer(ref, hyp)
-        # Chatterbox reads Roman Tinglish with an English model; Whisper's English
-        # cannot spell Telugu words, so this is a record, never a gate.
+        # An engine that reads the Roman line is judged by English words; Whisper's
+        # English cannot spell Telugu words, so this is a record, never a gate.
         r.add("voice_matches_script", True, {"wer": round(score, 3), "engine": engine, "note": "advisory"},
               category="audio", advisory=True)
     r.add("scene_sync", True, "skipped: Telugu speech has no reliable word timestamps", category="audio",

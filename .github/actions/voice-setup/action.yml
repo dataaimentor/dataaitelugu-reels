@@ -1,8 +1,7 @@
 name: Install the Telugu voices
 description: >-
-  IndicF5 (AI4Bharat) and Chatterbox (Resemble AI) in their own venvs, because they pin
-  torch/numpy versions that clash with Kokoro in the main env. Exports VOICE_INDICF5_PYTHON
-  and VOICE_CLONE_PYTHON when an install works; engine/tts.py skips an engine that is missing
+  IndicF5 (AI4Bharat) in its own venv, because it pins torch/numpy versions that clash
+  with Kokoro in the main env. Exports VOICE_INDICF5_PYTHON when the install works; engine/tts.py skips an engine that is missing
   and the next one speaks. IndicF5 is gated on Hugging Face: HF_TOKEN must have access.
 runs:
   using: composite
@@ -11,7 +10,6 @@ runs:
       with:
         path: |
           ~/venv-indicf5
-          ~/venv-chatterbox
           ~/.cache/huggingface
         key: telugu-voices-v1-py311
     - name: IndicF5 venv
@@ -24,23 +22,8 @@ runs:
           "$HOME/venv-indicf5/bin/pip" install -q --upgrade pip
           "$HOME/venv-indicf5/bin/pip" install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           "$HOME/venv-indicf5/bin/pip" install -q "git+https://github.com/ai4bharat/IndicF5.git" faster-whisper soundfile \
-            || echo "::warning::IndicF5 install failed; Chatterbox or Kokoro will speak"
+            || echo "::warning::IndicF5 install failed; Kokoro will speak"
         fi
         if "$HOME/venv-indicf5/bin/python" -c "import f5_tts, transformers, faster_whisper" 2>/dev/null; then
           echo "VOICE_INDICF5_PYTHON=$HOME/venv-indicf5/bin/python" >> "$GITHUB_ENV"
-        fi
-    - name: Chatterbox venv
-      shell: bash
-      run: |
-        if [ "${VOICE_CHATTERBOX:-on}" = "off" ]; then echo "Chatterbox off (VOICE_CHATTERBOX=off)"; exit 0; fi
-        if ! "$HOME/venv-chatterbox/bin/python" -c "import chatterbox" 2>/dev/null; then
-          rm -rf "$HOME/venv-chatterbox"
-          python -m venv "$HOME/venv-chatterbox"
-          "$HOME/venv-chatterbox/bin/pip" install -q --upgrade pip
-          "$HOME/venv-chatterbox/bin/pip" install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          "$HOME/venv-chatterbox/bin/pip" install -q chatterbox-tts==0.1.7 soundfile \
-            || echo "::warning::Chatterbox install failed; Kokoro will speak"
-        fi
-        if "$HOME/venv-chatterbox/bin/python" -c "import chatterbox" 2>/dev/null; then
-          echo "VOICE_CLONE_PYTHON=$HOME/venv-chatterbox/bin/python" >> "$GITHUB_ENV"
         fi

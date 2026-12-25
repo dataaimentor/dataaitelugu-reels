@@ -1,4 +1,4 @@
-"""Deterministic reel renderer: Telugu voice-over (IndicF5 / Chatterbox / Kokoro) + Playwright frames + FFmpeg.
+"""Deterministic reel renderer: Telugu voice-over (IndicF5 / Kokoro) + Playwright frames + FFmpeg.
 
 The page (engine/template.html) draws each frame from the design spec; the
 renderer also probes the live DOM at the end of every scene so the QA agent

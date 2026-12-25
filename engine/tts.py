@@ -1,13 +1,11 @@
 """Voice-over on CPU, open models only, no cloud TTS.
 
 The reel voice is chosen once per reel, walking config models.tts.engines
-(default IndicF5 -> Chatterbox -> Kokoro), so one reel never switches voice
+(default IndicF5 -> Kokoro), so one reel never switches voice
 half way:
 
   indicf5     AI4Bharat IndicF5 in its own venv (VOICE_INDICF5_PYTHON), reading
               each scene's Telugu-script `say` line in the cloned reference voice.
-  chatterbox  Resemble AI Chatterbox in its own venv (VOICE_CLONE_PYTHON), reading
-              the Roman Tinglish `narration` (English model: Telugu words get an accent).
   kokoro      Kokoro-82M in this env, reading `say` through espeak-ng's Telugu
               phonemes with a Hindi voice (Kokoro has no Telugu voice of its own).
 
@@ -168,7 +166,7 @@ def ambient_bed(seconds: float, seed: int) -> np.ndarray:
 # --- Telugu voice chain -------------------------------------------------------
 
 
-ENGINES = ("indicf5", "chatterbox", "kokoro")
+ENGINES = ("indicf5", "kokoro")  # Chatterbox was dropped: it did not sound like him (his call, Dec 25)
 CLI = Path(__file__).with_name("voice_cli.py")
 CLEAN_FILTER = ("highpass=f=80,lowpass=f=9000,afftdn=nr=14:nf=-50:tn=1,"
                 "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:"
@@ -194,21 +192,22 @@ def engine_order(cfg: dict | None = None) -> list[str]:
     cfg = cfg if cfg is not None else tts_cfg()
     raw = os.environ.get("VOICE_ENGINES", "").strip()
     order = [e.strip() for e in raw.split(",")] if raw else list(cfg.get("engines") or ENGINES)
-    return [e for e in dict.fromkeys(order) if e in ENGINES]
+    kept = [e for e in dict.fromkeys(order) if e in ENGINES]
+    return kept or list(ENGINES)  # an old list naming only removed engines still gets a voice
 
 
 def engine_text(engine: str, scene: dict) -> str:
-    """The line an engine reads: Telugu script for IndicF5/Kokoro, Roman Tinglish for Chatterbox."""
+    """The line an engine reads: the Telugu-script `say` line (IndicF5 and Kokoro)."""
     if engine in ("indicf5", "kokoro"):
         say = str(scene.get("say") or "").strip()
         if not say:
             raise VoiceError(f"{engine} needs the Telugu-script 'say' line, and this scene has none")
         return say
-    return spoken(str(scene.get("narration") or ""))
+    raise VoiceError(f"unknown voice engine {engine}")
 
 
 def venv_python(engine: str) -> str | None:
-    var = {"indicf5": "VOICE_INDICF5_PYTHON", "chatterbox": "VOICE_CLONE_PYTHON"}.get(engine)
+    var = {"indicf5": "VOICE_INDICF5_PYTHON"}.get(engine)
     py = os.environ.get(var or "", "").strip()
     return py if py and Path(py).exists() else None
 

@@ -28,7 +28,7 @@ jobs:
   render-smoke:
     # Full reel through every agent with a faked model chain but the real
     # renderer, Kokoro Telugu voice, Whisper, OCR and logo checks. Uploads the reel.
-    # (IndicF5 / Chatterbox are exercised by the Voice check workflow, not on every push.)
+    # (IndicF5 is exercised by the Voice check workflow, not on every push.)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:

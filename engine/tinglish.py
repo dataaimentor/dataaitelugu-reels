@@ -4,8 +4,7 @@ Every spoken line exists twice:
 
   narration  Tinglish in Roman letters, the way Telugu engineers text each other
              ("Pipeline ante data ni oka chota nunchi inko chotaki teesukelle road").
-             Shown as the burned-in captions and used by the voices that cannot
-             read Telugu script (Chatterbox).
+             Shown as the burned-in captions.
   say        The same sentence in Telugu script, with every English term written
              in Telugu letters ("పైప్‌లైన్ అంటే డేటా ని ఒక చోట నుంచి ఇంకో చోటకి
              తీసుకెళ్ళే రోడ్డు"). IndicF5 and Kokoro (espeak Telugu) speak this one.
