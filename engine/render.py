@@ -20,6 +20,7 @@ import soundfile as sf
 from . import audio_fx as FX
 from . import design as D
 from . import sfx as MEME
+from . import characters as CH
 from . import tts
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +80,8 @@ def build_audio(scenes: list[dict], voice: str, work: Path, use_tts: bool = True
         start = cursor if i else 0.0
         end = cursor + dur + gap
         timings.append({"start": round(start, 3), "end": round(end, 3), "speech": [round(cursor, 3), round(cursor + dur, 3)],
-                        "pause_after": round(gap, 2), **({"sfx": tag} if tag else {})})
+                        "pause_after": round(gap, 2), "emotion": sc.get("emotion") or "calm",
+                        "type": sc.get("type"), **({"sfx": tag} if tag else {})})
         parts += [audio, np.zeros(int(tts.SR * gap), np.float32)]
         cursor = end
     parts.append(np.zeros(int(tts.SR * TAIL), np.float32))
@@ -101,6 +103,21 @@ def build_audio(scenes: list[dict], voice: str, work: Path, use_tts: bool = True
     return master, timings, total, [round(float(x), 3) for x in env], info
 
 
+def _scene_image(sc: dict):
+    rel = (sc.get("content") or {}).get("image")
+    if not rel:
+        return None
+    from engine.assets_b64 import ASSETS
+    if rel in ASSETS:
+        return "data:image/webp;base64," + ASSETS[rel]
+    path = ROOT / rel
+    if not path.exists():
+        return None
+    import base64 as _b64
+    mime = "image/webp" if path.suffix == ".webp" else "image/png"
+    return f"data:{mime};base64," + _b64.b64encode(path.read_bytes()).decode()
+
+
 def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: list | None = None) -> dict:
     d = plan["design"]
     fonts = D.FONT_PAIRS[d["font_pair"]]
@@ -111,7 +128,10 @@ def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: lis
         scenes.append({"type": sc["type"], "content": sc["content"], "start": tm["start"], "end": tm["end"],
                        "speech": tm.get("speech"), "words": sc["narration"].split(),
                        "art": Path(art).resolve().as_uri() if art and Path(art).exists() else None,
-                       "mascot": sc.get("mascot", "none"), "sticker": sc.get("sticker") or ""})
+                       "mascot": sc.get("mascot", "none"), "sticker": sc.get("sticker") or "",
+                       "emotion": sc.get("emotion") or "calm",
+                       "gesture": (sc.get("content") or {}).get("gesture") or sc.get("gesture") or "",
+                       "image": _scene_image(sc)})
     masc = ROOT / cfg.get("art", {}).get("mascot", "assets/mascot/presenter.png")
     return {
         "design": {**d, "fonts": list(fonts),
@@ -121,7 +141,7 @@ def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: lis
         "safe": cfg["reel"]["safe_zone"], "min_font": cfg["reel"]["min_font_px"],
         "min_contrast": cfg["qa"]["min_contrast"],
         "mascot": ("data:image/png;base64," + base64.b64encode(masc.read_bytes()).decode()) if masc.exists() else None,
-        "env": env or [], "fps": cfg["reel"]["fps"],
+        "env": env or [], "fps": cfg["reel"]["fps"], "characters": CH.cast(),
         "brand": cfg["brand"].get("colors", {}),
         "house_font_names": HOUSE_FONTS,
         "house_fonts": {f: (ROOT / "fonts" / D.FONT_FILES[f]).as_uri() for f in HOUSE_FONTS.values()},

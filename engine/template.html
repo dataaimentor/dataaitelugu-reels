@@ -175,6 +175,7 @@ del{color:var(--del)}
       (c.style === 'number' && c.big ? `<div class="cvn">${esc(c.big)}</div>` : '') +
       (c.style === 'versus' && c.a ? `<div class="vs"><div>${esc(c.a)}</div><b>vs</b><div>${esc(c.b)}</div></div>` : '') +
       `<div class="cvt">${md(c.title)}</div>` + (c.sticker ? `<div class="stk">${md(c.sticker)}</div>` : '') + `</div>`,
+    story: c => H(0, c.headline) + el(1, `<div class="sub">${md(c.bubble)}</div>`) + (c.prop ? el(2, `<div class="sub">${esc(c.prop)}</div>`) : ''),
     recap: c => H(0, c.headline) + `<ul class="list">${c.items.map((t, i) => `<li class="in" data-i="${i+1}"><i>✓</i><span>${md(t)}</span></li>`).join('')}</ul>` + el(c.items.length+1, `<div class="cta">${esc(c.cta)}</div>`)
   };
 

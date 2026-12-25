@@ -24,7 +24,18 @@ RULES = {
     "replace": {"badge": (S, 8, True), "old": (S, 16), "new": (S, 16), "headline": (S, 48), "sub": (S, 80, True)},
     "terminal": {"headline": (S, 48), "command": (S, 60), "output": (L, 40, 1, 4), "note": (S, 70, True)},
     "recap": {"headline": (S, 40), "items": (L, 56, 2, 3), "cta": (S, 36)},
+    # Storytime scene (our own cast/settings, drawn as SVG by the renderer):
+    # setting/speaker steer the picture and are never drawn as text.
+    "story": {"setting": (S, 12), "speaker": (S, 12, True), "headline": (S, 48),
+              "bubble": (S, 42), "prop": (S, 24, True), "gesture": (S, 12, True), "image": (S, 80, True),
+              "left": (S, 12, True), "partner": (S, 12, True)},
 }
+
+STORY_SETTINGS = ("kirana", "home", "chai", "bus", "classroom", "office")
+try:  # cast ids come from the character bible (config/characters.json)
+    from .characters import IDS as STORY_SPEAKERS
+except Exception:  # pragma: no cover - scenes imported outside the package
+    STORY_SPEAKERS = ("raju", "amma", "kirana_uncle", "priya", "teacher")
 
 GUIDE = """Scene types and their content fields (character limits in brackets):
 - points: headline[48], items: 2-4 strings[64]
@@ -38,6 +49,10 @@ GUIDE = """Scene types and their content fields (character limits in brackets):
   (renders: old tile gets a red X, arrow draws, new tile pops; the "X -> Y" swap device)
 - terminal: headline[48], command[60] typed live on screen, output: 1-4 lines[40] that appear after it, note[70]?
 - recap: headline[40], items: 2-3 takeaways[56], cta[36]
+- story: setting (kirana|home|chai|bus|classroom|office), speaker? cast id from config/characters.json (raju|amma|kirana_uncle|priya),
+  headline[48] English concept label, bubble[42] ONE short English dialogue line, prop[24]? English object label,
+  gesture? (point|wave|hold|think|bend|walk|react) how the speaker acts this beat
+  (renders our own cast acting in that setting; the Telugu voiceover tells the story, the screen only labels it)
 Inline emphasis in any text field: ==word== highlighter, *word* italic accent, ~~word~~ strike-through.
 Use at most one emphasis per text field; emphasis marks do not count toward the limit.
 Fields marked ? are optional."""
@@ -95,6 +110,16 @@ def check_scene(sc: dict, where: str) -> None:
             raise ValueError(f"{where}: versus cover needs a and b")
         if st == "question" and "?" not in c["title"]:
             raise ValueError(f"{where}: question cover title must be a question")
+    if t == "story":
+        if c["setting"] not in STORY_SETTINGS:
+            raise ValueError(f"{where}.setting must be one of {'|'.join(STORY_SETTINGS)}")
+        if c.get("speaker") and c["speaker"] not in STORY_SPEAKERS:
+            raise ValueError(f"{where}.speaker must be one of {'|'.join(STORY_SPEAKERS)}")
+        for f in ("left", "partner"):
+            if c.get(f) and c[f] not in STORY_SPEAKERS:
+                raise ValueError(f"{where}.{f} must be one of {'|'.join(STORY_SPEAKERS)}")
+        if c.get("gesture") and c["gesture"] not in ("point", "wave", "hold", "think", "bend", "walk", "react"):
+            raise ValueError(f"{where}.gesture must be point|wave|hold|think|bend|walk|react")
     if t == "code":
         hl = c.get("highlight", [])
         if not isinstance(hl, list) or any(not isinstance(i, int) or not 1 <= i <= len(c["lines"]) for i in hl):
@@ -102,7 +127,7 @@ def check_scene(sc: dict, where: str) -> None:
 
 
 # Content fields that steer the renderer but are never drawn as text.
-HIDDEN = {"style", "answer", "highlight"}
+HIDDEN = {"style", "answer", "highlight", "setting", "speaker", "gesture", "image", "left", "partner"}
 
 
 def on_screen_text(sc: dict) -> list[str]:

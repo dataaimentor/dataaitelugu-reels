@@ -142,6 +142,16 @@ def mix(voice: np.ndarray, timings: list[dict], key: str, cfg: dict | None = Non
             _place(cues, whoosh(_seed(f"{key}:{i}")), max(0.0, tm["start"] - 0.12), cue * 0.8)
         if len(timings) > 2:
             _place(cues, pop(), timings[-1]["start"] + 0.05, cue)     # the recap / keyword ask
+        if cfg.get("expression_sfx", True):  # SRA1-kind: a cue on the expression/reveal beat, never on serious lines
+            from . import sfx as MEME
+            for i, tm in enumerate(timings):
+                emo, sp = tm.get("emotion"), tm.get("speech")
+                if not sp or tm.get("sfx"):
+                    continue
+                if emo == "surprised":
+                    _place(cues, pop(), max(0.0, sp[0] - 0.04), cue * 0.9)
+                elif emo == "excited" and tm.get("type") == "story":
+                    _place(cues, MEME.sound("ding", f"{key}:reveal{i}"), sp[0] + 0.05, cue * 0.55)
     if cfg.get("meme_sfx", True):                                    # reaction sounds the script put on punchlines
         from . import sfx as MEME
         meme = float(cfg.get("meme_gain", 0.3))

@@ -17,7 +17,7 @@
   .scene.dark { color: var(--on-dark); }
   .scene.cream { color: var(--on-cream); }
   .body { position: absolute; left: var(--sl); right: var(--sr); top: calc(var(--st) + 190px);
-    bottom: calc(var(--sb) + 150px); display: flex; flex-direction: column; justify-content: center; gap: 34px; overflow: hidden; }
+    bottom: calc(var(--sb) + 176px); display: flex; flex-direction: column; justify-content: center; gap: 34px; overflow: hidden; }
   .kick { font-family: var(--mono), monospace; font-size: 32px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
   .h { font-family: var(--display), sans-serif; font-weight: 800; line-height: .98; letter-spacing: -.02em;
     font-size: calc(132px * var(--k)); word-break: normal; overflow-wrap: anywhere; }
@@ -43,14 +43,45 @@
   #logo { position: absolute; top: var(--st); left: var(--sl); width: 108px; height: 108px; border-radius: 50%; background: #fff; z-index: 5; }
   .meme { position: absolute; right: calc(var(--sr) + 10px); padding: 16px 26px; font-family: var(--display), sans-serif; font-weight: 800;
     font-size: 46px; background: #ffd400; color: #111; border: 4px solid #111; border-radius: 10px; opacity: 0; z-index: 4; white-space: nowrap; }
-  #cap { position: absolute; left: var(--sl); right: var(--sr); bottom: calc(var(--sb) + 20px); text-align: center; z-index: 6; }
+
+  /* Storytime scenes: our own 2D cast in a simple setting; bubble/headline/prop are HTML
+     (QA probe measures them), the SVG carries no text at all. */
+  .story-wrap { display: flex; flex-direction: column; gap: 26px; }
+  .story-wrap .h { font-size: calc(70px * var(--k)); }
+  .story-card { position: relative; height: calc(838px * var(--k)); border-radius: 28px; overflow: hidden;
+    border: 6px solid rgba(13,13,18,.85); background: #ffe9c9; }
+  .story-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  .story-bubble { position: absolute; top: 26px; max-width: 560px; padding: 18px 26px; background: #fff; color: #111;
+    border: 5px solid #111; border-radius: 26px; font-family: var(--body), sans-serif; font-weight: 800;
+    font-size: calc(42px * var(--k)); line-height: 1.15; z-index: 3; }
+  .story-bubble.left { left: 30px; } .story-bubble.right { right: 30px; }
+  .story-bubble::after { content: ''; position: absolute; bottom: -22px; width: 34px; height: 34px; background: #fff;
+    border-right: 5px solid #111; border-bottom: 5px solid #111; transform: rotate(45deg); }
+  .story-bubble.left::after { left: 90px; } .story-bubble.right::after { right: 90px; }
+  .story-prop { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3;
+    padding: 10px 24px; background: #ffd400; color: #111; border: 4px solid #111; border-radius: 999px;
+    font-family: var(--mono), monospace; font-weight: 700; font-size: calc(34px * var(--k)); white-space: nowrap; }
+  .story-char { transform-box: fill-box; transform-origin: 50% 100%; }
+  .story-char .eye, .story-char .mouth { transform-box: fill-box; transform-origin: center; }
+  .story-card svg { transform-origin: 50% 62%; }
+  .story-fx { position: absolute; top: 150px; z-index: 3; width: 84px; height: 84px; border-radius: 50%;
+    background: #ffd400; color: #111; border: 5px solid #111; font-family: var(--display), sans-serif;
+    font-weight: 900; font-size: 52px; line-height: 78px; text-align: center; opacity: 0; }
+  .story-fx.left { left: 300px; } .story-fx.right { right: 300px; }
+  #brandstrip { position: absolute; left: var(--sl); right: var(--sr); bottom: calc(var(--sb) + 18px); z-index: 6;
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 28px;
+    background: rgba(13,13,18,.88); color: #f4efe4; border-radius: 14px;
+    font-family: var(--mono), monospace; font-weight: 700; font-size: 30px; letter-spacing: .06em; white-space: nowrap; }
+  #brandstrip .handle { color: #ffd400; }
+  #cap { position: absolute; left: var(--sl); right: var(--sr); bottom: calc(var(--sb) + 104px); text-align: center; z-index: 6; }
   #cap span { display: inline-block; font-family: var(--body), sans-serif; font-weight: 700; font-size: 44px; line-height: 1.25;
     padding: 12px 22px; background: rgba(0, 0, 0, .78); color: #fff; border-radius: 8px; }
   #cap em { font-style: normal; color: #c9b6ff; }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="dots" width="1080" height="1920"></canvas><div id="scenes"></div><img id="logo" alt=""><div id="cap"><span></span></div></div>
+<div id="stage"><canvas id="dots" width="1080" height="1920"></canvas><div id="scenes"></div><img id="logo" alt=""><div id="cap"><span></span></div><div id="brandstrip"><span>DATA AI TELUGU · STORYTIME</span><span class="handle">@dataaitelugu</span></div></div>
 <script>
 (function () {
   let S = null, ctx = null;
@@ -89,8 +120,160 @@
     quiz: c => title(c.question) + items(c.options, i => String.fromCharCode(65 + i)),
     replace: c => kick(c.badge) + title(c.headline) + items([`~~${c.old}~~`, c.new].concat(c.sub ? [c.sub] : []), i => (i ? '→' : '×')),
     terminal: c => title(c.headline) + `<div class="code in" data-i="1">$ ${esc(c.command)}${(c.output || []).map(o => '\n' + esc(o)).join('')}</div>` + items(c.note ? [c.note] : [], () => '//'),
+    story: (c, s) => storyScene(c, s),
     recap: c => title(c.headline) + items(c.items, () => '✓') + (c.cta ? `<div class="cta in" data-i="${(c.items || []).length + 1}">${esc(c.cta)}</div>` : ''),
   };
+
+  /* --- Storytime: original cast (Raju + Amma/shopkeeper/friend/teacher), simple settings --- */
+  let CAST = {};  // filled from spec.characters (config/characters.json) in initReel
+  const PARTNER = {kirana: 'kirana_uncle', chai: 'kirana_uncle', home: 'amma', bus: 'priya', classroom: 'priya', office: 'priya'};
+  function face(kind, emotion) {
+    const acc = (CAST[kind] || {}).accessories || [];
+    const brow = {excited: 'M-58,-38 Q-34,-56 -10,-40 M10,-40 Q34,-56 58,-38',
+      surprised: 'M-58,-52 Q-34,-66 -10,-54 M10,-54 Q34,-66 58,-52',
+      curious: 'M-58,-48 Q-34,-60 -10,-46 M10,-36 Q34,-42 58,-34',
+      calm: 'M-58,-40 Q-34,-48 -10,-42 M10,-42 Q34,-48 58,-40',
+      serious: 'M-58,-34 L-10,-46 M58,-34 L10,-46'}[emotion] || '';
+    const mouth = emotion === 'surprised' ? '<ellipse class="mouth" cx="0" cy="46" rx="17" ry="24" fill="#5b2c20"/>'
+      : emotion === 'serious' ? '<ellipse class="mouth" cx="0" cy="48" rx="26" ry="6" fill="#5b2c20"/>'
+      : `<ellipse class="mouth" cx="0" cy="42" rx="${emotion === 'excited' ? 30 : 24}" ry="${emotion === 'excited' ? 20 : 12}" fill="#5b2c20"/>`;
+    const eyeR = emotion === 'surprised' ? 11 : 8;
+    return `<path d="${brow}" stroke="#1d1d24" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle class="eye" cx="-34" cy="-8" r="${eyeR}" fill="#1d1d24"/><circle class="eye" cx="34" cy="-8" r="${eyeR}" fill="#1d1d24"/>
+      <circle cx="-62" cy="26" r="15" fill="#e5989b" opacity=".55"/><circle cx="62" cy="26" r="15" fill="#e5989b" opacity=".55"/>${mouth}` +
+      (acc.includes('moustache') ? '<path d="M-34,30 Q0,14 34,30 Q18,44 0,38 Q-18,44 -34,30Z" fill="#3a3a44"/>' : '') +
+      (acc.includes('glasses') ? '<circle cx="-34" cy="-8" r="26" fill="none" stroke="#1d1d24" stroke-width="6"/><circle cx="34" cy="-8" r="26" fill="none" stroke="#1d1d24" stroke-width="6"/><path d="M-8,-8 H8" stroke="#1d1d24" stroke-width="6"/>' : '');
+  }
+
+  function expression(emotion) {  // brows + mouth in the cast v2 SVG's 400x640 coordinates (eyes 168/232,158; mouth ~200,208)
+    const brow = {excited: 'M138,132 Q166,112 194,130 M206,130 Q234,112 262,132',
+      surprised: 'M138,118 Q166,102 194,116 M206,116 Q234,102 262,118',
+      curious: 'M138,122 Q166,108 194,120 M206,138 Q234,130 262,136',
+      calm: 'M138,130 Q166,120 194,128 M206,128 Q234,120 262,130',
+      serious: 'M138,138 L194,122 M262,138 L206,122'}[emotion] || '';
+    const mouth = emotion === 'surprised' ? '<ellipse class="mouth" cx="200" cy="212" rx="15" ry="21" fill="#5b2c20"/>'
+      : emotion === 'serious' ? '<path class="mouth" d="M176,212 Q200,206 224,212" stroke="#5b2c20" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      : emotion === 'excited' ? '<path class="mouth" d="M170,202 Q200,238 230,202 Q200,216 170,202Z" fill="#5b2c20"/>'
+      : '<path class="mouth" d="M176,204 Q200,222 224,204" stroke="#7a3520" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    return `<path d="${brow}" stroke="#1d1d24" stroke-width="8" fill="none" stroke-linecap="round"/>${mouth}`;
+  }
+  function character(kind, emotion, x, speaking, gesture, side) {
+    const b = CAST[kind] || CAST.priya || {};
+    if (b.raster) {  // cast v3 pose library: pose-to-pose cut (standing -> gesture/reaction pose)
+      const h = 720, w = h * 0.52, x0 = x - w / 2, y0 = 196;
+      const m = b.mouth || [0.5, 0.15];
+      const poses = b.poses || [];
+      const byGesture = {point: 2, wave: 2, hold: 2, think: 3, bend: 4, walk: 1, react: 3};
+      const byEmotion = {surprised: 3, serious: 4, excited: 5, curious: 3, calm: 1};
+      const poseB = speaking ? (byGesture[gesture] != null ? byGesture[gesture] : byEmotion[emotion])
+                             : (emotion === 'surprised' ? 3 : emotion === 'excited' ? 5 : 0);
+      const imgA = poses[1] || b.raster, imgB = poses[poseB] || imgA;
+      return `<g class="story-char" data-speaking="${speaking ? 1 : 0}" data-gesture="${gesture || ''}"
+        data-emotion="${emotion}" data-side="${side}">
+        <ellipse cx="${x}" cy="${y0 + h - 6}" rx="${w * 0.42}" ry="22" fill="#000" opacity=".20"/>
+        <image class="pose-a" href="${imgA}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>
+        <image class="pose-b" href="${imgB}" x="${x0}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" opacity="0"/>
+        <ellipse class="mouth" cx="${x}" cy="${y0 + m[1] * h}" rx="${w * 0.045}" ry="9" fill="#5b2c20" opacity="${speaking ? .92 : 0}"/></g>`;
+    }
+    if (b.svg)  // cast v2 SVG fallback (articulated groups), scaled into the card
+      return `<g transform="translate(${x - 190},250) scale(1.05)"><g class="story-char" data-speaking="${speaking ? 1 : 0}" data-gesture="${gesture || ''}" data-emotion="${emotion}" data-side="${side}">
+        <ellipse cx="200" cy="600" rx="130" ry="20" fill="#000" opacity=".14"/>${b.svg}${expression(emotion)}</g></g>`; const c = {skin: b.skin, hair: b.hair_colour, top: (b.outfit||{}).top, bottom: (b.outfit||{}).bottom, accent: (b.outfit||{}).accent}; const acc = b.accessories || [];
+    const hair = b.hair_style === 'bun'
+      ? `<circle cx="74" cy="-88" r="34" fill="${c.hair}"/><path d="M-96,10 A98,98 0 0 1 96,10 L96,-34 A98,86 0 0 0 -96,-34Z" fill="${c.hair}"/>`
+      : b.hair_style === 'cap'
+      ? `<path d="M-98,-52 A100,92 0 0 1 98,-52 L98,-30 L-98,-30Z" fill="#e8590c"/><rect x="-104" y="-38" width="208" height="20" rx="10" fill="#c24e02"/>`
+      : b.hair_style === 'ponytail'
+      ? `<circle cx="92" cy="-30" r="30" fill="${c.hair}"/><path d="M-98,-46 A100,92 0 0 1 98,-46 L98,-24 L-98,-24Z" fill="#21213a"/><rect x="30" y="-52" width="96" height="18" rx="9" fill="#21213a"/>`
+      : `<path d="M-96,-8 A98,98 0 0 1 96,-8 L96,-52 Q40,-96 0,-84 Q-52,-98 -96,-48Z" fill="${c.hair}"/>`;
+    const body = acc.includes('saree_border')
+      ? `<path d="M-92,330 L-58,118 Q0,92 58,118 L92,330Z" fill="${c.top}"/><path d="M-58,118 L58,330 L16,330 L-78,150Z" fill="${c.accent}" opacity=".85"/>`
+      : `<rect x="-86" y="104" width="172" height="212" rx="52" fill="${c.top}"/>
+         ${acc.includes('apron') ? '<rect x="-58" y="150" width="116" height="166" rx="18" fill="#fff4e0"/>' : ''}
+         ${acc.includes('backpack_strap') ? '<path d="M-86,150 L86,300 L86,344 L-86,196Z" fill="${c.accent}"/>' : ''}
+         <rect x="-72" y="306" width="58" height="118" rx="24" fill="${c.bottom}"/><rect x="14" y="306" width="58" height="118" rx="24" fill="${c.bottom}"/>`;
+    return `<g transform="translate(${x},318)"><g class="story-char" data-speaking="${speaking ? 1 : 0}">
+      <ellipse cx="0" cy="438" rx="118" ry="22" fill="#000" opacity=".14"/>
+      <path class="arm" d="M-80,150 Q-138,220 -118,292" stroke="${c.skin}" stroke-width="34" fill="none" stroke-linecap="round"/>
+      <path class="arm" d="M80,150 Q138,220 118,292" stroke="${c.skin}" stroke-width="34" fill="none" stroke-linecap="round"/>
+      ${body}<circle cx="0" cy="0" r="98" fill="${c.skin}"/>${hair}${face(kind, emotion)}</g></g>`;
+  }
+  function settingBG(setting) {
+    const jars = [0,1,2,3,4,5,6].map(i => `<rect x="${56 + i * 126}" y="${268 + (i % 2) * 8}" width="82" height="104" rx="16" fill="${['#ffa94d','#69db7c','#4dabf7','#f783ac','#ffd43b','#b197fc','#63e6be'][i]}" opacity=".92"/><rect x="${56 + i * 126}" y="${252 + (i % 2) * 8}" width="82" height="22" rx="9" fill="#5f4b32"/><rect x="${70 + i * 126}" y="${300 + (i % 2) * 8}" width="54" height="34" rx="6" fill="#fff8e6" opacity=".85"/>`).join('');
+    const packets = [0,1,2,3,4,5,6,7,8].map(i => `<rect x="${48 + i * 102}" y="452" width="74" height="96" rx="10" fill="${['#e8590c','#1971c2','#2b8a3e','#d6336c','#f08c00','#6741d9','#0b7285','#c2255c','#5f3dc4'][i]}"/><circle cx="${85 + i * 102}" cy="492" r="20" fill="#fff8e6" opacity=".8"/>`).join('');
+    const bulbs = [140, 476, 812].map(x => `<path d="M${x},86 V150" stroke="#5f4b32" stroke-width="6"/><circle cx="${x}" cy="172" r="26" fill="#ffe066"/><circle cx="${x}" cy="172" r="58" fill="#ffe066" opacity=".22"/>`).join('');
+    const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    const floor = c => `<rect y="800" width="952" height="140" fill="${c}"/><path d="M0,800 H952" stroke="#000" stroke-opacity=".18" stroke-width="8"/>${[0,1,2,3,4,5].map(i => `<path d="M${i * 190},940 L${i * 190 + 90},800" stroke="#000" stroke-opacity=".10" stroke-width="6"/>`).join('')}`;
+    const bg = {
+      kirana: `<defs>${grad('gK', '#fff3d9', '#ffd9a0')}</defs><rect width="952" height="940" fill="url(#gK)"/>${floor('#c98d5a')}
+        ${[0,1,2,3,4,5,6,7].map(i => `<path d="M${i * 119},0 h119 l-24,92 h-71Z" fill="${i % 2 ? '#f4efe4' : '#e8590c'}"/>`).join('')}${bulbs}
+        <rect x="36" y="372" width="880" height="24" fill="#8a5a33"/><rect x="36" y="548" width="880" height="24" fill="#8a5a33"/>${jars}${packets}
+        <rect x="500" y="742" width="452" height="198" fill="#a9744f"/><rect x="500" y="742" width="452" height="34" fill="#7c4f2c"/>
+        <rect x="640" y="690" width="190" height="58" rx="8" fill="#fff8e6" transform="rotate(-4 735 719)"/><path d="M660,706 h150 M660,726 h110" stroke="#b08968" stroke-width="7"/>
+        <rect x="60" y="700" width="120" height="100" rx="14" fill="#4dabf7"/><rect x="74" y="722" width="92" height="14" fill="#fff8e6"/>`,
+      home: `<defs>${grad('gH', '#ffe9f0', '#ffd3b6')}</defs><rect width="952" height="940" fill="url(#gH)"/>${floor('#b08968')}
+        <rect x="628" y="96" width="264" height="330" rx="18" fill="#bfe7ff" stroke="#7c4f2c" stroke-width="16"/><path d="M760,96 V426 M628,261 H892" stroke="#7c4f2c" stroke-width="12"/>
+        <circle cx="806" cy="168" r="38" fill="#ffd43b"/><path d="M628,426 q70,-64 132,-8 q62,-56 132,8Z" fill="#69db7c" opacity=".7"/>
+        <rect x="70" y="110" width="150" height="190" rx="10" fill="#fff8e6" stroke="#7c4f2c" stroke-width="10"/><circle cx="145" cy="176" r="34" fill="#ffa94d"/><path d="M92,278 q53,-58 106,0Z" fill="#845ef7"/>
+        <circle cx="330" cy="170" r="66" fill="#fff" stroke="#7c4f2c" stroke-width="12"/><path d="M330,170 V126 M330,170 L364,194" stroke="#333" stroke-width="10" stroke-linecap="round"/>
+        <rect x="52" y="640" width="400" height="170" rx="40" fill="#845ef7"/><rect x="52" y="566" width="400" height="110" rx="40" fill="#9775fa"/>
+        <rect x="86" y="596" width="110" height="74" rx="22" fill="#ffd43b"/><rect x="292" y="596" width="110" height="74" rx="22" fill="#63e6be"/>
+        <path d="M860,800 q-46,-150 34,-220 q12,128 50,174 q62,-94 8,46Z" fill="#2b8a3e"/><rect x="828" y="792" width="84" height="70" rx="10" fill="#c2255c"/>`,
+      chai: `<defs>${grad('gC', '#e3f2ff', '#ffe3b3')}</defs><rect width="952" height="940" fill="url(#gC)"/>${floor('#a98a6d')}
+        ${[0,1,2,3,4,5,6,7].map(i => `<path d="M${i * 119},0 h119 l-24,92 h-71Z" fill="${i % 2 ? '#f4efe4' : '#0e9594'}"/>`).join('')}${bulbs}
+        <rect x="470" y="690" width="482" height="250" fill="#8a5a33"/><rect x="470" y="656" width="482" height="40" fill="#5f4b32"/>
+        <circle cx="716" cy="560" r="78" fill="#ced4da"/><circle cx="716" cy="560" r="78" fill="none" stroke="#868e96" stroke-width="10"/>
+        <path d="M782,532 Q866,560 824,622" stroke="#868e96" stroke-width="22" fill="none"/><rect x="688" y="462" width="56" height="30" rx="12" fill="#495057"/>
+        <path class="steam" d="M684,446 q24,-38 0,-74 M732,446 q24,-38 0,-74 M780,446 q24,-38 0,-74" stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round"/>
+        ${[0,1,2,3].map(i => `<path d="M${540 + i * 96},640 h58 l-9,44 h-40Z" fill="#fff8e6" stroke="#b08968" stroke-width="5"/>`).join('')}
+        <rect x="64" y="600" width="250" height="26" rx="12" fill="#7c4f2c"/><rect x="92" y="626" width="24" height="120" fill="#7c4f2c"/><rect x="262" y="626" width="24" height="120" fill="#7c4f2c"/>`,
+      bus: `<defs>${grad('gB', '#d8f7ff', '#ffe9b8')}</defs><rect width="952" height="940" fill="url(#gB)"/>
+        <circle cx="828" cy="130" r="62" fill="#ffd43b"/><path d="M0,470 q180,-120 360,-30 q200,-110 360,-16 q140,-70 232,-6 V940 H0Z" fill="#8ce99a"/>
+        <rect y="800" width="952" height="140" fill="#495057"/><path d="M0,872 H952" stroke="#ffd43b" stroke-width="14" stroke-dasharray="72 48"/>
+        <rect x="56" y="300" width="840" height="440" rx="70" fill="#fab005"/><rect x="56" y="560" width="840" height="66" fill="#0e9594"/>
+        ${[0,1,2,3].map(i => `<rect x="${104 + i * 202}" y="348" width="156" height="150" rx="26" fill="#bfe7ff" stroke="#e8a100" stroke-width="8"/>`).join('')}
+        <rect x="104" y="640" width="300" height="52" rx="12" fill="#fff8e6"/><circle cx="236" cy="756" r="72" fill="#212529"/><circle cx="236" cy="756" r="32" fill="#ced4da"/>
+        <circle cx="726" cy="756" r="72" fill="#212529"/><circle cx="726" cy="756" r="32" fill="#ced4da"/>
+        <rect x="806" y="120" width="18" height="330" fill="#5f4b32"/><rect x="748" y="96" width="150" height="76" rx="14" fill="#1971c2"/>`,
+      classroom: `<defs>${grad('gS', '#fff4e0', '#ffe0b2')}</defs><rect width="952" height="940" fill="url(#gS)"/>${floor('#b08968')}
+        <rect x="86" y="84" width="780" height="380" rx="18" fill="#1e5b46" stroke="#7c4f2c" stroke-width="18"/>
+        <path d="M160,200 q100,-56 200,0 t200,0 t200,0" stroke="#e6fcf5" stroke-width="13" fill="none" stroke-linecap="round" opacity=".85"/>
+        <path d="M160,318 h340 M160,376 h480" stroke="#e6fcf5" stroke-width="13" stroke-linecap="round" opacity=".55"/>
+        <circle cx="790" cy="150" r="34" fill="#ffd43b"/>
+        ${[0,1].map(r => [0,1,2].map(i => `<rect x="${70 + i * 300}" y="${660 + r * 130}" width="240" height="30" rx="10" fill="#8a5a33"/><rect x="${96 + i * 300}" y="${690 + r * 130}" width="24" height="86" fill="#7c4f2c"/><rect x="${260 + i * 300}" y="${690 + r * 130}" width="24" height="86" fill="#7c4f2c"/>`).join('')).join('')}
+        <path d="M880,800 q-40,-130 30,-190 q10,110 42,150Z" fill="#2b8a3e"/>`,
+      office: `<defs>${grad('gO', '#e7f0ff', '#d3e4ff')}</defs><rect width="952" height="940" fill="url(#gO)"/>${floor('#93a5c4')}
+        <rect x="596" y="70" width="306" height="380" fill="#bfe7ff"/>${[0,1,2,3,4,5,6].map(i => `<rect x="596" y="${96 + i * 50}" width="306" height="18" fill="#fff" opacity=".75"/>`).join('')}
+        <rect x="64" y="110" width="300" height="210" rx="14" fill="#fff8e6" stroke="#5f4b32" stroke-width="10"/>
+        <path d="M100,272 L168,196 L226,240 L330,150" stroke="#e8590c" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <rect x="430" y="700" width="522" height="38" fill="#5f4b32"/><rect x="472" y="738" width="30" height="150" fill="#5f4b32"/><rect x="880" y="738" width="30" height="150" fill="#5f4b32"/>
+        <rect x="618" y="516" width="248" height="164" rx="14" fill="#212529"/><rect x="636" y="534" width="212" height="128" fill="#74c0fc"/>
+        <path d="M656,624 L716,566 L762,600 L828,548" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <path d="M120,800 q-46,-150 34,-220 q12,128 50,174 q62,-94 8,46Z" fill="#2b8a3e"/><rect x="88" y="792" width="84" height="70" rx="10" fill="#1971c2"/>`,
+    };
+    return bg[setting] || bg.home;
+  }
+  function storyScene(c, s) {
+    const setting = CAST[PARTNER[c.setting]] ? c.setting : 'home';
+    const left = CAST[c.left] ? c.left : 'raju';
+    const partner = CAST[c.partner] ? c.partner : PARTNER[setting], speaker = CAST[c.speaker] ? c.speaker : left;
+    const emotion = (s && s.emotion) || 'calm';
+    const gesture = (s && s.gesture) || c.gesture || '';
+    const fx = emotion === 'surprised' ? '!' : emotion === 'curious' ? '?' : emotion === 'excited' ? '★' : '';
+    const speakerLeft = speaker === left;
+    const visual = (s && s.image)
+      ? `<img class="story-img" src="${s.image}" alt="">`
+      : `<svg viewBox="0 0 952 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${settingBG(setting)}
+          ${character(left, speakerLeft ? emotion : 'calm', 252, speakerLeft, speakerLeft ? gesture : 'react', -1)}
+          ${character(partner, !speakerLeft ? emotion : 'calm', 700, !speakerLeft, !speakerLeft ? gesture : 'react', 1)}
+        </svg>`;
+    return `<div class="story-wrap">${title(c.headline)}
+      <div class="story-card in" data-i="1">${visual}
+        <div class="story-bubble ${speakerLeft ? 'left' : 'right'}">${md(c.bubble)}</div>
+        ${fx ? `<div class="story-fx ${speakerLeft ? 'left' : 'right'}">${fx}</div>` : ''}
+        ${c.prop ? `<div class="story-prop">${esc(c.prop)}</div>` : ''}
+      </div></div>`;
+  }
+
   const SHAPES = ['circle', 'wave', 'ring', 'diag', 'square', 'arrow', 'grid'];
 
   function fit(scene) {
@@ -115,7 +298,7 @@
   }
 
   window.initReel = function (spec) {
-    S = spec; const d = spec.design, root = $('#stage'), b = spec.brand || {};
+    S = spec; CAST = spec.characters || {}; const d = spec.design, root = $('#stage'), b = spec.brand || {};
     const fonts = spec.house_font_names || {display: 'Archivo', body: 'DMSans', mono: 'JetBrainsMono'};
     $('#fonts').textContent = Object.entries(spec.house_fonts || {}).map(([fam, url]) => `@font-face{font-family:"${fam}";src:url("${url}");font-weight:100 900}`).join('');
     const v = {'--dark': b.navy || '#000f30', '--cream': '#f4efe4', '--on-dark': '#f4efe4', '--on-cream': '#0d0d12',
@@ -130,7 +313,7 @@
       const tone = (i + (d.seed || 0)) % 2 ? 'cream' : 'dark';
       return `<section class="scene ${tone}" id="sc${i}" data-shape="${SHAPES[(i + (d.seed || 0)) % SHAPES.length]}" style="visibility:hidden">` +
         `<div class="lbl l">SC ${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')} · ${esc(label)}</div><div class="lbl r tc">00:00.0</div><div class="rule"></div>` +
-        `<div class="body">${(BUILD[s.type] || BUILD.points)(s.content || {})}</div>${s.sticker ? `<div class="meme">${esc(s.sticker)}</div>` : ''}</section>`;
+        `<div class="body">${(BUILD[s.type] || BUILD.points)(s.content || {}, s)}</div>${s.sticker ? `<div class="meme">${esc(s.sticker)}</div>` : ''}</section>`;
     }).join('');
     ctx = $('#dots').getContext('2d'); S.__dark = v['--dark']; S.__cream = v['--cream'];
     return document.fonts.ready.then(() => {
@@ -191,6 +374,42 @@
     const mm = cur.querySelector('.meme');
     if (mm) { const at = sp0 + spd * 0.55, x = clamp((local - at) / 0.3), pop = x < 1 ? 1.2 - 0.2 * x : 1;
       mm.style.opacity = x > 0 ? 1 : 0; mm.style.transform = `rotate(-6deg) scale(${x > 0 ? pop : 0.3})`; }
+
+    // Storytime acting: walk-in, gesture per beat, head nod + mouth on the voice envelope,
+    // partner reaction, camera push-in (punch zoom on surprise). Raster cast: full-body transforms.
+    const amp = (S.env && S.env.length) ? (S.env[Math.min(S.env.length - 1, Math.round(t * (S.fps || 24)))] || 0) : 0;
+    const card = cur.querySelector('.story-card svg, .story-card .story-img');
+    if (card) { const shot = [1.14, 1.0, 1.1, 1.04, 1.0, 1.12, 1.0][i % 7];  // close-up -> two-shot -> profile-ish -> full -> wide
+      const push = shot + 0.08 * (local / dur);                                 // 105-115% Ken Burns push-in on held pose
+      card.style.transform = `scale(${push.toFixed(3)})`;
+      card.style.transformOrigin = (i % 2 ? '68% 40%' : '32% 40%'); }
+    const fxEl = cur.querySelector('.story-fx');
+    if (fxEl) { const x = clamp((local - 0.35) / 0.25); fxEl.style.opacity = x;
+      fxEl.style.transform = `scale(${0.4 + 0.75 * ease(x)}) rotate(${-8 + 8 * ease(x)}deg)`; }
+    cur.querySelectorAll('.story-char').forEach((ch, j) => {
+      const speaking = ch.dataset.speaking === '1', side = +ch.dataset.side || (j ? 1 : -1);
+      const g = ch.dataset.gesture || '', emo = ch.dataset.emotion || 'calm';
+      const pose = local < dur * 0.45 ? 0 : 1;                // pose-to-pose: ONE hard pose cut mid-beat
+      let tx = 0, ty = pose ? -8 : 0, rot = pose ? side * 1.6 : 0;
+      if (g === 'walk' && pose === 0) tx = side * 90;         // stride pose, cut to standing
+      if (g === 'point') { rot += -side * (pose ? 5.5 : 3); tx += -side * (pose ? 34 : 18); }
+      if (g === 'wave') rot += pose ? 5 : -3;
+      if (g === 'bend') { rot += -side * (pose ? 8 : 3); ty += pose ? 24 : 8; }
+      if (g === 'think') rot += side * (pose ? 5 : 3);
+      if (g === 'hold') tx += -side * (pose ? 26 : 14);
+      if (emo === 'surprised' && speaking) ty -= pose ? 6 : 26;   // shock pose held after cut
+      if (emo === 'excited' && speaking) ty -= pose ? 16 : 4;
+      if (emo === 'serious' && speaking) rot += -side * (pose ? 3.4 : 1.6);
+      if (!speaking && pose) { rot += side * 2.2; ty -= 10; }     // reaction pose on the cut
+      ch.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+      const pa = ch.querySelector('.pose-a'), pb = ch.querySelector('.pose-b');
+      if (pa && pb) { pa.setAttribute('opacity', pose ? 0 : 1); pb.setAttribute('opacity', pose ? 1 : 0); }
+      const blink = (local + j * 0.9) % 3.4 < 0.13;
+      ch.querySelectorAll('.eye').forEach(e => e.style.transform = `scaleY(${blink ? 0.12 : 1})`);
+      const m = ch.querySelector('.mouth');
+      if (m) m.style.transform = `scaleY(${speaking ? (amp > 0.55 ? 2.1 : amp > 0.22 ? 1.15 : 0.35) : 1})`;  // 3 mouth shapes
+    });
+    cur.querySelectorAll('.steam').forEach(e => e.style.transform = `translateY(${Math.sin(local * 2.6) * 8}px)`);
     const cap = $('#cap span'), w = (s.words || []);
     if (!w.length || s.type === 'cover') { cap.textContent = ''; cap.style.visibility = 'hidden'; return; }
     const frac = clamp(local / Math.max(.1, dur - .2)) * 0.999;

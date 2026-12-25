@@ -1,8 +1,11 @@
 """Voice-over on CPU, open models only, no cloud TTS.
 
-The reel voice is chosen once per reel, walking config models.tts.engines
-(default IndicF5 -> Kokoro), so one reel never switches voice
-half way:
+PUBLISH PATH IS IndicF5-ONLY in his cloned voice (config engines=["indicf5"],
+publish_require_clone=true): the VOICE_REF_B64/VOICE_REF_TEXT secrets he updated
+into this repo from the guides voice. No silent Kokoro fallback for published
+reels - a missing reference or an IndicF5 failure raises loudly (after retries)
+so the reel is held, never posted in the wrong voice. VOICE_ENGINES=kokoro
+overrides only for local proofs. One reel never switches voice half way:
 
   indicf5     AI4Bharat IndicF5 in its own venv (VOICE_INDICF5_PYTHON), reading
               each scene's Telugu-script `say` line in the cloned reference voice.
@@ -403,7 +406,15 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
         ref, ref_text = prepare_reference(Path(tmp))
         mood_refs = mood_references(Path(tmp))
         moods = [emotion_of(sc, i) for i, sc in enumerate(scenes)]
-        for engine in engine_order(cfg):
+        order = engine_order(cfg)
+        require_clone = bool(cfg.get("publish_require_clone")) and not os.environ.get("VOICE_ENGINES", "").strip()
+        if require_clone and ref is None:
+            raise VoiceError("publish voice gate: VOICE_REF_B64/VOICE_REF_TEXT secret reference is missing or "
+                             "unusable; refusing to voice a publishable reel in any other voice")
+        if require_clone:
+            order = [e for e in order if e == "indicf5"] or ["indicf5"]
+        retries = int(cfg.get("indicf5_retries", 0)) if require_clone else 0
+        for engine in order:
             out = work / engine
             out.mkdir(parents=True, exist_ok=True)
             files = [out / f"scene_{i}.wav" for i in range(len(scenes))]
@@ -426,7 +437,14 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
                         if engine == "indicf5" and mood in mood_refs:
                             job["ref"], job["ref_text"] = str(mood_refs[mood][0]), mood_refs[mood][1]
                         jobs.append(job)
-                    _run_cli(engine, jobs, out, r, rt, budget)
+                    for attempt in range(retries + 1):
+                        try:
+                            _run_cli(engine, jobs, out, r, rt, budget)
+                            break
+                        except VoiceError:
+                            if attempt >= retries:
+                                raise
+                            print(f"[tts] {engine} attempt {attempt + 1} failed; retrying (publish gate)", flush=True)
                 _check_files(files)
                 for f, mood in zip(files, moods):  # Kokoro's pace already follows the mood; the clone engines get it here
                     shape_mood(f, mood, tempo=engine != "kokoro" and not (engine == "indicf5" and mood in mood_refs))
