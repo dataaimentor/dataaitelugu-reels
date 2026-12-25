@@ -450,3 +450,40 @@ class EngagementPillarTests(TempState):
         g = engagement.group(reels, "pillar")
         self.assertEqual(g["groups"]["ai_news"]["n"], 2)
         self.assertEqual(list(g["groups"])[0], "ai_news")
+
+
+# --- a cover whose words do not fit gets compacted, not re-rendered unchanged ----
+
+class CoverFitTests(TempState):
+    def test_route_marks_cover_overflow(self):
+        rep = {"checks": [{"check": "layout", "ok": False, "skipped": False,
+                           "detail": [{"scene": 0, "type": "cover", "kind": "content_overflow", "text": "x"}]}]}
+        fix = pipeline.route(rep, hook_first=True)
+        self.assertTrue(fix["cover"])
+        self.assertEqual(fix["patch"], {})
+        rep["checks"][0]["detail"][0]["scene"] = 2
+        fix = pipeline.route(rep, hook_first=True)
+        self.assertFalse(fix["cover"])
+        self.assertEqual(list(fix["patch"]), [1])
+
+    def test_compact_levels_drop_kicker_then_sticker(self):
+        from agents import video_producer
+        lesson = {"id": "l", "title": "T", "topic_title": "Batch ingestion pattern 1.1"}
+        hook = {"type": "cover", "narration": "Hook line here ok", "say": SAY,
+                "content": {"style": "question", "title": "Will it *retry*?", "sticker": "Day 1/100"}}
+        art = {"design": {}, "scene_files": [], "scene_plan": []}
+        script = {"scenes": []}
+
+        def cover(level):
+            h = {**hook, **({"compact": level} if level else {})}
+            return video_producer.assemble(lesson, {}, "Course", h, script, art, "hf_alpha")["scenes"][0]["content"]
+
+        self.assertEqual(cover(0)["kicker"], "Batch ingestion pattern 1.1")
+        self.assertNotIn("kicker", cover(1))
+        self.assertIn("sticker", cover(1))
+        self.assertNotIn("sticker", cover(2))
+        self.assertEqual(cover(2)["title"], "Will it *retry*?")
+        art["scene_files"] = ["plate.png"]
+        art["scene_plan"] = [{"mascot": "big"}]
+        self.assertEqual(video_producer.assemble(lesson, {}, "C", {**hook, "compact": 2}, script, art, "v")["scenes"][0]["art"], "plate.png")
+        self.assertIsNone(video_producer.assemble(lesson, {}, "C", {**hook, "compact": 3}, script, art, "v")["scenes"][0]["art"])

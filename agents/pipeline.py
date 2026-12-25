@@ -288,16 +288,18 @@ def route(rep: dict, hook_first: bool = True) -> dict:
     failed = {c["check"]: c["detail"] for c in rep["checks"]
               if not c["ok"] and not c["skipped"] and not c.get("advisory")}
     notes: dict[int, list[str]] = {}
-    redesign = bool(failed.keys() & REDESIGN_CHECKS)
+    redesign, cover = bool(failed.keys() & REDESIGN_CHECKS), False
     for item in failed.get("layout", []) if isinstance(failed.get("layout"), list) else []:
         kind, scene = item.get("kind"), item.get("scene", -1)
         if kind in FIT_KINDS:
             idx = scene - 1 if hook_first else scene  # plan scene 0 is the hook / cover
             if idx >= 0:
                 notes.setdefault(idx, []).append(f"{kind}: {item.get('text', '')}".strip(": "))
+            elif hook_first and scene == 0:
+                cover = True   # the cover's words do not fit: drop its optional lines (kicker, then sticker)
         elif kind == "low_contrast":
             redesign = True
-    return {"rewrite": "length" in failed, "patch": notes, "redesign": redesign,
+    return {"rewrite": "length" in failed, "patch": notes, "redesign": redesign, "cover": cover,
             "revoice": bool(failed.keys() & REVOICE_CHECKS), "failed": sorted(failed)}
 
 
@@ -319,6 +321,7 @@ def step_revise(lesson_id: str, use_tts: bool = True, use_asr: bool = True, use_
                                     "tokens_left": budget.left_for_lesson(lesson_id)})
             sup.log(f"QA rejected ({', '.join(fix['failed'])}); "
                     + ("full rewrite" if fix["rewrite"] else f"patch scenes {sorted(fix['patch'])}" if fix["patch"] else "no text change")
+                    + ("; compact cover" if fix["cover"] else "")
                     + ("; redesign" if fix["redesign"] else "") + ("; new voice" if fix["revoice"] else ""))
         try:
             if fix["rewrite"]:
@@ -327,6 +330,11 @@ def step_revise(lesson_id: str, use_tts: bool = True, use_asr: bool = True, use_
                 L, script = _load(lesson_id, "lesson"), _load(lesson_id, "script")
                 with agent("scriptwriter", L["lesson"]["title"]) as run:
                     _save(lesson_id, "script", scriptwriter.patch(L["lesson"], script, fix["patch"], run))
+            if fix["cover"]:
+                hook = _load(lesson_id, "hook")
+                # first try: drop the kicker; second (max_revisions is small): drop the sticker and the plate too
+                hook["compact"] = 1 if not hook.get("compact") else 3
+                _save(lesson_id, "hook", hook)
             if fix["redesign"]:
                 step_art(lesson_id, rep["feedback"], keep_images=True)
         except Exception as exc:  # noqa: BLE001 - a failed fix (incl. BudgetExceeded) ends the loop, not the job

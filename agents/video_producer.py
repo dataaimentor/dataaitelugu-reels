@@ -16,9 +16,16 @@ def assemble(lesson: dict, pos: dict, course_title: str, hook: dict, script: dic
     for s in scenes:
         s.setdefault("content", {})
     if hook["type"] == "cover":
-        hook["content"] = {**hook["content"],
-                           "kicker": lead_magnet.strip_lesson_label(lesson["topic_title"])[:48]}
-    return {
+        compact = int(hook.get("compact") or 0)  # set by a revision when the cover's words did not fit
+        content = dict(hook["content"])
+        if compact < 1:
+            content["kicker"] = lead_magnet.strip_lesson_label(lesson["topic_title"])[:48]
+        else:
+            content.pop("kicker", None)
+        if compact >= 2:
+            content.pop("sticker", None)
+        hook["content"] = content
+    plan = {
         "lesson_id": lesson["id"],
         "title": lead_magnet.strip_lesson_label(lesson["title"]),
         "series_label": lead_magnet.strip_lesson_label(course_title),
@@ -32,6 +39,9 @@ def assemble(lesson: dict, pos: dict, course_title: str, hook: dict, script: dic
                    for i, s in enumerate(scenes)],
         "pillar": lesson.get("pillar", "concept_everyday"),
     }
+    if hook["type"] == "cover" and int(hook.get("compact") or 0) >= 3 and plan["scenes"]:
+        plan["scenes"][0]["art"] = None   # last resort: the plain cover, without the designed plate
+    return plan
 
 
 def produce(plan: dict, out_dir: Path, cfg: dict, run, use_tts: bool = True) -> dict:

@@ -203,14 +203,19 @@ del{color:var(--del)}
   function placeSticker(sc) {
     const k = sc.querySelector('.stk'); if (!k) return;
     const items = [...sc.querySelectorAll('.body .in, .masc')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
-    const sf = S.safe, slots = [{right: (sf.right + 10) + 'px', left: 'auto', top: (sf.top + 170) + 'px', bottom: 'auto'},
-      {left: (sf.left + 10) + 'px', right: 'auto', top: (sf.top + 170) + 'px', bottom: 'auto'},
-      {right: (sf.right + 10) + 'px', left: 'auto', top: 'auto', bottom: (sf.bottom + 300) + 'px'}];
+    const sf = S.safe, cap = $('#cap').getBoundingClientRect(), top = $('#top').getBoundingClientRect();
+    const keep = items.concat(cap.height ? [cap] : [], top.height ? [top] : []);
+    const body = [...sc.querySelectorAll('.body .in')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).reduce((u, r) => ({top: Math.min(u.top, r.top), bottom: Math.max(u.bottom, r.bottom)}), {top: 1920, bottom: 0});
+    const L = (sf.left + 16) + 'px', Rr = (sf.right + 16) + 'px', slots = [];
+    // just under the content, then just above it, then the fixed corners; right side first (reads as a reaction)
+    for (const y of [body.bottom + 34, body.top - 34 - 120, sf.top + 170, 1920 - sf.bottom - 420]) {
+      if (y > 0 && y < 1920) { slots.push({right: Rr, left: 'auto', top: y + 'px', bottom: 'auto'}, {left: L, right: 'auto', top: y + 'px', bottom: 'auto'}); }
+    }
     k.style.opacity = 1; k.style.transform = 'rotate(-7deg) scale(1.28)';  // worst case: biggest point of the pop
     for (const sl of slots) {
       Object.assign(k.style, sl);
       const r = k.getBoundingClientRect(), safe = r.left >= sf.left && r.right <= 1080 - sf.right && r.top >= sf.top && r.bottom <= 1920 - sf.bottom;
-      if (safe && !items.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) { k.style.opacity = 0; k.style.transform = ''; return; }
+      if (safe && !keep.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) { k.style.opacity = 0; k.style.transform = ''; return; }
     }
     k.remove();
   }
