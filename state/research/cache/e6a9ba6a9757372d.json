@@ -1,0 +1,42 @@
+{
+  "query": "Core Responsibilities of a Data Engineer",
+  "fetched": "2026-12-25T12:18:15Z",
+  "results": [
+    {
+      "title": "Site reliability engineering",
+      "url": "https://en.wikipedia.org/wiki/Site_reliability_engineering",
+      "publisher": "Wikipedia",
+      "date": "2026-10-04",
+      "licence": "CC BY-SA 4.0",
+      "text": "Site reliability engineering (SRE) is a discipline in the field of software engineering and IT infrastructure support that monitors and improves the availability and performance of deployed software systems and large software services. There is typically a focus on automation and an infrastructure as code methodology. SRE uses elements of software engineering, IT infrastructure, web development, and operations to assist with reliability. It is similar to DevOps as they both aim to improve the reliability and availability of deployed software systems.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "List of NASA's flight control positions",
+      "url": "https://en.wikipedia.org/wiki/List_of_NASA's_flight_control_positions",
+      "publisher": "Wikipedia",
+      "date": "2026-11-27",
+      "licence": "CC BY-SA 4.0",
+      "text": "This list describe NASA's flight controllers, primarily at the Johnson Space Center (JSC) in Houston, but also associated positions at other organizations serving NASA.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Observation of the rare $B^0_s\\toμ^+μ^-$ decay from the combined analysis of CMS and LHCb data",
+      "url": "http://arxiv.org/abs/1411.4413v2",
+      "publisher": "arXiv",
+      "date": "2014-11-17",
+      "licence": "arXiv abstract (metadata)",
+      "text": "A joint measurement is presented of the branching fractions $B^0_s\\toμ^+μ^-$ and $B^0\\toμ^+μ^-$ in proton-proton collisions at the LHC by the CMS and LHCb experiments. The data samples were collected in 2011 at a centre-of-mass energy of 7 TeV, and in 2012 at 8 TeV. The combined analysis produces the first observation of the $B^0_s\\toμ^+μ^-$ decay, with a statistical significance exceeding six standard deviations, and the best measurement of its branching fraction so far. Furthermore, evidence for the $B^0\\toμ^+μ^-$ decay is obtained with a statistical significance of three standard deviations. The branching fraction measurements are statistically compatible with SM predictions and impose st",
+      "source": "arxiv"
+    },
+    {
+      "title": "Expected Performance of the ATLAS Experiment - Detector, Trigger and Physics",
+      "url": "http://arxiv.org/abs/0901.0512v4",
+      "publisher": "arXiv",
+      "date": "2008-12-28",
+      "licence": "arXiv abstract (metadata)",
+      "text": "A detailed study is presented of the expected performance of the ATLAS detector. The reconstruction of tracks, leptons, photons, missing energy and jets is investigated, together with the performance of b-tagging and the trigger. The physics potential for a variety of interesting physics processes, within the Standard Model and beyond, is examined. The study comprises a series of notes based on simulations of the detector and physics processes, with particular emphasis given to the data expected from the first years of operation of the LHC at CERN.",
+      "source": "arxiv"
+    }
+  ]
+}

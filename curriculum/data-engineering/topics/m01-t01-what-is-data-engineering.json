@@ -1,0 +1,242 @@
+{
+  "topic_id": "m01-t01-what-is-data-engineering",
+  "title": "What is Data Engineering?",
+  "module_id": "m01",
+  "created": "2026-12-25T12:18:13Z",
+  "subtopics": [
+    {
+      "id": "s01",
+      "title": "Data Engineer Role & Responsibilities",
+      "lessons": [
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--01",
+          "title": "Core Responsibilities of a Data Engineer",
+          "kind": "concept",
+          "angle": "Why understanding the core duties sets expectations for impact.",
+          "key_points": [
+            "Design, build, and maintain scalable data pipelines.",
+            "Ensure data reliability, latency, and security.",
+            "Collaborate with analysts, scientists, and product teams.",
+            "Manage infrastructure and cost trade‑offs."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--02",
+          "title": "Translating Business Needs into Data Solutions",
+          "kind": "concept",
+          "angle": "Shows the bridge between stakeholder questions and technical pipelines.",
+          "key_points": [
+            "Gather requirements and define SLAs.",
+            "Map business metrics to raw data sources.",
+            "Create data contracts (schema, freshness).",
+            "Iterate quickly with prototypes before production."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--03",
+          "title": "Building a Simple Ingestion Pipeline (Real Project)",
+          "kind": "real_project",
+          "angle": "Hands‑on example of a production‑ready starter pipeline.",
+          "key_points": [
+            "Use Python and AWS SDK to pull CSV from S3.",
+            "Validate schema with Great Expectations.",
+            "Write data as Parquet to an Iceberg table.",
+            "Automate with Airflow DAG for daily runs."
+          ],
+          "code_hint": "Python: import boto3, pandas as pd; df = pd.read_csv('s3://bucket/raw.csv'); df.to_parquet('s3://bucket/processed/data.parquet');",
+          "scenario": null
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "End‑to‑End Data Lifecycle",
+      "lessons": [
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--04",
+          "title": "Data Ingestion Patterns",
+          "kind": "concept",
+          "angle": "Why choosing the right ingestion method affects latency and cost.",
+          "key_points": [
+            "Batch pull from APIs vs streaming via Kafka.",
+            "Use change‑data‑capture (CDC) for near‑real‑time sync.",
+            "Handle back‑pressure with buffering layers.",
+            "Secure transport with TLS and IAM roles."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--05",
+          "title": "Choosing Storage & Modeling Approaches",
+          "kind": "concept",
+          "angle": "Storage decisions drive query performance and governance.",
+          "key_points": [
+            "Data lake (raw) vs warehouse (curated).",
+            "Columnar formats (Parquet/ORC) for analytics.",
+            "Partitioning by date or key for pruning.",
+            "Implement data contracts with Avro/Schema Registry."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--06",
+          "title": "Orchestrating Transformations with Airflow (Code Walkthrough)",
+          "kind": "code_walkthrough",
+          "angle": "Demonstrates how DAGs turn raw data into trusted tables.",
+          "key_points": [
+            "Define DAG with schedule_interval='@daily'.",
+            "Use PythonOperator for pandas transformations.",
+            "Leverage XCom for passing row counts.",
+            "Add Slack alert on task failure."
+          ],
+          "code_hint": "Python Airflow DAG: from airflow import DAG; from airflow.operators.python import PythonOperator; def transform(): ...; with DAG('daily_etl', schedule='@daily') as dag: t1 = PythonOperator(task_id='extract', python_callable=extract); t2 = PythonOperator(task_id='load', python_callable=load); t1 >> t2",
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--07",
+          "title": "Delivering Data to Business Users (Client Scenario)",
+          "kind": "client_scenario",
+          "angle": "Shows how engineers meet SLA and self‑service expectations.",
+          "key_points": [
+            "Client requests a BI view refreshed within 2 hours of source update.",
+            "Engineer selects incremental load to a star schema in Snowflake.",
+            "Sets up dbt models with tests and a materialized view.",
+            "Provides Tableau datasource with row‑level security."
+          ],
+          "code_hint": null,
+          "scenario": "A retail client needs daily sales dashboards with <2‑hour latency; senior engineer designs an incremental dbt pipeline and configures Snowflake streams to meet the SLA."
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "title": "Designing Scalable Pipelines",
+      "lessons": [
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--08",
+          "title": "Batch vs Streaming: When to Use Each",
+          "kind": "concept",
+          "angle": "Helps decide architecture based on latency and consistency needs.",
+          "key_points": [
+            "Batch excels for large, periodic loads; lower compute cost.",
+            "Streaming provides sub‑second insights; higher operational complexity.",
+            "Hybrid approaches use micro‑batch (Spark Structured Streaming).",
+            "Consider exactly‑once guarantees and state management."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--09",
+          "title": "Partitioning Strategy for High Throughput (Complex Problem)",
+          "kind": "complex_problem",
+          "angle": "Solves a common scaling bottleneck in large tables.",
+          "key_points": [
+            "Problem: 500 M rows ingesting 5 GB/hour cause hotspot on partition key.",
+            "Solution: Use multi‑dimensional partitioning (date + region).",
+            "Add bucketing on user_id to distribute writes evenly.",
+            "Validate with Spark job that write latency drops 70%."
+          ],
+          "code_hint": null,
+          "scenario": "A fintech firm’s transaction table suffers write contention on the 'date' partition; senior engineer redesigns partitioning to date+region and adds bucketing."
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--10",
+          "title": "Idempotent Writes and Error Handling (Adhoc Incident)",
+          "kind": "adhoc_incident",
+          "angle": "Illustrates fixing duplicate rows after a pipeline crash.",
+          "key_points": [
+            "Symptom: Duplicate records appeared in the fact table after Airflow retry.",
+            "Root cause: Non‑idempotent upsert without primary key check.",
+            "Fix: Switch to MERGE statement with deterministic surrogate key.",
+            "Prevention: Add checksum column and Airflow task idempotency flag."
+          ],
+          "code_hint": null,
+          "scenario": "During a nightly load, a task retried due to a timeout, causing duplicate rows; engineer applied MERGE and added checksum to avoid repeats."
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--11",
+          "title": "Schema Evolution with dbt and Iceberg (Real Project)",
+          "kind": "real_project",
+          "angle": "Shows production‑grade handling of changing source schemas.",
+          "key_points": [
+            "Add new column 'promo_code' to source CSV.",
+            "Update dbt model with new field and test for nullability.",
+            "Iceberg table auto‑adds column; older partitions remain compatible.",
+            "Deploy with incremental run; backfill only new column."
+          ],
+          "code_hint": "SQL (dbt model): SELECT *, CAST(promo_code AS STRING) AS promo_code FROM {{ ref('stg_sales') }};",
+          "scenario": null
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "title": "Operational Practices",
+      "lessons": [
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--12",
+          "title": "Monitoring Pipelines with Metrics & Alerts",
+          "kind": "concept",
+          "angle": "Ensures reliability through visibility.",
+          "key_points": [
+            "Expose Prometheus metrics: latency, row count, error rate.",
+            "Set SLA alerts on Airflow task duration > 2× avg.",
+            "Use Grafana dashboards for end‑to‑end health.",
+            "Tag metrics with environment and pipeline name."
+          ],
+          "code_hint": null,
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--13",
+          "title": "Implementing Data Quality Checks (Code Walkthrough)",
+          "kind": "code_walkthrough",
+          "angle": "Shows practical use of Great Expectations in CI.",
+          "key_points": [
+            "Create Expectation Suite for primary key uniqueness.",
+            "Add a ValidationOperator in Airflow to fail on violations.",
+            "Store validation results in S3 for audit.",
+            "Integrate with GitHub Actions for schema change testing."
+          ],
+          "code_hint": "Python: import great_expectations as ge; df = spark.read.parquet('s3://processed/'); suite = ge.dataset.PandasDataset(df); suite.expect_column_values_to_be_unique('order_id'); suite.validate()",
+          "scenario": null
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--14",
+          "title": "Production Incident Response Workflow (Adhoc Incident)",
+          "kind": "adhoc_incident",
+          "angle": "Provides a repeatable playbook for data outages.",
+          "key_points": [
+            "Symptom: Downstream analytics report shows zero rows.",
+            "Root cause: Kafka consumer lagged > 30 min due to broker GC pause.",
+            "Fix: Restart consumer, reset offsets to latest, and reprocess missed window.",
+            "Prevention: Add lag monitoring, enable broker heap alerts, and auto‑scale consumer group."
+          ],
+          "code_hint": null,
+          "scenario": "A downstream analytics report shows zero rows because the Kafka consumer fell behind due to a broker garbage‑collection pause; the engineer restarts the consumer, resets offsets, and adds lag alerts to prevent recurrence."
+        },
+        {
+          "id": "data-engineering--m01-t01-what-is-data-engineering--15",
+          "title": "Cost‑Effective Data Architecture for a Startup (Client Scenario)",
+          "kind": "client_scenario",
+          "angle": "Balancing performance with tight budget constraints.",
+          "key_points": [
+            "Client wants daily analytics on 2 TB raw logs, budget <$500/month.",
+            "Engineer selects S3 + Athena for query‑on‑read, no cluster costs.",
+            "Partitions logs by year/month/day to reduce scanned bytes.",
+            "Implements lifecycle policy to transition older data to Glacier."
+          ],
+          "code_hint": null,
+          "scenario": "A SaaS startup needs cost‑controlled analytics; senior engineer proposes S3 + Athena with partition pruning and tiered storage to stay within budget."
+        }
+      ]
+    }
+  ]
+}

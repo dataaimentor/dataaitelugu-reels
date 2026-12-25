@@ -1,0 +1,430 @@
+{
+  "domain": "data-engineering",
+  "title": "Comprehensive Data Engineering Mastery",
+  "audience": "aspiring and working data engineers",
+  "summary": "A year‑long, bite‑size curriculum that builds data engineers from first principles to senior‑level production expertise through daily 45‑75 second Instagram Reels.",
+  "created": "2026-12-25T12:18:03Z",
+  "extensions": 0,
+  "modules": [
+    {
+      "id": "m01",
+      "title": "Foundations of Data Engineering",
+      "level": "foundation",
+      "topics": [
+        {
+          "id": "m01-t01-what-is-data-engineering",
+          "title": "What is Data Engineering?",
+          "goal": "Explain the role of a data engineer and the end‑to‑end data lifecycle."
+        },
+        {
+          "id": "m01-t02-core-data-concepts",
+          "title": "Core Data Concepts",
+          "goal": "Define records, schemas, partitions, and data formats."
+        },
+        {
+          "id": "m01-t03-fundamental-linux-skills",
+          "title": "Fundamental Linux Skills",
+          "goal": "Navigate the command line, manage files, and use basic shell tools."
+        },
+        {
+          "id": "m01-t04-version-control-basics",
+          "title": "Version Control Basics",
+          "goal": "Create, branch, and merge code with Git for reproducible pipelines."
+        },
+        {
+          "id": "m01-t05-intro-to-programming-for-data",
+          "title": "Intro to Programming for Data",
+          "goal": "Write simple Python scripts that read, transform, and write data."
+        },
+        {
+          "id": "m01-t06-sql-fundamentals",
+          "title": "SQL Fundamentals",
+          "goal": "Query relational tables using SELECT, JOIN, GROUP BY, and subqueries."
+        },
+        {
+          "id": "m01-t07-data-ethics-privacy-basics",
+          "title": "Data Ethics & Privacy Basics",
+          "goal": "Identify key privacy principles and ethical considerations in data handling."
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "title": "Data Modeling & Schema Design",
+      "level": "foundation",
+      "topics": [
+        {
+          "id": "m02-t01-relational-modeling-principles",
+          "title": "Relational Modeling Principles",
+          "goal": "Design normalized tables and define primary/foreign keys."
+        },
+        {
+          "id": "m02-t02-dimensional-modeling-for-warehou",
+          "title": "Dimensional Modeling for Warehouses",
+          "goal": "Create star and snowflake schemas for analytical workloads."
+        },
+        {
+          "id": "m02-t03-schema-evolution-strategies",
+          "title": "Schema Evolution Strategies",
+          "goal": "Plan and implement backward‑compatible schema changes."
+        },
+        {
+          "id": "m02-t04-nosql-data-models",
+          "title": "NoSQL Data Models",
+          "goal": "Choose appropriate document, key‑value, or wide‑column models."
+        },
+        {
+          "id": "m02-t05-data-types-encoding",
+          "title": "Data Types & Encoding",
+          "goal": "Select optimal data types and understand serialization formats."
+        },
+        {
+          "id": "m02-t06-modeling-for-performance",
+          "title": "Modeling for Performance",
+          "goal": "Apply indexing and partitioning to accelerate queries."
+        },
+        {
+          "id": "m02-t07-model-validation-techniques",
+          "title": "Model Validation Techniques",
+          "goal": "Use data profiling to verify model correctness."
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "title": "ETL/ELT Fundamentals",
+      "level": "intermediate",
+      "topics": [
+        {
+          "id": "m03-t01-batch-vs-real-time-processing",
+          "title": "Batch vs. Real‑time Processing",
+          "goal": "Differentiate batch, micro‑batch, and streaming paradigms."
+        },
+        {
+          "id": "m03-t02-designing-robust-etl-pipelines",
+          "title": "Designing Robust ETL Pipelines",
+          "goal": "Build a simple extract‑transform‑load workflow with Python."
+        },
+        {
+          "id": "m03-t03-data-ingestion-patterns",
+          "title": "Data Ingestion Patterns",
+          "goal": "Implement file‑based, API, and change‑data‑capture ingestion."
+        },
+        {
+          "id": "m03-t04-transformation-techniques",
+          "title": "Transformation Techniques",
+          "goal": "Apply map, filter, join, and aggregation using Pandas and SQL."
+        },
+        {
+          "id": "m03-t05-orchestrating-jobs-with-cron",
+          "title": "Orchestrating Jobs with Cron",
+          "goal": "Schedule recurring jobs and handle basic failure retries."
+        },
+        {
+          "id": "m03-t06-idempotency-exactly-once-guarant",
+          "title": "Idempotency & Exactly‑once Guarantees",
+          "goal": "Ensure pipelines can be re‑run safely without duplicate data."
+        },
+        {
+          "id": "m03-t07-logging-monitoring-basics",
+          "title": "Logging & Monitoring Basics",
+          "goal": "Instrument pipelines with structured logs and simple metrics."
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "title": "Data Warehousing & Storage Engines",
+      "level": "intermediate",
+      "topics": [
+        {
+          "id": "m04-t01-columnar-vs-row-based-storage",
+          "title": "Columnar vs. Row‑based Storage",
+          "goal": "Explain trade‑offs and choose appropriate storage engines."
+        },
+        {
+          "id": "m04-t02-partitioning-clustering-strategi",
+          "title": "Partitioning & Clustering Strategies",
+          "goal": "Design partition schemes to improve query performance."
+        },
+        {
+          "id": "m04-t03-data-lake-foundations",
+          "title": "Data Lake Foundations",
+          "goal": "Set up a raw, curated, and sandbox zone using open‑source storage."
+        },
+        {
+          "id": "m04-t04-warehouse-schema-implementation",
+          "title": "Warehouse Schema Implementation",
+          "goal": "Create fact and dimension tables in a relational warehouse."
+        },
+        {
+          "id": "m04-t05-materialized-views-indexes",
+          "title": "Materialized Views & Indexes",
+          "goal": "Accelerate common analytical queries with pre‑computed views."
+        },
+        {
+          "id": "m04-t06-data-retention-archiving-policie",
+          "title": "Data Retention & Archiving Policies",
+          "goal": "Define lifecycle rules for cost‑effective storage."
+        },
+        {
+          "id": "m04-t07-query-optimization-basics",
+          "title": "Query Optimization Basics",
+          "goal": "Interpret execution plans and apply simple optimizations."
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "title": "Streaming Data & Real‑time Processing",
+      "level": "intermediate",
+      "topics": [
+        {
+          "id": "m05-t01-fundamentals-of-stream-processin",
+          "title": "Fundamentals of Stream Processing",
+          "goal": "Describe event time, processing time, and windowing concepts."
+        },
+        {
+          "id": "m05-t02-building-a-simple-kafka-producer",
+          "title": "Building a Simple Kafka Producer/Consumer",
+          "goal": "Send and receive messages using the Kafka client library."
+        },
+        {
+          "id": "m05-t03-stateless-stream-transformations",
+          "title": "Stateless Stream Transformations",
+          "goal": "Apply map and filter operations on live data streams."
+        },
+        {
+          "id": "m05-t04-stateful-operations-windowing",
+          "title": "Stateful Operations & Windowing",
+          "goal": "Implement tumbling and sliding windows with aggregations."
+        },
+        {
+          "id": "m05-t05-exactly-once-semantics-in-stream",
+          "title": "Exactly‑once Semantics in Streaming",
+          "goal": "Configure producers and brokers for transactional delivery."
+        },
+        {
+          "id": "m05-t06-stream-to-batch-integration",
+          "title": "Stream‑to‑Batch Integration",
+          "goal": "Persist streaming data into a batch warehouse for analytics."
+        },
+        {
+          "id": "m05-t07-monitoring-stream-health",
+          "title": "Monitoring Stream Health",
+          "goal": "Set up lag monitoring and alerting for streaming pipelines."
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "title": "Cloud‑Native Data Platforms",
+      "level": "advanced",
+      "topics": [
+        {
+          "id": "m06-t01-abstracting-cloud-storage-apis",
+          "title": "Abstracting Cloud Storage APIs",
+          "goal": "Read/write data across S3‑compatible services using a unified SDK."
+        },
+        {
+          "id": "m06-t02-serverless-data-processing",
+          "title": "Serverless Data Processing",
+          "goal": "Create a data transformation using a function‑as‑a‑service runtime."
+        },
+        {
+          "id": "m06-t03-managed-data-warehouses-overview",
+          "title": "Managed Data Warehouses Overview",
+          "goal": "Compare architecture and cost models of major managed warehouses."
+        },
+        {
+          "id": "m06-t04-infrastructure-as-code-for-data",
+          "title": "Infrastructure as Code for Data Pipelines",
+          "goal": "Deploy pipeline resources with declarative templates."
+        },
+        {
+          "id": "m06-t05-cost-modeling-budget-alerts",
+          "title": "Cost Modeling & Budget Alerts",
+          "goal": "Estimate compute/storage costs and set up usage alerts."
+        },
+        {
+          "id": "m06-t06-multi-cloud-data-portability",
+          "title": "Multi‑cloud Data Portability",
+          "goal": "Design pipelines that can run on any major cloud provider."
+        },
+        {
+          "id": "m06-t07-data-cataloging-metadata-managem",
+          "title": "Data Cataloging & Metadata Management",
+          "goal": "Implement searchable metadata for datasets and pipelines."
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "title": "Workflow Orchestration & Scheduling",
+      "level": "advanced",
+      "topics": [
+        {
+          "id": "m07-t01-principles-of-directed-acyclic-g",
+          "title": "Principles of Directed Acyclic Graphs",
+          "goal": "Model pipeline dependencies using DAG concepts."
+        },
+        {
+          "id": "m07-t02-building-dags-with-apache-airflo",
+          "title": "Building DAGs with Apache Airflow",
+          "goal": "Create a reproducible ETL DAG with tasks and retries."
+        },
+        {
+          "id": "m07-t03-dynamic-task-generation",
+          "title": "Dynamic Task Generation",
+          "goal": "Programmatically generate tasks based on runtime data."
+        },
+        {
+          "id": "m07-t04-parameterization-templating",
+          "title": "Parameterization & Templating",
+          "goal": "Reuse DAGs across environments with variables and templates."
+        },
+        {
+          "id": "m07-t05-failure-handling-alerting",
+          "title": "Failure Handling & Alerting",
+          "goal": "Configure task failure callbacks and notification channels."
+        },
+        {
+          "id": "m07-t06-scaling-orchestrators-horizontal",
+          "title": "Scaling Orchestrators Horizontally",
+          "goal": "Deploy a high‑availability scheduler cluster."
+        },
+        {
+          "id": "m07-t07-observability-of-workflows",
+          "title": "Observability of Workflows",
+          "goal": "Collect DAG run metrics and visualize execution history."
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "title": "Data Quality, Testing & Validation",
+      "level": "advanced",
+      "topics": [
+        {
+          "id": "m08-t01-defining-data-quality-rules",
+          "title": "Defining Data Quality Rules",
+          "goal": "Write declarative expectations for completeness and correctness."
+        },
+        {
+          "id": "m08-t02-automated-data-tests-with-great",
+          "title": "Automated Data Tests with Great Expectations",
+          "goal": "Create and run reusable data validation suites."
+        },
+        {
+          "id": "m08-t03-unit-testing-etl-code",
+          "title": "Unit Testing ETL Code",
+          "goal": "Write pytest cases for transformation functions."
+        },
+        {
+          "id": "m08-t04-integration-testing-pipelines",
+          "title": "Integration Testing Pipelines",
+          "goal": "Mock external sources and validate end‑to‑end flow."
+        },
+        {
+          "id": "m08-t05-continuous-integration-for-data",
+          "title": "Continuous Integration for Data Projects",
+          "goal": "Set up CI pipelines that lint, test, and deploy data code."
+        },
+        {
+          "id": "m08-t06-data-contract-testing",
+          "title": "Data Contract Testing",
+          "goal": "Verify upstream and downstream services adhere to agreed schemas."
+        },
+        {
+          "id": "m08-t07-monitoring-data-quality-in-produ",
+          "title": "Monitoring Data Quality in Production",
+          "goal": "Implement alerts for rule violations and drift detection."
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "title": "Performance Tuning & Cost Optimization",
+      "level": "advanced",
+      "topics": [
+        {
+          "id": "m09-t01-profiling-python-transformations",
+          "title": "Profiling Python Transformations",
+          "goal": "Identify bottlenecks using line‑profiler and memory tools."
+        },
+        {
+          "id": "m09-t02-query-plan-analysis",
+          "title": "Query Plan Analysis",
+          "goal": "Read and optimize execution plans for complex SQL."
+        },
+        {
+          "id": "m09-t03-caching-strategies-for-hot-data",
+          "title": "Caching Strategies for Hot Data",
+          "goal": "Apply in‑memory and distributed caches to reduce latency."
+        },
+        {
+          "id": "m09-t04-resource-autoscaling-policies",
+          "title": "Resource Autoscaling Policies",
+          "goal": "Configure compute clusters to scale based on workload metrics."
+        },
+        {
+          "id": "m09-t05-spot-instances-preemptible-vms",
+          "title": "Spot Instances & Preemptible VMs",
+          "goal": "Leverage cheaper compute while handling interruptions."
+        },
+        {
+          "id": "m09-t06-data-partition-pruning-technique",
+          "title": "Data Partition Pruning Techniques",
+          "goal": "Design partitions that minimize scanned data per query."
+        },
+        {
+          "id": "m09-t07-cost-aware-schema-design",
+          "title": "Cost‑aware Schema Design",
+          "goal": "Balance storage format, compression, and query speed for budget."
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "Security, Governance & Compliance",
+      "level": "expert",
+      "topics": [
+        {
+          "id": "m10-t01-principles-of-data-encryption",
+          "title": "Principles of Data Encryption",
+          "goal": "Explain at‑rest and in‑transit encryption methods and when to apply each."
+        },
+        {
+          "id": "m10-t02-access-control-iam-for-data-reso",
+          "title": "Access Control & IAM for Data Resources",
+          "goal": "Configure role‑based permissions to restrict data access."
+        },
+        {
+          "id": "m10-t03-auditing-and-logging-for-data-ac",
+          "title": "Auditing and Logging for Data Access",
+          "goal": "Implement immutable logs to track who accessed what data and when."
+        },
+        {
+          "id": "m10-t04-data-masking-tokenization",
+          "title": "Data Masking & Tokenization",
+          "goal": "Apply techniques to protect sensitive fields in production pipelines."
+        },
+        {
+          "id": "m10-t05-compliance-frameworks-gdpr-hipaa",
+          "title": "Compliance Frameworks (GDPR, HIPAA, CCPA)",
+          "goal": "Map data handling practices to major regulatory requirements."
+        },
+        {
+          "id": "m10-t06-role-based-data-governance",
+          "title": "Role‑Based Data Governance",
+          "goal": "Establish data stewardship roles and approval workflows."
+        },
+        {
+          "id": "m10-t07-secrets-management-for-pipelines",
+          "title": "Secrets Management for Pipelines",
+          "goal": "Securely store and rotate credentials using vault solutions."
+        }
+      ]
+    }
+  ]
+}
