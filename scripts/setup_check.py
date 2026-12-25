@@ -114,33 +114,40 @@ def huggingface() -> None:
 
 
 def models() -> None:
-    picked: dict[str, str] = {}
-    for kind in ("text",):
-        try:
-            entries = llm.allowed(kind)
-        except Exception as exc:  # noqa: BLE001
-            row("FAIL", "model list", str(exc)[:160])
-            return
-        for e in entries:
-            picked.setdefault(e["provider"], e["model"])
+    picked: dict[str, list[str]] = {}
+    try:
+        entries = llm.allowed("text")
+    except Exception as exc:  # noqa: BLE001
+        row("FAIL", "model list", str(exc)[:160])
+        return
+    for e in entries:
+        picked.setdefault(e["provider"], [])
+        if e["model"] not in picked[e["provider"]]:
+            picked[e["provider"]].append(e["model"])
+    working = 0
     for provider in llm.ENDPOINTS:
-        if provider in llm.KEYLESS:
+        if (provider in llm.KEYLESS and provider not in picked) or (provider not in llm.KEYLESS and not llm._token(provider)):
             continue
-        if not llm._token(provider):
-            continue
-        model = picked.get(provider)
-        if not model:
+        tried = picked.get(provider) or []
+        if not tried:
             row("INFO", f"model key {provider}", "set, but no model of it is in the chain")
             continue
-        try:
-            raw = llm._call(provider, model, [{"role": "system", "content": "Reply with JSON only."},
-                                              {"role": "user", "content": 'Return {"ok": 1}'}], 0.0, json_mode=True)
-            ok = '"ok"' in raw or "ok" in raw.lower()
-            row("OK" if ok else "FAIL", f"model key {provider}", f"{model} answered")
-        except Exception as exc:  # noqa: BLE001
-            row("FAIL", f"model key {provider}", meta_publish.redact(str(exc))[:180])
-    if not any(llm._token(p) for p in llm.ENDPOINTS if p not in llm.KEYLESS):
-        row("MISSING", "model keys", "no model key is set; the agents cannot write scripts")
+        errors = []
+        for model in tried[:3]:  # one retired model should not mark the whole key as broken
+            try:
+                raw = llm._call(provider, model, [{"role": "system", "content": "Reply with JSON only."},
+                                                  {"role": "user", "content": 'Return {"ok": 1}'}], 0.0, json_mode=True)
+                if raw and raw.strip():
+                    row("OK", f"model key {provider}", f"{model} answered")
+                    working += 1
+                    break
+                errors.append(f"{model}: empty reply")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{model}: " + meta_publish.redact(str(exc))[:120])
+        else:
+            row("FAIL", f"model key {provider}", " | ".join(errors)[:300])
+    if not working:
+        row("MISSING", "model keys", "no model answered; the agents cannot write scripts until one key works")
 
 
 def voice() -> None:
