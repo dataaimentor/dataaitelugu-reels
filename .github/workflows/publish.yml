@@ -15,6 +15,10 @@ on:
         description: "Check the next reel and the Meta token without posting"
         type: boolean
         default: true
+      confirm:
+        description: "Type POST (with dry run off) to post the next approved reel once, even while AUTO_PUBLISH is off"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -27,9 +31,9 @@ concurrency:
 
 jobs:
   publish:
-    # AUTO_PUBLISH=true is the master switch for scheduled posts. Manual runs may
-    # publish only when dry_run is off AND the switch is on.
-    if: vars.AUTO_PUBLISH == 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
+    # AUTO_PUBLISH=true is the master switch for scheduled posts. A manual run posts only when
+    # dry_run is off AND (the switch is on OR confirm is exactly POST); otherwise it checks without posting.
+    if: vars.AUTO_PUBLISH == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -47,7 +51,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - name: "Agent: Publisher (Meta Graph API -> Instagram)"
-        run: python -m agents.cli publish ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+        run: python -m agents.cli publish ${{ (github.event_name == 'workflow_dispatch' && (inputs.dry_run || (vars.AUTO_PUBLISH != 'true' && inputs.confirm != 'POST'))) && '--dry-run' || '' }}
       - name: "Agent: Flow Monitor (publish path audit)"
         if: always()
         continue-on-error: true
