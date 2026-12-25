@@ -14,6 +14,9 @@ on:
         description: "Reels to make (empty = top up the buffer)"
         required: false
         default: ""
+      ref_text:
+        description: "Optional: the exact words of your voice clip's first part (else the VOICE_REF_TEXT secret or variable)"
+        required: false
 
 permissions:
   contents: write
@@ -82,12 +85,13 @@ jobs:
     needs: plan
     if: needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
-      AGENT_REEL_JOB: "1"   # shared memory: records go to out/memory/pending.jsonl, merged by collect
+      AGENT_REEL_JOB: "1"
+      VOICE_BUDGET_SECONDS: "6000"   # IndicF5 on GitHub's CPU takes about 2.5 minutes a sentence   # shared memory: records go to out/memory/pending.jsonl, merged by collect
       # Voice: IndicF5 -> Kokoro (engine/tts.py). The cloned voice comes from these secrets.
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
-      VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+      VOICE_REF_TEXT: ${{ inputs.ref_text || secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
       # Optional: one short clip per mood, so IndicF5 copies that delivery (excited news, serious warning...)
       VOICE_REF_B64_EXCITED: ${{ secrets.VOICE_REF_B64_EXCITED }}
       VOICE_REF_TEXT_EXCITED: ${{ secrets.VOICE_REF_TEXT_EXCITED }}
