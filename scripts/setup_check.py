@@ -24,7 +24,7 @@ SECRETS = [
     ("META_ACCESS_TOKEN", "post reels, read comments and stats"),
     ("META_IG_USER_ID", "which Instagram account to post to"),
     ("VOICE_REF_B64", "your voice clip for IndicF5"),
-    ("HF_TOKEN", "download IndicF5 (gated) and Chatterbox"),
+    ("HF_TOKEN", "download IndicF5 (gated)"),
     ("FREELLMAPI_BASE_URL", "optional: your FreeLLMAPI address"),
     ("FREELLMAPI_API_KEY", "optional: your FreeLLMAPI key"),
     ("GROQ_API_KEY", "model key"), ("GEMINI_API_KEY", "model key"), ("OPENROUTER_API_KEY", "model key"),

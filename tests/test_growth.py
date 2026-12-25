@@ -108,8 +108,6 @@ class ExpressionTests(TempState):
         self.assertEqual([tts.emotion_of(s, i) for i, s in enumerate(self.scenes)], ["excited", "serious", "excited", "calm"])
         self.assertEqual(set(tts.MOOD), set(tts.EMOTIONS))
         from engine import voice_cli
-        self.assertEqual(set(voice_cli.CHATTERBOX_MOOD), set(tts.EMOTIONS))
-        self.assertGreater(voice_cli.CHATTERBOX_MOOD["excited"][0], voice_cli.CHATTERBOX_MOOD["serious"][0])
         self.assertGreater(len(voice_cli.gap_after("Wow!", 24000)), len(voice_cli.gap_after("Ok.", 24000)))
 
     def _tone(self, sec=1.5):

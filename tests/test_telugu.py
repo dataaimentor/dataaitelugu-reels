@@ -153,11 +153,15 @@ class VoiceChainTests(TempState):
     scenes = [{"narration": "Pipeline ante data road.", "say": SAY}, {"narration": "Inka JOIN chuddam.", "say": "ఇంకా జాయిన్ చూద్దాం."}]
 
     def test_engine_order_and_text_per_engine(self):
-        self.assertEqual(tts.engine_order({"engines": ["indicf5", "chatterbox", "kokoro"]}), ["indicf5", "chatterbox", "kokoro"])
+        self.assertEqual(tts.engine_order({"engines": ["indicf5", "chatterbox", "kokoro"]}), ["indicf5", "kokoro"])
+        self.assertEqual(tts.engine_order({}), ["indicf5", "kokoro"])
+        with mock.patch.dict(os.environ, {"VOICE_ENGINES": "chatterbox"}):
+            self.assertEqual(tts.engine_order({}), ["indicf5", "kokoro"])
         with mock.patch.dict(os.environ, {"VOICE_ENGINES": "kokoro,bogus,indicf5"}):
             self.assertEqual(tts.engine_order({}), ["kokoro", "indicf5"])
         self.assertEqual(tts.engine_text("indicf5", self.scenes[0]), SAY)
-        self.assertEqual(tts.engine_text("chatterbox", {"narration": "Follow @dataaitelugu"}), "Follow Data A.I. Telugu")
+        with self.assertRaises(tts.VoiceError):
+            tts.engine_text("chatterbox", {"narration": "Follow @dataaitelugu", "say": SAY})
         with self.assertRaises(tts.VoiceError):
             tts.engine_text("kokoro", {"narration": "no say"})
 
@@ -170,8 +174,8 @@ class VoiceChainTests(TempState):
         with mock.patch.dict(os.environ, {"VOICE_ENGINES": ""}), \
                 mock.patch.object(tts, "_run_cli", fake_cli), mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: _tone()):
             info = tts.voice_reel(self.scenes, self.tmp / "v", {"engines": ["indicf5", "chatterbox", "kokoro"]})
-        self.assertEqual(info["engine"], "chatterbox")
-        self.assertEqual([t["engine"] for t in info["tried"]], ["indicf5", "chatterbox"])
+        self.assertEqual(info["engine"], "kokoro")
+        self.assertEqual([t["engine"] for t in info["tried"]], ["indicf5", "kokoro"])
         self.assertEqual(len(info["files"]), 2)
 
     def test_indicf5_without_secret_clones_a_kokoro_clip_with_known_words(self):
@@ -233,7 +237,7 @@ class SpeechLengthTests(TempState):
         meta = {"voice_engine": "indicf5", "timings": [{"speech": [0.3, 4.0]}, {"speech": [4.3, 4.6]}]}
         got = video_qa.speech_lengths(meta, plan, cfg)
         self.assertEqual([g["ok"] for g in got], [True, False])
-        meta["voice_engine"] = "chatterbox"  # reads the Roman line: judged by words
+        meta["voice_engine"] = "piper"  # an engine reading the Roman line is judged by words
         self.assertTrue(video_qa.speech_lengths(meta, plan, cfg)[0]["ok"])
 
 

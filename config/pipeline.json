@@ -291,10 +291,9 @@
       }
     ],
     "tts": {
-      "note": "engine/tts.py picks ONE engine per reel, first that voices every scene: IndicF5 (venv VOICE_INDICF5_PYTHON, reads Telugu script, clones VOICE_REF_B64) -> Chatterbox (venv VOICE_CLONE_PYTHON, reads Roman Tinglish) -> Kokoro (espeak Telugu phonemes with a Hindi voice). VOICE_ENGINES overrides the order. voices are the Kokoro voices the revision loop rotates through.",
+      "note": "engine/tts.py picks ONE engine per reel, first that voices every scene: IndicF5 (venv VOICE_INDICF5_PYTHON, reads Telugu script, clones VOICE_REF_B64 = his voice) -> Kokoro (espeak Telugu phonemes with a Hindi voice). Chatterbox removed Dec 25 (did not sound like him). VOICE_ENGINES overrides the order. voices are the Kokoro voices the revision loop rotates through.",
       "engines": [
         "indicf5",
-        "chatterbox",
         "kokoro"
       ],
       "budget_sec": 900,
@@ -439,7 +438,7 @@
     "min_vision_score": 7,
     "note": "scene_sync is skipped: Whisper gives no reliable word timestamps for Telugu speech.",
     "voice": {
-      "note": "voice_length blocks: every scene's speech must be min_ratio-max_ratio of its expected length (Telugu letters / telugu_letters_per_sec for IndicF5 and Kokoro, words / words_per_sec for Chatterbox). The Telugu character error rate is advisory until cer_blocking is set true after calibration on real reels.",
+      "note": "voice_length blocks: every scene's speech must be min_ratio-max_ratio of its expected length (Telugu letters / telugu_letters_per_sec for IndicF5 and Kokoro). The Telugu character error rate is advisory until cer_blocking is set true after calibration on real reels.",
       "min_ratio": 0.35,
       "max_ratio": 3.0,
       "telugu_letters_per_sec": 14.0,

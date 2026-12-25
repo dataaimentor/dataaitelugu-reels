@@ -85,7 +85,7 @@ jobs:
     timeout-minutes: 90
     env:
       AGENT_REEL_JOB: "1"   # shared memory: records go to out/memory/pending.jsonl, merged by collect
-      # Voice: IndicF5 -> Chatterbox -> Kokoro (engine/tts.py). The cloned voice comes from these secrets.
+      # Voice: IndicF5 -> Kokoro (engine/tts.py). The cloned voice comes from these secrets.
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
       VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
       # Optional: one short clip per mood, so IndicF5 copies that delivery (excited news, serious warning...)
@@ -101,7 +101,6 @@ jobs:
       VOICE_REF_TEXT_SERIOUS: ${{ secrets.VOICE_REF_TEXT_SERIOUS }}
       VOICE_ENGINES: ${{ vars.VOICE_ENGINES }}
       VOICE_INDICF5: ${{ vars.VOICE_INDICF5 || 'on' }}
-      VOICE_CHATTERBOX: ${{ vars.VOICE_CHATTERBOX || 'on' }}
     strategy:
       fail-fast: false
       max-parallel: 2

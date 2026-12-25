@@ -1,6 +1,6 @@
-"""Voice worker for the clone engines, run in its own venv.
+"""Voice worker for the clone engine (IndicF5), run in its own venv.
 
-IndicF5 and Chatterbox pin torch and numpy versions that clash with the main
+IndicF5 pins torch and numpy versions that clash with the main
 environment (Kokoro needs numpy>=2), so the workflow installs each in a venv
 and engine/tts.py calls this file as a subprocess. It imports nothing from the
 repo on purpose.
@@ -14,8 +14,6 @@ every line is written as a 24 kHz mono 16-bit WAV.
   indicf5     AI4Bharat IndicF5 (MIT; gated on Hugging Face, needs HF_TOKEN with
               access). Reads Telugu script. Clones the reference clip, which
               must come with its exact words (--ref-text) or Whisper writes them.
-  chatterbox  Resemble AI Chatterbox (MIT). English model: it reads the Roman
-              Tinglish line, so Telugu words come out with an accent.
 
 Exit 0 only if every line was written and none is silent.
 """
@@ -30,11 +28,6 @@ import time
 from pathlib import Path
 
 SR = 24000
-
-# Chatterbox's emotion control per mood: higher exaggeration = more lively; lower cfg_weight = quicker, freer pace.
-CHATTERBOX_MOOD = {"excited": (0.75, 0.25), "surprised": (0.7, 0.25), "curious": (0.55, 0.3),
-                   "calm": (0.45, 0.35), "serious": (0.4, 0.4)}
-
 
 def sentences(text: str, limit: int = 200) -> list[str]:
     parts = [p.strip() for p in re.split(r"(?<=[.!?।])\s+", text) if p.strip()]
@@ -105,33 +98,9 @@ def indicf5(jobs: list[dict], ref: Path, ref_text: str, budget: float) -> None:
         print(f"indicf5 line {n + 1}/{len(jobs)} done ({time.monotonic() - started:.0f}s)", flush=True)
 
 
-def chatterbox(jobs: list[dict], ref: Path | None, budget: float) -> None:
-    import numpy as np
-    import torch
-    from chatterbox.tts import ChatterboxTTS
-    torch.set_num_threads(max(1, torch.get_num_threads()))
-    started = time.monotonic()
-    model = ChatterboxTTS.from_pretrained(device="cpu")
-    if ref is not None:
-        model.prepare_conditionals(str(ref), exaggeration=0.5)
-    for n, job in enumerate(jobs):
-        pieces = []
-        for sent in sentences(job["text"], limit=260):
-            if time.monotonic() - started > budget:
-                raise TimeoutError(f"chatterbox over {budget:.0f}s budget at line {n}")
-            # exaggeration ~0.5 is an explaining tone (0.3-0.4 sounds read-out, 0.7+ acted); the line's mood moves it
-            ex, cw = CHATTERBOX_MOOD.get(job.get("emotion") or "calm", CHATTERBOX_MOOD["calm"])
-            if sent.rstrip().endswith("!"):
-                ex = min(0.85, ex + 0.1)
-            wav = model.generate(sent, exaggeration=ex, cfg_weight=cw, temperature=0.75)
-            pieces += [wav.squeeze(0).cpu().numpy().astype("float32"), gap_after(sent, model.sr)]
-        write(Path(job["out"]), np.concatenate(pieces), model.sr)
-        print(f"chatterbox line {n + 1}/{len(jobs)} done ({time.monotonic() - started:.0f}s)", flush=True)
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["indicf5", "chatterbox"], required=True)
+    ap.add_argument("--mode", choices=["indicf5"], required=True)
     ap.add_argument("--jobs", type=Path, required=True, help='JSON list of {"text": str, "out": path}')
     ap.add_argument("--ref", type=Path)
     ap.add_argument("--ref-text", default="")
@@ -146,8 +115,6 @@ def main(argv: list[str] | None = None) -> int:
             print("indicf5 needs --ref", file=sys.stderr)
             return 2
         indicf5(jobs, a.ref, a.ref_text, a.budget)
-    else:
-        chatterbox(jobs, a.ref, a.budget)
     return 0
 
 

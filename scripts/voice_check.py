@@ -3,7 +3,7 @@
 Run by the "Voice check" workflow (manual). It:
   1. decodes the VOICE_REF_B64 secret and prints Whisper's transcript of it twice
      (Telugu script and Roman letters), so VOICE_REF_TEXT can be set to the exact words;
-  2. voices two sample scenes with every installed engine (IndicF5, Chatterbox, Kokoro),
+  2. voices two sample scenes with every installed engine (IndicF5, Kokoro),
      one engine at a time, with the same pauses, BGM and sound cues a reel gets;
   3. transcribes each result back and scores it against the script (Telugu character
      error rate), measures pitch movement and pauses, and writes out/voice-check/report.json.
@@ -58,7 +58,7 @@ def main() -> int:
             print("Reference clip transcript (Telugu script):", report["reference"]["whisper_telugu_script"])
             print("Reference clip transcript (Roman):", report["reference"]["whisper_roman"])
         else:
-            print("::warning::No VOICE_REF_B64 secret: IndicF5 will clone a Kokoro clip, Chatterbox uses its default voice")
+            print("::warning::No VOICE_REF_B64 secret: IndicF5 will clone a Kokoro clip instead of your voice")
     for engine in tts.engine_order({"engines": list(tts.ENGINES)}):
         work = out / engine
         try:
