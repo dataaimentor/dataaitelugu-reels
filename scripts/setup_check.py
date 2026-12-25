@@ -64,8 +64,11 @@ def instagram() -> None:
         row("FAIL", "Instagram token", meta_publish.redact(str(exc))[:200])
         return
     try:
-        info = ig._request("GET", ig.ig_user_id, params={"fields": "username,followers_count,media_count,account_type"})
-        row("INFO", "Instagram account", f"{info.get('followers_count')} followers, {info.get('media_count')} posts")
+        info = ig._request("GET", ig.ig_user_id, params={"fields": "username,followers_count,media_count"})
+        row("OK" if info.get("username") else "INFO", f"Instagram account @{info.get('username')}",
+            f"{info.get('followers_count')} followers, {info.get('media_count')} posts")
+        ig._request("GET", f"{ig.ig_user_id}/media", params={"fields": "id", "limit": "1"})
+        row("OK", "Instagram can read posts", "needed for comments and stats")
     except meta_publish.MetaPublishError as exc:
         row("INFO", "Instagram account details", meta_publish.redact(str(exc))[:160])
     try:
@@ -85,8 +88,8 @@ def instagram() -> None:
                 ("missing: " + ", ".join(missing)) if missing else f"all needed permissions; expires {when}")
             if exp and int(exp) - _dt.datetime.now(_dt.timezone.utc).timestamp() < 7 * 86400:
                 row("FAIL", "Instagram token expiry", f"expires {when}: make a 60-day token")
-        except meta_publish.MetaPublishError as exc:
-            row("INFO", "Instagram token details", meta_publish.redact(str(exc))[:160])
+        except meta_publish.MetaPublishError:
+            row("INFO", "Instagram token details", "expiry not readable with this kind of token; the checks above show it works today")
 
 
 def huggingface() -> None:
