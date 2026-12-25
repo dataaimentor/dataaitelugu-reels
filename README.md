@@ -15,7 +15,7 @@ spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph A
 | Scriptwriter | Beat-by-beat script. Every line twice: `narration` (Roman Tinglish, the captions) and `say` (Telugu script, for the voice) |
 | Hook Specialist | 12 openings across 18 hook patterns from the playbook, scored, deduplicated; Day N/100 badge on challenge covers |
 | Art Director | Visual brief and design spec; all on-screen text in English |
-| Video Producer | Voice (IndicF5 in your voice → Kokoro) + varied human pauses + self-made BGM and sound cues + Playwright frames + FFmpeg → 1080×1920 MP4 |
+| Video Producer | Voice (IndicF5 in your voice → Kokoro) + varied human pauses + self-made BGM and sound cues + Playwright frames + FFmpeg → 1080×1920 MP4. `story` scenes draw our own 2D cast from config/characters.json (raju/amma/kirana_uncle/priya from assets/characters/*.svg, same look every series) in kirana/home/chai/bus/classroom/office settings, faces from the scene emotion, speaker's mouth following the voice |
 | Video QA | Layout, frames, logo, OCR, loudness, speech length per scene, natural delivery (pitch movement, pauses), BGM under the voice, Telugu transcript (advisory), vision review |
 | Publisher | Next approved reel → Meta Graph API → Instagram; keeps a copy in `archive/` |
 | DM responder | Sends the reel's free PDF to anyone who comments its keyword |
@@ -23,16 +23,17 @@ spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph A
 
 ## What the reels are about (`config/pipeline.json` → `pillars`)
 
-The channel exists to grow a Telugu-region audience that trusts us, so they come to the
-AI agency when it starts delivering. No fixed schedule or topic list: each reel is one pillar,
+The main motivation is building a startup like an AI agency: the channel grows a
+Telugu-region audience that trusts us, so they come to the agency when it starts
+delivering. Content may go beyond Data & AI. No fixed schedule or topic list: each reel is one pillar,
 and the planner keeps the mix near the weights, then nudges them by what actually performs.
 
 | Pillar | Weight | What |
 |---|---|---|
-| `concept_everyday` | 0.3 | A Data & AI term and where people meet it in daily life (the curriculum, as Day N/100 or explainer) |
-| `local_business` | 0.3 | One Telugu business type, one real problem, a simple AI fix, one soft line that we build AI solutions and products. No prices, client stories or claims |
-| `ai_news` | 0.2 | Fresh AI story (Hacker News, last 4 days): funny hook, stickers and reaction sounds, facts from the source (credited in the caption), one debate question |
-| `trend_remake` | 0.2 | A topic beating its usual reach on a fast-growing account, remade with our own angle and words; never their words, footage, audio, caption or name |
+| `concept_everyday` | 0.35 | A Data & AI / everyday-tech term told as a tiny story with our cast (raju, amma, kirana_uncle, priya — config/characters.json + assets/characters/*.svg, Figma dataaitelugu-cast) |
+| `local_business` | 0.35 | One Telugu business type, one real problem, a simple AI fix, one soft line that we build AI solutions and products. No prices, client stories or claims |
+| `ai_news` | 0.15 | Fresh AI story (Hacker News, last 4 days): funny hook, stickers and reaction sounds, facts from the source (credited in the caption), one debate question |
+| `trend_remake` | 0.15 | Startup/business lessons + everyday tech stories in story form (trending topics remade with our own angle/words also fit); never their words, footage, audio, caption or name |
 
 If a pillar has nothing ready (no news, empty watch list), the slot falls back to the curriculum.
 Add accounts to learn from in `config/trend_accounts.json` (needs a `unified_login` or `facebook_login` token).
@@ -92,7 +93,7 @@ Variables:
 | Variable | What |
 |---|---|
 | `PIPELINE_ENABLED=true` | Turns on the nightly produce, monitor, curriculum and engagement schedules |
-| `AUTO_PUBLISH=true` | Turns on the two daily posts. Leave off until a test reel is approved |
+| `AUTO_PUBLISH=true` | Turns on the three daily posts (9:00 AM / 2:30 PM / 7:30 PM IST). Leave off until a test reel is approved |
 | `DM_ENABLED=true` | Turns on the hourly keyword DMs |
 | `META_LOGIN_FLOW` | `unified_login` (default), `facebook_login` or `instagram_login` |
 | `PUBLIC_MEDIA_BASE_URL` | Only for `instagram_login`: a public URL that serves `archive/` (the repo's raw URL once public) |
@@ -106,7 +107,7 @@ Workflow permissions: Settings → Actions → read and write. Run **Check Insta
 | Workflow | When | What |
 |---|---|---|
 | `produce.yml` | 02:10 IST nightly (with `PIPELINE_ENABLED`), or on demand | Plan → parallel reel jobs → buffer |
-| `publish.yml` | 2:30 PM and 7:30 PM IST (with `AUTO_PUBLISH`) | Posts the next approved reel; a manual run is a dry run by default |
+| `publish.yml` | 9:00 AM, 2:30 PM and 7:30 PM IST — 3/day (with `AUTO_PUBLISH`) | Posts the next approved reel; a manual run is a dry run by default |
 | `comment-dm.yml` | Hourly (with `DM_ENABLED`) | Keyword comment → private reply with the PDF |
 | `voice-check.yml` | Manual | Hear every voice engine |
 | `check-instagram.yml` | Manual | Which account the token reaches |
