@@ -1,0 +1,63 @@
+{
+  "local_business": [
+    {
+      "id": "p-local-business-ai-powered-stock-alerts-for-kirana-store-261225",
+      "title": "AI‑Powered Stock Alerts for Kirana Store",
+      "pillar": "local_business",
+      "topic_title": "Inventory Management",
+      "module_title": "AI for Local Business",
+      "subtopic_title": "AI‑Powered Stock Alerts for Kirana Store",
+      "kind": "client_scenario",
+      "angle": "Keeps your shop stocked without manual checks",
+      "key_points": [
+        "WhatsApp bot sends low‑stock warnings",
+        "Predicts demand using past sales data",
+        "Saves time and reduces lost sales"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "scenario": "Owner often forgets to reorder fast‑moving items, leading to empty shelves and angry customers. An affordable AI bot monitors sales, predicts when stock will run low and sends a WhatsApp reminder to reorder. The owner now restocks just in time, keeps customers happy and boosts daily revenue",
+      "business": "kirana store"
+    },
+    {
+      "id": "p-local-business-smart-appointment-reminders-for-dental-c-261225",
+      "title": "Smart Appointment Reminders for Dental Clinic",
+      "pillar": "local_business",
+      "topic_title": "Patient No‑Shows",
+      "module_title": "AI for Local Business",
+      "subtopic_title": "Smart Appointment Reminders for Dental Clinic",
+      "kind": "client_scenario",
+      "angle": "Stops revenue loss from missed appointments",
+      "key_points": [
+        "AI sends automated reminder messages a day before",
+        "Allows patients to confirm or reschedule with a tap",
+        "Frees staff from manual calls"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "scenario": "The clinic loses time and money when patients forget appointments. A simple AI reminder system integrates with the clinic’s calendar and texts patients via WhatsApp, letting them confirm or change slots instantly. The dentist sees fewer empty chairs and can fill gaps quickly",
+      "business": "dental clinic"
+    },
+    {
+      "id": "p-local-business-travel-agency-chat-assistant-for-quick-q-261225",
+      "title": "Travel Agency Chat Assistant for Quick Quotes",
+      "pillar": "local_business",
+      "topic_title": "Instant Quote Generation",
+      "module_title": "AI for Local Business",
+      "subtopic_title": "Travel Agency Chat Assistant for Quick Quotes",
+      "kind": "client_scenario",
+      "angle": "Gets more bookings by replying instantly",
+      "key_points": [
+        "AI reads travel dates and preferences from chat",
+        "Pulls rates from partner APIs",
+        "Provides a ready‑to‑pay link in seconds"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "scenario": "Agents spend hours typing quotes, causing delays and losing customers. An AI chatbot on WhatsApp asks travelers for trip details, fetches the best fares and sends a ready quote. The owner can handle more inquiries, close sales faster and grow the agency without hiring extra staff",
+      "business": "travel agency"
+    }
+  ],
+  "ai_news": [],
+  "trend_remake": []
+}

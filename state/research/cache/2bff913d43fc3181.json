@@ -1,0 +1,42 @@
+{
+  "query": "AI Powered Stock Alerts for Kirana Store",
+  "fetched": "2026-12-25T17:42:32Z",
+  "results": [
+    {
+      "title": "Walmart",
+      "url": "https://en.wikipedia.org/wiki/Walmart",
+      "publisher": "Wikipedia",
+      "date": "2026-12-24",
+      "licence": "CC BY-SA 4.0",
+      "text": "Walmart Inc. is an American multinational omnichannel retail corporation that operates a chain of hypermarkets, discount department stores, grocery stores, pharmacies, gas stations, and e-commerce platforms in the United States and 19 other countries. It is headquartered in Bentonville, Arkansas. The company was founded in 1962 by brothers Sam Walton and James \"Bud\" Walton in nearby Rogers, Arkansas. It also owns and operates Sam's Club retail warehouses.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Open Network for Digital Commerce",
+      "url": "https://en.wikipedia.org/wiki/Open_Network_for_Digital_Commerce",
+      "publisher": "Wikipedia",
+      "date": "2026-12-12",
+      "licence": "CC BY-SA 4.0",
+      "text": "Open Network for Digital Commerce (ONDC) is a state-owned technology, initiative launched by the Department for Promotion of Industry and Internal Trade (DPIIT), Government of India to foster decentralized open e-commerce model and is led by a private non-profit Section 8 company. It was incorporated on 31 December 2021 with initial investment from Quality Council of India and Protean eGov Technologies Limited.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Faith in AI can narrow the futures individuals consider",
+      "url": "http://arxiv.org/abs/2603.28944v2",
+      "publisher": "arXiv",
+      "date": "2026-03-30",
+      "licence": "arXiv abstract (metadata)",
+      "text": "Artificial intelligence (AI) predictions are increasingly used to inform human decisions. Here, using a behavioral implementation of the classic Newcomb's paradox in 1,305 participants, we show that AI predictions can also shape the reasoning people use to make a decision. In this paradigm, perceived predictive authority can alter how people reason about their future actions, leading them to forgo a guaranteed reward. Over 40% of participants treated AI as such a predictive authority about their own behavior, significantly increasing the odds of forgoing the guaranteed reward by a factor of 3.39 (95% CI: 2.45-4.70) and reducing earnings by 10.7-42.9%. The effect appeared across AI presentati",
+      "source": "arxiv"
+    },
+    {
+      "title": "AI Exposure and the Changing Responsibilities in Job Postings",
+      "url": "http://arxiv.org/abs/2611.09870v1",
+      "publisher": "arXiv",
+      "date": "2026-11-06",
+      "licence": "arXiv abstract (metadata)",
+      "text": "The growing adoption of artificial intelligence (AI) in the workplace has raised questions about how employer demand for different work activities is changing. We examine how the prevalence and content of work activities in online job postings change in association with activity-level measures of AI exposure, derived from Copilot and Claude usage. To enable systematic comparisons, we develop a pipeline that extracts the responsibilities from job advertisements and maps them onto O*NET's standardized taxonomy of Intermediate Work Activities (IWAs). We then apply this approach to 50,000 job advertisements from 33 firms between 2023 and 2025. From this analysis, we first find that explicit ment",
+      "source": "arxiv"
+    }
+  ]
+}

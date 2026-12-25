@@ -1,0 +1,51 @@
+{
+  "query": "Inventory Management AI",
+  "fetched": "2026-12-25T17:42:33Z",
+  "results": [
+    {
+      "title": "Inventory management (business)",
+      "url": "https://en.wikipedia.org/wiki/Inventory_management_(business)",
+      "publisher": "Wikipedia",
+      "date": "2026-06-20",
+      "licence": "CC BY-SA 4.0",
+      "text": "Inventory management, also known as field inventory management, is the task of understanding the range and quantities of inventory held by a company and the handling of the different demands placed on that stock. The demands are influenced by both external and internal factors and are balanced by the creation of purchase order requests to keep supplies at a reasonable or prescribed level. Inventory management is important for every business enterprise. It includes tasks related to setting and reviewing inventory targets efficiently.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Inventory management software",
+      "url": "https://en.wikipedia.org/wiki/Inventory_management_software",
+      "publisher": "Wikipedia",
+      "date": "2026-12-16",
+      "licence": "CC BY-SA 4.0",
+      "text": "Inventory management software is software used to record, track, and manage inventory levels, orders, sales, deliveries, and related stock movements. It is used in fields including retail, warehousing, distribution, and manufacturing. In manufacturing environments, such software may also be used alongside production-planning systems to support work orders, bills of materials, and related planning records. Inventory management software is intended to help organizations reduce stock shortages and limit overstocking by maintaining more systematic records of inventory and its movement.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Inventory Management with Partially Observed Nonstationary Demand",
+      "url": "http://arxiv.org/abs/1206.6283v1",
+      "publisher": "arXiv",
+      "date": "2012-06-27",
+      "licence": "arXiv abstract (metadata)",
+      "text": "We consider a continuous-time model for inventory management with Markov modulated non-stationary demands. We introduce active learning by assuming that the state of the world is unobserved and must be inferred by the manager. We also assume that demands are observed only when they are completely met. We first derive the explicit filtering equations and pass to an equivalent fully observed impulse control problem in terms of the sufficient statistics, the a posteriori probability process and the current inventory level. We then solve this equivalent formulation and directly characterize an optimal inventory policy. We also describe a computational procedure to calculate the value function an",
+      "source": "arxiv"
+    },
+    {
+      "title": "Faith in AI can narrow the futures individuals consider",
+      "url": "http://arxiv.org/abs/2603.28944v2",
+      "publisher": "arXiv",
+      "date": "2026-03-30",
+      "licence": "arXiv abstract (metadata)",
+      "text": "Artificial intelligence (AI) predictions are increasingly used to inform human decisions. Here, using a behavioral implementation of the classic Newcomb's paradox in 1,305 participants, we show that AI predictions can also shape the reasoning people use to make a decision. In this paradigm, perceived predictive authority can alter how people reason about their future actions, leading them to forgo a guaranteed reward. Over 40% of participants treated AI as such a predictive authority about their own behavior, significantly increasing the odds of forgoing the guaranteed reward by a factor of 3.39 (95% CI: 2.45-4.70) and reducing earnings by 10.7-42.9%. The effect appeared across AI presentati",
+      "source": "arxiv"
+    },
+    {
+      "title": "Show HN: I built a text-based business simulator to replace video courses",
+      "url": "https://www.core-mba.pro/",
+      "publisher": "core-mba.pro",
+      "date": "2026-01-16",
+      "licence": "unknown",
+      "text": "Show HN: I built a text-based business simulator to replace video courses",
+      "source": "hackernews"
+    }
+  ]
+}
