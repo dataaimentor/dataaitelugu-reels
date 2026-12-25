@@ -1,0 +1,114 @@
+{
+  "note": "Character bible: ONE source of truth for the @dataaitelugu cast. Cast v3 painterly raster cutouts in assets/characters/v3/<id>.png (from the approved v3 sheet, background removed) are what story scenes render; cast v2 SVG in assets/characters/*.svg remains the articulated fallback. Same id = same face, hair, outfit colours and personality in every reel/series; only gesture, expression cue and setting change. Scriptwriter may only use these ids (engine/scenes.py validates); never invent a new-looking character.",
+  "figma": "https://www.figma.com/design/Vq7wwFPUTQTZgwc6CbzGz7",
+  "characters": [
+    {
+      "id": "raju",
+      "name": "Raju",
+      "asset": "assets/characters/raju.svg",
+      "role": "Student / fresher protagonist; asks the viewer's questions, learns one thing per story",
+      "personality": "Curious, a little impatient, good-hearted; wrong guess first, then it clicks",
+      "catchphrase_style": "Anna, okka doubt... / Oh, anthe na?",
+      "skin": "#C68642",
+      "hair_colour": "#161616",
+      "hair_style": "spiky",
+      "outfit": {
+        "top": "#5B2EE5",
+        "bottom": "#1B2A52",
+        "accent": "#FFD400"
+      },
+      "accessories": [
+        "yellow_collar"
+      ],
+      "home_setting": "home",
+      "raster": "assets/characters/v3/raju.png",
+      "mouth": [
+        0.5,
+        0.148
+      ]
+    },
+    {
+      "id": "amma",
+      "name": "Amma",
+      "asset": "assets/characters/amma.svg",
+      "role": "Raju's mother; everyday wisdom, learns AI/tech in small steps",
+      "personality": "Warm, sharp, practical; explains with kitchen/home examples",
+      "catchphrase_style": "Intlo example tho cheptha, vinu.",
+      "skin": "#B87333",
+      "hair_colour": "#161616",
+      "hair_style": "bun",
+      "outfit": {
+        "top": "#0E7C66",
+        "bottom": "#0A5C4C",
+        "accent": "#FFB703"
+      },
+      "accessories": [
+        "gold_sash",
+        "bindi"
+      ],
+      "home_setting": "home",
+      "raster": "assets/characters/v3/amma.png",
+      "mouth": [
+        0.455,
+        0.132
+      ]
+    },
+    {
+      "id": "kirana_uncle",
+      "name": "Kirana Uncle",
+      "asset": "assets/characters/kirana_uncle.svg",
+      "role": "Kirana/chai shop owner; local-business problems and automation fixes happen in his shop",
+      "personality": "Busy, honest, funny; trusts the ledger book more than any app, until it helps",
+      "catchphrase_style": "Ledger book lo undi, chustha aagu.",
+      "skin": "#A9713F",
+      "hair_colour": "#D9D9D9",
+      "hair_style": "grey_side",
+      "outfit": {
+        "top": "#F4E9D4",
+        "bottom": "#6B4A2B",
+        "accent": "#D9D9D9"
+      },
+      "accessories": [
+        "glasses",
+        "moustache"
+      ],
+      "home_setting": "kirana",
+      "raster": "assets/characters/v3/kirana_uncle.png",
+      "mouth": [
+        0.505,
+        0.155
+      ]
+    },
+    {
+      "id": "priya",
+      "name": "Priya",
+      "asset": "assets/characters/priya.svg",
+      "role": "Friend / colleague; explains tech tools, startup and office stories",
+      "personality": "Calm, organised, one step ahead; shows the simple tool or trick",
+      "catchphrase_style": "Simple ga cheppalante...",
+      "skin": "#D29B6C",
+      "hair_colour": "#161616",
+      "hair_style": "ponytail",
+      "outfit": {
+        "top": "#FF6B4A",
+        "bottom": "#2456A6",
+        "accent": "#FFD400"
+      },
+      "accessories": [
+        "yellow_badge"
+      ],
+      "home_setting": "office",
+      "raster": "assets/characters/v3/priya.png",
+      "mouth": [
+        0.475,
+        0.142
+      ]
+    }
+  ],
+  "series_arcs": [
+    "Raju's job hunt (raju + priya: concepts -> interview)",
+    "Kirana Uncle's shop automation (kirana_uncle + raju/priya: one business problem per episode, soft agency line)",
+    "Amma learns AI (amma + raju: everyday tech at home, very basic examples)",
+    "Priya's startup diary (priya + raju: startup/business lessons in story form)"
+  ]
+}
