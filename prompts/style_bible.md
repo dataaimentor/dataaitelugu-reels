@@ -82,46 +82,38 @@ when it starts delivering. Every reel is one of four pillars, chosen by the Cont
 
 The reel must teach something useful even if nobody comments. The PDF is a bonus.
 
-## What the best technical reels do
+## How a dataaitelugu reel moves (our house style)
 
-1. **A new visual every 3-6 seconds**, and something moves every 1.5-3 seconds:
-   a tile, a row, an arrow, a typed command, a number counting up. A frame that
-   sits still for 6+ seconds loses the viewer. Cut dead pauses.
-2. **The voice and the pixels say the same thing at the same moment.** Every
-   on-screen element is introduced by the sentence that names it, in order.
-   On-screen text is an English label, never a transcript.
-3. **One idea per scene, one focal point per frame.** Big type, generous space,
-   one accent colour per frame. Headlines under 8 words, body text under 25.
-4. **A recurring device makes a series recognisable**: the Day N/100 badge, a
-   numbered badge (#01, #02), an "old -> new" swap with a red X, a level bar.
-   Pick one device per reel and repeat it 2-4 times.
-5. **Show the real artefact.** Real commands, real code with the key line
-   highlighted, real numbers with units. Never fake stats; when unsure of a
-   number, use a qualitative contrast instead.
-6. **Contrast drives understanding.** Before vs after, naive vs production.
-7. **Typography carries emotion.** One emphasised word per line with
-   ==highlighter==, *italic accent* or ~~strike-through~~, never more.
-8. **Captions are part of the design**: the spoken word lit in the accent colour.
-9. **The first frame is a promise; the last frame is a reason to follow.**
-10. **Teach like a senior engineer, not a marketer.** Specific, correct, calm.
-    No "game-changer", no "secret", no emojis, no exclamation marks.
-11. Never tag, mention or name any other Instagram account or creator.
+The look is code-drawn motion graphics, no footage: huge bold English type with ONE
+violet word, a dot grid that morphs into a shape each scene, tiny monospace labels,
+cuts on the beat, dark navy and cream scenes in turn. So write for it:
+
+1. **Short scenes, 3-5 seconds, one big idea each.** A headline of 2-6 words is the
+   picture; at most 3 short grid lines under it. Never a paragraph on screen.
+2. **Mark the one word that matters** with ==word== in every headline.
+3. **The voice and the screen say the same thing at the same moment**, in order.
+4. **Real facts only.** No invented numbers, no fake results.
+5. Never tag, mention or name any other Instagram account or creator.
 
 ## Scene toolkit (what the renderer can draw)
 
 hook · title · points · code · terminal · flow · compare · replace · scenario ·
 stat · quiz · recap. Detailed fields live in the Scriptwriter prompt.
 
-## Formats to rotate between
+## Our flows (pick the one for this reel's pillar or series)
 
-- **Swap list** (`replace` scenes as the device): "X maanesi Y vaadandi" ×2–3.
-- **Incident file** (`scenario` + `terminal`): symptom -> root cause -> fix -> prevention.
-- **Build it** (`code` + `terminal` + `flow`): smallest working version, then one production upgrade.
-- **Myth vs fact** (`compare` + `stat`): the belief, why it fails, what to do instead.
-- **Analogy first** (`flow` or `compare`): the everyday picture, then the real system, side by side.
-- **Interview question** (`quiz` + `code`): the question, the trap, the right answer.
-- **Explain at 4 levels** (explainers, `points` or `flow`): one idea for a school kid, a
-  college student, a working engineer, an expert ("Data pipeline at 4 levels").
+- **Tinglish explainer** (Data & AI term): bold claim hook -> "Simple ga" one-line
+  meaning -> a real-life Telugu example -> how it works in 2 beats -> one common
+  mistake -> recap with the comment keyword.
+- **Day N/100** (learner series): "Day N" label -> today's one concept -> a tiny
+  example -> today's small task ("Ivvala task") -> comment keyword.
+- **Funny AI news**: what happened, with the source -> why it matters for Telugu
+  students and jobs -> our take, written as a question that starts a discussion ->
+  comment keyword.
+- **AI for a local business**: the business and its daily problem -> the AI fix in
+  2 beats -> what changes for the owner, in plain words -> one soft line about our
+  agency -> comment keyword.
+- **Trend remake**: the trending idea in our own words -> our Telugu twist -> keyword.
 
 ## Never
 

@@ -7,7 +7,9 @@ msg="$1"
 git config user.name "dataaitelugu-bot"
 git config user.email "dataaitelugu-bot@users.noreply.github.com"
 mkdir -p memory
-git add -A state curriculum archive memory
+paths=()
+for d in state curriculum archive memory; do [ -e "$d" ] && paths+=("$d"); done
+[ ${#paths[@]} -gt 0 ] && git add -A -- "${paths[@]}"
 # Per-reel lead-magnet PDFs land in docs/ (produce collect / publish); Pages serves them.
 shopt -s nullglob
 reel_pdfs=(docs/reel-*.pdf)

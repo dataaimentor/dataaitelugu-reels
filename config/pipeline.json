@@ -416,7 +416,8 @@
       "left": 64,
       "right": 64
     },
-    "min_font_px": 30
+    "min_font_px": 30,
+    "template": "motion"
   },
   "qa": {
     "max_revisions": 2,
