@@ -162,7 +162,15 @@ class MetaPublisher:
         me = self._request("GET", "me", params={"fields": "id"})
         if not me.get("id"):
             raise MetaAuthError("Unified Login token did not resolve to a Business Integration System User.")
-        accounts = self._request("GET", "me/assigned_instagram_accounts").get("data") or []
+        try:
+            accounts = self._request("GET", "me/assigned_instagram_accounts").get("data") or []
+        except MetaPublishError:
+            # A normal Facebook Login user token (Graph API Explorer) has no assigned accounts list; the
+            # posting calls are the same on graph.facebook.com, so check the account directly instead.
+            got = self._request("GET", self.ig_user_id, params={"fields": "id,username"})
+            if not got.get("id"):
+                raise MetaAuthError("Credential check returned no Instagram account id.")
+            return {**got, "login_flow": "facebook_login"}
         hit = next((a for a in accounts if str(a.get("id", "")) == self.ig_user_id), None)
         if hit is None:
             ids = ", ".join(str(a.get("id")) for a in accounts if a.get("id")) or "(none)"

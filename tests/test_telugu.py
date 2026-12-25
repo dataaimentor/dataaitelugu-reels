@@ -306,6 +306,25 @@ class MetaPublishTests(TempState):
         self.assertEqual(meta_publish.redact("Bearer xyz123456"), "Bearer [redacted]")
         self.assertEqual(meta_publish.redact("OAuth access_token=abc"), "OAuth access_token=[redacted]")
 
+    def test_facebook_login_user_token_passes_the_check_without_a_variable(self):
+        def graph(method, url, headers, data, timeout):
+            if "/me?" in url:
+                return 200, {"id": "999"}
+            if "assigned_instagram_accounts" in url:
+                return 400, {"error": {"message": "Unsupported get request", "code": 100}}
+            if "/178?" in url:
+                return 200, {"id": "178", "username": "dataaitelugu"}
+            return 400, {"error": {"message": "unexpected", "code": 100}}
+        got = self._ig(graph=graph).validate_credentials()
+        self.assertEqual((got["username"], got["login_flow"]), ("dataaitelugu", "facebook_login"))
+
+        def wrong_account(method, url, headers, data, timeout):
+            if "/me?" in url:
+                return 200, {"id": "999"}
+            return 400, {"error": {"message": "Unsupported get request", "code": 100}}
+        with self.assertRaises(meta_publish.MetaPublishError):
+            self._ig(graph=wrong_account).validate_credentials()
+
     def test_container_error_stops(self):
         with self.assertRaises(meta_publish.MetaMediaProcessingError):
             self._ig(graph=FakeGraph(statuses=("ERROR",))).publish_reel("cap", video_url="https://x.example/a.mp4")

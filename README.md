@@ -118,3 +118,7 @@ Workflow permissions: Settings → Actions → read and write. Run **Check Insta
     pip install -r requirements.txt && python -m playwright install chromium
     python -m unittest discover -s tests -t .
     AGENT_LLM=fake VOICE_ENGINES=kokoro python -m agents.cli plan --count 1
+
+## Setup check
+
+Actions > **Setup check** > Run workflow. It lists which secrets are set (never their values), checks the Instagram token and its permissions, IndicF5 access with HF_TOKEN, every model key, and the voice clip. It posts nothing.
