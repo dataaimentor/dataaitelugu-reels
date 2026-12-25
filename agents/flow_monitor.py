@@ -285,10 +285,10 @@ def posting_problems() -> list[dict]:
     conf = store.read_json(store.STATE / "insights" / "post_confirmation.json", {})
     for lid in conf.get("missing", []):
         item = store.read_json(store.STATE / "posted" / f"{lid}.json", {})
-        out.append(_p(f"unposted:{lid}", f"Released reel not found on Instagram: {item.get('title', lid)}"[:90],
-                      f"released as {item.get('tag')} at {item.get('posted')}, but no matching post appeared in the "
-                      "Instagram metrics within 26 hours. Check the Zapier zap's task history, then re-run it for this "
-                      "release (do not create a second release, or it may post twice).", "high"))
+        out.append(_p(f"unposted:{lid}", f"Posted reel not found on Instagram: {item.get('title', lid)}"[:90],
+                      f"marked posted as {item.get('tag')} at {item.get('posted')} without a media id from Meta, and no "
+                      "matching post appeared in the Instagram metrics within 26 hours. Check the publish run's log; "
+                      "do not post it again until you know it is not live, or it may post twice.", "high"))
     return out
 
 

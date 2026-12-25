@@ -40,6 +40,9 @@ def main(argv=None) -> int:
     fl.add_argument("--digest", action="store_true", help="only write the weekly digest")
     fl.add_argument("--posting", action="store_true", help="audit the publish path: every approved reel must reach Instagram")
     sub.add_parser("engage", help="Engagement Analyst: pull metrics, score reels, update the hook A/B test")
+    dm = sub.add_parser("dm", help="DM responder: send the free PDF to people who commented a reel's keyword")
+    dm.add_argument("--dry-run", action="store_true")
+    sub.add_parser("check-instagram", help="read-only check of the Meta token and Instagram account")
     sub.add_parser("unpark", help="give every parked lesson a fresh start (after fixing what made them fail)")
     m = sub.add_parser("memory", help="shared memory: recall, remember, stats, prune, backfill")
     m.add_argument("action", choices=["recall", "remember", "stats", "prune", "backfill"])
@@ -96,6 +99,15 @@ def main(argv=None) -> int:
         finally:
             supervisor.record_events()
             supervisor.audit()
+    elif a.cmd == "dm":
+        from . import dm_responder
+        try:
+            print(json.dumps(dm_responder.run(a.dry_run), indent=2))
+        finally:
+            supervisor.record_events()
+    elif a.cmd == "check-instagram":
+        from . import publisher
+        publisher.check_instagram()
     elif a.cmd == "engage":
         from . import engagement
         try:

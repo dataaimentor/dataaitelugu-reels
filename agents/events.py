@@ -24,6 +24,10 @@ REGISTRY = [
      "role": "Keeps the lesson backlog full so the loop never ends"},
     {"id": "lesson_planner", "name": "Lesson Planner", "color": "#5a3de6",
      "role": "Breaks a topic into subtopics and reel-sized lessons with code, projects and incidents"},
+    {"id": "content_strategist", "name": "Content Strategist", "color": "#b8860b",
+     "role": "Picks each reel's content pillar for follower growth and agency credibility; plans news, business and trend reels"},
+    {"id": "trend_scout", "name": "Trend Scout", "color": "#00897b",
+     "role": "Watches fast-growing accounts and finds topics that beat their usual reach, as ideas only"},
     {"id": "research_agent", "name": "Research Agent", "color": "#3b8bd9",
      "role": "Finds fresh, sourced facts for each lesson (Wikipedia, arXiv, Hacker News, Tavily)"},
     {"id": "copyright_guard", "name": "Copyright Guard", "color": "#7a5c3e",
@@ -43,7 +47,7 @@ REGISTRY = [
     {"id": "flow_monitor", "name": "Flow Monitor", "color": "#d93025",
      "role": "Watches every stage; raises failed, skipped or empty steps as one issue each"},
     {"id": "publisher", "name": "Publisher", "color": "#5c6b8a",
-     "role": "Takes the next approved reel to a GitHub Release for Zapier"},
+     "role": "Posts the next approved reel to Instagram through Meta's Graph API"},
 ]
 IDS = {a["id"] for a in REGISTRY}
 

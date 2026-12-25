@@ -8,7 +8,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from . import curriculum as C
-from . import budget, lead_magnet, memory, store
+from . import budget, lead_magnet, memory, series, store
 from .events import REGISTRY, agent, read_events
 
 KEEP = 12
@@ -94,6 +94,9 @@ def collect(claimed: list[str], results_glob: str, events_glob: str, memory_glob
                 store.write_json(store.STATE / "ready" / f"{lid}.json", {
                     k: r[k] for k in ("lesson_id", "title", "domain", "run_id", "artifact", "sha256",
                                       "series_label", "hook", "caption_preview")} | {"created": r["finished"], "meta": r.get("meta") or {},
+                                      "series": r.get("series", "explainer"), "day": r.get("day"),
+                                      "season": r.get("season"), "voice_engine": r.get("voice_engine"),
+                                      "pillar": r.get("pillar", "concept_everyday"),
                                       **({"lead_magnet": offer} if offer.get("keyword") else {})})
                 dh.append({**r["fingerprint"], "lesson_id": lid, "at": r["finished"],
                            **({"template": r["meta"]["template"]} if (r.get("meta") or {}).get("template") else {})})
@@ -104,6 +107,7 @@ def collect(claimed: list[str], results_glob: str, events_glob: str, memory_glob
             else:
                 # no result file: the job died before QA (model quota, runner) - not the lesson's fault
                 C.release_claim(lid, failed=True, infra=r is None)
+                series.release(lid)  # its Day N goes back to the pool for the next challenge reel
                 failed.append(r["title"] if r else lid)
         store.write_json(store.STATE / "design_history.json", dh[-60:])
         store.write_json(store.STATE / "hook_history.json", hh[-80:])

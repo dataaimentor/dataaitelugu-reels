@@ -28,7 +28,7 @@ from .curriculum import need
 
 DEFAULTS = {"enabled": True, "sources": ["wikipedia", "arxiv", "hackernews", "tavily"], "per_source": 2,
             "max_sources": 6, "max_facts": 4, "cache_days": 14, "day_budget_share": 0.7, "snippet_chars": 700}
-UA = {"User-Agent": "dataaimentor-agents (educational reels; github.com/dataaimentor/guides)"}
+UA = {"User-Agent": "dataaitelugu-agents (educational reels; github.com/dataaimentor/dataaitelugu-reels)"}
 SYSTEM = ("You are a careful technical researcher. You extract short, accurate facts and always restate them in "
           "your own words. You never copy a sentence from a source.")
 

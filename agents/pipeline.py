@@ -27,7 +27,7 @@ from pathlib import Path
 
 from engine import design as D
 
-from . import art_director, budget, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, store, topic_scout, video_producer, video_qa
+from . import art_director, budget, content_strategist, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, series, store, topic_scout, video_producer, video_qa
 from . import curriculum as C
 from .events import agent
 
@@ -87,23 +87,50 @@ def plan(count: int | None = None) -> list[str]:
         gh_output(matrix={"lesson": []}, count=0)
         return []
     scout = topic_scout.ensure_backlog(max(cfg["buffer"]["min_backlog_lessons"], want))
-    dom, q = scout["domain"], scout["queue"][:want]
+    dom, curq = scout["domain"], [dict(l) for l in scout["queue"]]
+    q = pick_lessons(want, curq)
+    q = series.assign(q)  # curriculum lessons: Day N/100 challenge or Tinglish explainer, by rotation
     course = C.load_course(dom["slug"])
     lanes = D.allocate_lanes(len(q), history("design_history"), seed=store.run_id() + store.stamp())
     ids = []
     with agent("supervisor", "hand-off") as sup:
         for lesson, lane in zip(q, lanes):
             C.claim(lesson["id"])
-            _save(lesson["id"], "lesson", {"lesson": lesson, "pos": C.position(lesson), "course_title": course["title"],
-                                           "lane": lane, "seed": f"{lesson['id']}:{store.run_id()}"})
+            pillar_lesson = lesson.get("domain") == "pillars"
+            _save(lesson["id"], "lesson", {
+                "lesson": lesson, "pos": content_strategist.position(lesson) if pillar_lesson else C.position(lesson),
+                "course_title": content_strategist.LABELS[lesson["pillar"]] if pillar_lesson else course["title"],
+                "lane": lane, "seed": f"{lesson['id']}:{store.run_id()}"})
             ids.append(lesson["id"])
-        sup.decide("claimed", [l["title"] for l in q])
+        content_strategist.record(q)
+        sup.decide("claimed", [f"{l.get('pillar')} / {series.label(l)}: {l['title']}" for l in q])
         sup.log(f"claimed {len(ids)} lessons from {dom['title']}")
     for lid in ids:
         step_research(lid)
     budget.scope(None)
     gh_output(matrix={"lesson": ids}, count=len(ids))
     return ids
+
+
+def pick_lessons(want: int, curriculum_queue: list[dict]) -> list[dict]:
+    """Content Strategist: one pillar per slot (config pillars weights), the curriculum queue as fallback."""
+    q, taken = [], set()
+    with agent("content_strategist", "pillar mix") as cs:
+        plan_ = content_strategist.choose(want)
+        cs.decide("pillar_plan", plan_)
+        for p in plan_:
+            lesson = content_strategist.take(p, cs, taken) if p != "concept_everyday" else None
+            if lesson is None:
+                lesson = next((l for l in curriculum_queue if l["id"] not in taken), None)
+                if lesson is None:
+                    continue
+                if p != "concept_everyday":
+                    cs.log(f"{p}: nothing ready, using the next curriculum lesson instead")
+                lesson["pillar"] = "concept_everyday"
+            q.append(lesson)
+            taken.add(lesson["id"])
+        cs.decide("pillars", [f"{l['pillar']}: {l['title']}" for l in q])
+    return q
 
 
 def step_research(lesson_id: str) -> dict:
@@ -253,7 +280,7 @@ def remember_qa(rep: dict, plan_: dict, title: str) -> list[str]:
 # Layout findings that mean the words do not fit their box: only shorter text fixes them.
 FIT_KINDS = {"content_overflow", "text_clipped", "outside_safe_zone", "caption_overlaps_content", "font_too_small"}
 REDESIGN_CHECKS = {"ocr_readability", "logo", "vision_review"}
-REVOICE_CHECKS = {"loudness", "voice_matches_script", "scene_sync"}
+REVOICE_CHECKS = {"loudness", "voice_matches_script", "scene_sync", "voice_length", "voice_natural", "bgm_level"}
 
 
 def route(rep: dict, hook_first: bool = True) -> dict:
@@ -261,16 +288,18 @@ def route(rep: dict, hook_first: bool = True) -> dict:
     failed = {c["check"]: c["detail"] for c in rep["checks"]
               if not c["ok"] and not c["skipped"] and not c.get("advisory")}
     notes: dict[int, list[str]] = {}
-    redesign = bool(failed.keys() & REDESIGN_CHECKS)
+    redesign, cover = bool(failed.keys() & REDESIGN_CHECKS), False
     for item in failed.get("layout", []) if isinstance(failed.get("layout"), list) else []:
         kind, scene = item.get("kind"), item.get("scene", -1)
         if kind in FIT_KINDS:
             idx = scene - 1 if hook_first else scene  # plan scene 0 is the hook / cover
             if idx >= 0:
                 notes.setdefault(idx, []).append(f"{kind}: {item.get('text', '')}".strip(": "))
+            elif hook_first and scene == 0:
+                cover = True   # the cover's words do not fit: drop its optional lines (kicker, then sticker)
         elif kind == "low_contrast":
             redesign = True
-    return {"rewrite": "length" in failed, "patch": notes, "redesign": redesign,
+    return {"rewrite": "length" in failed, "patch": notes, "redesign": redesign, "cover": cover,
             "revoice": bool(failed.keys() & REVOICE_CHECKS), "failed": sorted(failed)}
 
 
@@ -292,6 +321,7 @@ def step_revise(lesson_id: str, use_tts: bool = True, use_asr: bool = True, use_
                                     "tokens_left": budget.left_for_lesson(lesson_id)})
             sup.log(f"QA rejected ({', '.join(fix['failed'])}); "
                     + ("full rewrite" if fix["rewrite"] else f"patch scenes {sorted(fix['patch'])}" if fix["patch"] else "no text change")
+                    + ("; compact cover" if fix["cover"] else "")
                     + ("; redesign" if fix["redesign"] else "") + ("; new voice" if fix["revoice"] else ""))
         try:
             if fix["rewrite"]:
@@ -300,6 +330,11 @@ def step_revise(lesson_id: str, use_tts: bool = True, use_asr: bool = True, use_
                 L, script = _load(lesson_id, "lesson"), _load(lesson_id, "script")
                 with agent("scriptwriter", L["lesson"]["title"]) as run:
                     _save(lesson_id, "script", scriptwriter.patch(L["lesson"], script, fix["patch"], run))
+            if fix["cover"]:
+                hook = _load(lesson_id, "hook")
+                # first try: drop the kicker; second (max_revisions is small): drop the sticker and the plate too
+                hook["compact"] = 1 if not hook.get("compact") else 3
+                _save(lesson_id, "hook", hook)
             if fix["redesign"]:
                 step_art(lesson_id, rep["feedback"], keep_images=True)
         except Exception as exc:  # noqa: BLE001 - a failed fix (incl. BudgetExceeded) ends the loop, not the job
@@ -317,7 +352,9 @@ def finalize(lesson_id: str) -> dict:
     L, rep = _load(lesson_id, "lesson"), _load(lesson_id, "qa")
     pkg = store.OUT / "package" / lesson_id
     result = {"lesson_id": lesson_id, "title": L["lesson"]["title"], "domain": L["lesson"]["domain"],
-              "approved": rep["approved"], "run_id": store.run_id(), "finished": store.stamp()}
+              "approved": rep["approved"], "run_id": store.run_id(), "finished": store.stamp(),
+              "series": L["lesson"].get("series", "explainer"), "day": L["lesson"].get("day"),
+              "season": L["lesson"].get("season"), "pillar": L["lesson"].get("pillar", "concept_everyday")}
     if rep["approved"]:
         pkg.mkdir(parents=True, exist_ok=True)
         script, art, hook = _load(lesson_id, "script"), _load(lesson_id, "art"), _load(lesson_id, "hook")
@@ -329,7 +366,7 @@ def finalize(lesson_id: str) -> dict:
         caption = (first + "\n\n" if first else "") + script["caption"].strip() + "\n\n" + \
             " ".join("#" + h for h in script["hashtags"])
         # One comment ask: this lesson's specific keyword + per-reel PDF
-        # (docs/reel-<keyword>.pdf). The poller in dataaimentor-content-platform
+        # (docs/reel-<keyword>.pdf). agents/dm_responder.py
         # DMs that PDF to anyone who comments the keyword, with the generic
         # catalog as fallback. The PDF rides the result artifact to collect,
         # which copies it into docs/ for the state commit (Pages then serves it).
@@ -361,6 +398,7 @@ def finalize(lesson_id: str) -> dict:
                       hook={"spoken": hook["narration"], **hook.get("meta", {})},
                       caption_preview=caption[:160], lead_magnet=offer,
                       series_label=_load(lesson_id, "plan")["series_label"],
+                      voice_engine=(_load(lesson_id, "render_meta") or {}).get("voice_engine"),
                       meta={"format": script.get("format"), "device": script.get("device"),
                             "sources": len(creds), "template": art.get("template"), **(script.get("meta") or {})})
     store.write_json(store.OUT / "results" / f"{lesson_id}.json", result)

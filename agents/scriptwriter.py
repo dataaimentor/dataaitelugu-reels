@@ -6,12 +6,89 @@ import ast
 import re
 
 from engine import scenes as SC
+from engine import sfx as MEME
+from engine import tinglish as TG
+from engine.tts import EMOTIONS
 
-from . import budget, copyright_guard, editor, facts, lead_magnet, llm, memory, prompts, research
+from . import budget, content_strategist, copyright_guard, editor, facts, lead_magnet, llm, memory, prompts, research, series
 from .curriculum import need
 
-SYSTEM = ("You write scripts for short technical Reels. Voice: a friendly senior engineer talking to one person. "
-          "Plain words, concrete examples, no hype, no filler, no emojis. Every claim must be technically correct.")
+SYSTEM = ("You write scripts for short technical Reels in Tinglish for Telugu students: Telugu sentences with English "
+          "technical terms. Voice: a friendly senior from their college talking to one person. Plain words, concrete "
+          "examples, no hype, no filler, no emojis. Every claim must be technically correct. You write each spoken "
+          "line twice: Roman-letter Tinglish ('narration') and the same line in Telugu script ('say').")
+
+SCENE_WORDS, RECAP_WORDS = 26, 40   # recap also carries the spoken CTA
+
+
+def word_range(lesson: dict) -> tuple[int, int]:
+    """Narration words (script scenes, CTA included) that fit the series length.
+
+    About 1.7 Roman Tinglish words a second: measured with the Kokoro Telugu voice
+    (78 words + hook = 54.5 s at speed 1.0), minus the hook and the pauses between scenes."""
+    lo, hi = series.bounds(lesson)
+    return max(36, int((lo - 6) * 1.7)), int((hi - 6) * 1.7)
+
+MAX_STICKERS, MAX_SFX, STICKER_CHARS = 3, 3, 18
+SOFT_LINE = re.compile(r"\b(mee|meeku|mi|meeru|mee business)\b.*\b(solution|solutions|build|setup|set up|products?)\b"
+                       r"|\b(solution|solutions|build|setup|set up|products?)\b.*\b(mee|meeku|meeru)\b", re.I)
+
+
+def check_extras(sc: list[dict], lesson: dict) -> None:
+    """Mood per line, meme stickers and reaction sounds: optional fields with firm limits."""
+    allowed = facts.allowed_from(lesson)
+    for i, s in enumerate(sc):
+        if s.get("emotion") in (None, ""):
+            s.pop("emotion", None)
+        else:
+            s["emotion"] = str(s["emotion"]).lower().strip()
+            need(s["emotion"] in EMOTIONS, f"scenes[{i}].emotion must be one of {', '.join(EMOTIONS)}")
+        if s.get("sticker") in (None, ""):
+            s.pop("sticker", None)
+        else:
+            st = re.sub(r"\s+", " ", str(s["sticker"])).strip()
+            need(len(st) <= STICKER_CHARS, f"scenes[{i}].sticker: at most {STICKER_CHARS} characters")
+            need(not re.search(r"[@#]", st), f"scenes[{i}].sticker: no @handles or hashtags")
+            need(not re.search(r"[\u0C00-\u0C7F]", st), f"scenes[{i}].sticker: English or Roman Tinglish only")
+            need(not facts.invented(st, allowed), f"scenes[{i}].sticker: no invented numbers")
+            s["sticker"] = st
+        if s.get("sfx") in (None, ""):
+            s.pop("sfx", None)
+        else:
+            s["sfx"] = str(s["sfx"]).lower().strip()
+            need(s["sfx"] in MEME.TAGS, f"scenes[{i}].sfx must be one of {', '.join(MEME.TAGS)}")
+    need(sum(1 for s in sc if s.get("sticker")) <= MAX_STICKERS, f"at most {MAX_STICKERS} stickers per reel")
+    need(sum(1 for s in sc if s.get("sfx")) <= MAX_SFX, f"at most {MAX_SFX} reaction sounds per reel")
+    moods = {s.get("emotion", "calm") for s in sc}
+    need(len(moods) >= 2, "vary the delivery: tag scenes with at least two different emotions "
+                          "(excited, surprised, curious, calm, serious) so the voice does not stay flat")
+
+
+def pillar_rules(d: dict, lesson: dict) -> None:
+    """What each content pillar must carry, and what no reel may say."""
+    sc, pillar = d["scenes"], lesson.get("pillar", "concept_everyday")
+    spoken = " ".join(s["narration"] for s in sc)
+    rule = content_strategist.HARD_SELL if pillar == "local_business" else content_strategist.AGENCY_PITCH
+    bad = rule.search(spoken + " " + str(d.get("caption", "")))
+    need(not bad, f"no hard selling or claims we cannot show (found '{bad.group(0) if bad else ''}'): "
+                  "no prices, offers, guarantees or client stories")
+    cap = str(d.get("caption", "")).rstrip()
+    if pillar == "local_business":
+        need(any(SOFT_LINE.search(s["narration"]) for s in sc if s["type"] != "recap") or SOFT_LINE.search(spoken),
+             "add ONE soft line to the owner in a scene, e.g. 'Mee business ki ilanti AI solution kavalante, "
+             "manam build chestham.'")
+        line = content_strategist.cfg().get("agency_caption_line", "")
+        if line and line not in cap:
+            cap += "\n\n" + line
+    if pillar == "ai_news":
+        need(any("?" in s["narration"] for s in sc), "ai_news: say the discussion take as a question in one scene")
+        need(any(s.get("sticker") for s in sc), "ai_news: add 1-3 funny reaction stickers ('sticker') at the punchlines")
+        need(any(s.get("sfx") for s in sc), "ai_news: add 1-2 reaction sounds ('sfx') at the punchlines")
+        need("?" in cap, "ai_news: end the caption with a question that starts a debate in the comments")
+        pub = lesson.get("source_publisher")
+        if pub and f"Source: {pub}" not in cap:
+            cap += f"\n\nSource: {pub}"
+    d["caption"] = cap
 
 NEEDS = {"code_walkthrough": "code", "real_project": "code", "client_scenario": "scenario",
          "adhoc_incident": "scenario", "complex_problem": "scenario"}
@@ -37,18 +114,25 @@ def check(lesson: dict, pack: dict | None = None):
             d["caption"] = lead_magnet.strip_lesson_label(d["caption"])
         if isinstance(d.get("hashtags"), str):
             d["hashtags"] = [h for h in re.split(r"[\s,#]+", d["hashtags"]) if h]
-        need(isinstance(sc, list) and 5 <= len(sc) <= 9, "5-9 scenes required")
+        need(isinstance(sc, list) and 4 <= len(sc) <= 8, "4-8 scenes required")
         for i, s in enumerate(sc):
             need(s.get("type") != "hook", "do not write the hook scene; it is added separately")
             SC.check_scene(s, f"scenes[{i}]")
-            cap = 41 if s["type"] == "recap" else 32  # recap also carries the spoken CTA
-            need(len(s["narration"].split()) <= cap, f"scenes[{i}] narration over {cap - 2} words - split the scene")
+            cap = RECAP_WORDS if s["type"] == "recap" else SCENE_WORDS
+            need(len(s["narration"].split()) <= cap, f"scenes[{i}] narration over {cap} words - split the scene")
+            if s["type"] != "recap":  # the recap's CTA sentence is fixed text, checked after it is enforced
+                TG.check_tinglish(s["narration"], f"scenes[{i}]")
         need(sc[-1]["type"] == "recap", "last scene must be recap")
         # Spoken CTA enforcement (prompt asks for it; this guarantees it):
         # recap narration ends "Comment KEYWORD for the free PDF, and follow
-        # @dataaimentor." with this lesson's caption keyword. Appended/fixed
+        # @dataaitelugu." with this lesson's caption keyword (and its Telugu-script twin in `say`). Appended/fixed
         # deterministically if the model omitted it or used a stale keyword.
         lead_magnet.ensure_spoken_cta(d, lesson)
+        for i, s in enumerate(sc):
+            TG.check_say(s.get("say"), f"scenes[{i}]")
+        TG.check_reel_mix(sc)
+        check_extras(sc, lesson)
+        pillar_rules(d, lesson)
         allowed = facts.allowed_from(lesson)
         for i, s in enumerate(sc):
             if s["type"] in ("code", "terminal"):
@@ -57,7 +141,8 @@ def check(lesson: dict, pack: dict | None = None):
             need(not bad, f"scenes[{i}] shows numbers that are not in the lesson plan ({', '.join(sorted(bad))}); "
                           "do not invent statistics - use a non-numeric scene or a qualitative contrast")
         words = sum(len(s["narration"].split()) for s in sc)
-        need(80 <= words <= 154, f"total narration must be 85-140 words + spoken CTA, got {words}")
+        lo, hi = word_range(lesson)
+        need(lo <= words <= hi, f"total narration must be {lo}-{hi} words (spoken CTA included), got {words}")
         req = NEEDS.get(lesson["kind"])
         if req:
             need(any(s["type"] == req for s in sc), f"a {lesson['kind']} lesson needs a {req} scene")
@@ -89,7 +174,9 @@ def write(lesson: dict, pos: dict, course_title: str, run, feedback: str = "", p
         next=lead_magnet.strip_lesson_label(pos.get("next") or "") or "to be announced",
         scene_guide=SC.GUIDE,
         keyword=lead_magnet.reel_offer(lesson, lead_magnet.load_registry())["keyword"],
-        spoken_cta=lead_magnet.spoken_cta(lesson),
+        spoken_cta=lead_magnet.spoken_cta(lesson), spoken_cta_te=lead_magnet.spoken_cta_te(lesson),
+        series_note=series.note(lesson), pillar_note=content_strategist.note(lesson),
+        sfx_tags=", ".join(MEME.TAGS), emotions=", ".join(EMOTIONS), min_words=word_range(lesson)[0], max_words=word_range(lesson)[1],
         feedback=("REVISION NOTES from Video QA - fix these: " + feedback) if feedback else "")
     notes = memory.recall(f"{lesson['title']} {lesson['topic_title']} {lesson['kind']} script on-screen text",
                           ["qa_lesson", "audience_insight", "style_rule", "fact", "taught"])
@@ -160,7 +247,8 @@ def patch(lesson: dict, script: dict, notes: dict[int, list[str]], run) -> dict:
     prompt = (
         "Video QA rejected these scenes of a short technical reel because their on-screen text did not fit. "
         "Rewrite each one so it fits: keep the scene type, keep the meaning and the narration's facts, and make "
-        "the on-screen text shorter (fewer or shorter items, shorter headline). Narration may stay as it is.\n\n"
+        "the on-screen text shorter (fewer or shorter items, shorter headline). Keep 'narration' (Roman Tinglish) and "
+        "'say' (the same line in Telugu script) exactly as they are.\n\n"
         f"Lesson: {lesson['title']}\nQA findings:\n{issues}\n\n"
         f"Scenes (JSON, keyed by index):\n{json.dumps({str(i): s for i, s in flagged.items()}, ensure_ascii=False)}\n\n"
         f"{SC.GUIDE}\n\n"

@@ -1,4 +1,4 @@
-"""Every approved reel must reach Instagram: asset check, stranded reels, IG read-back, posting audit."""
+"""Every approved reel must reach Instagram: caption CTA, stranded reels, IG read-back, posting audit."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from agents import engagement as E
 from agents import flow_monitor as F
 from agents import lead_magnet, publisher, store
 from tests.test_agents import TempState
-from tests.test_critique import _Run
 
 
 def _cp(out="", rc=0):
@@ -23,27 +22,6 @@ class PostingTests(TempState):
             "lesson_id": lid, "title": title, "tag": f"reel-{lid}",
             "posted": (store.now() - timedelta(hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "hook": {"cover_title": title}})
-
-    def test_missing_asset_is_reuploaded_then_verified(self):
-        reel = self.tmp / "reel.mp4"
-        reel.write_bytes(b"x" * 1234)
-        calls = []
-        replies = iter([_cp(""), _cp(""), _cp("reel.mp4\t1234\n")])
-
-        def gh(*args, check=True):
-            calls.append(args[:2])
-            return next(replies) if args[1] == "view" else _cp()
-
-        with mock.patch.object(publisher, "_gh", gh), mock.patch("time.sleep"):
-            publisher.ensure_asset("t", reel, _Run())
-        self.assertIn(("release", "upload"), calls)
-
-    def test_asset_never_there_fails_the_slot(self):
-        reel = self.tmp / "reel.mp4"
-        reel.write_bytes(b"x" * 10)
-        with mock.patch.object(publisher, "_gh", lambda *a, check=True: _cp("")), mock.patch("time.sleep"):
-            with self.assertRaises(RuntimeError):
-                publisher.ensure_asset("t", reel, _Run())
 
     def test_buffered_caption_gets_cta_at_publish(self):
         # Lesson buffered before the comment-to-DM CTA existed (pre-PR #62).
@@ -59,8 +37,8 @@ class PostingTests(TempState):
             # Lesson 20 gets its specific keyword, not the generic ROADMAP.
             self.assertEqual(
                 out.splitlines()[0],
-                "📘 Comment ETL and I'll DM you the free 30-page "
-                "ETL vs ELT Paradigm Shift Guide PDF.")
+                "📘 Comment ETL cheyyandi, free 30-page "
+                "ETL vs ELT Paradigm Shift Guide PDF DM lo pampistha.")
             self.assertEqual((dest / "caption.txt").read_text(), out)
             # Its per-reel PDF was generated for docs/ (Pages -> DM poller).
             pdf = self.tmp / "docs" / "reel-etl.pdf"
@@ -80,7 +58,7 @@ class PostingTests(TempState):
         with mock.patch.object(store, "ROOT", self.tmp):
             out = publisher.ensure_caption_cta(dest, item)
             # A generic SPARK ask is replaced by the lesson-specific keyword.
-            self.assertTrue(out.splitlines()[0].startswith("📘 Comment DELTALAKE "))
+            self.assertTrue(out.splitlines()[0].startswith("📘 Comment DELTA "))
             self.assertEqual(out.count("Comment "), 1)
             self.assertNotIn("Comment SPARK", out)
             self.assertEqual(publisher.ensure_caption_cta(dest, item), out)
@@ -112,7 +90,7 @@ class PostingTests(TempState):
                 "hook": {"spoken": "Dynamic mapping saves manual DAG edits."}}
         with mock.patch.object(store, "ROOT", self.tmp):
             out = publisher.ensure_caption_cta(dest, item, validate_only=True)
-        self.assertTrue(out.splitlines()[0].startswith("📘 Comment DYNAMICTASK "))
+        self.assertTrue(out.splitlines()[0].startswith("📘 Comment DYNAMIC "))
         self.assertIn("30-page", out.splitlines()[0])
         # Nothing written: caption, registry and docs/ untouched.
         self.assertEqual((dest / "caption.txt").read_text(), original)

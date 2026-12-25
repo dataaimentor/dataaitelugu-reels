@@ -16,19 +16,20 @@ GENERIC_KEYWORDS = {"AGENTS", "AIDATA", "AIENG", "LLM", "ROADMAP", "MODEL", "MCP
 def test_specific_keyword_derivation():
     cases = [
         ({"title": "ETL vs ELT Paradigm Shift"}, "ETL"),
-        ({"title": "Delta Lake on S3 with PySpark"}, "DELTALAKE"),
-        ({"title": "Delta MERGE upserts"}, "DELTAMERGE"),
+        ({"title": "Delta Lake on S3 with PySpark"}, "DELTA"),
+        ({"title": "Delta MERGE upserts"}, "DELTA"),
         ({"title": "Schema Evolution & Partition Pruning Performance"}, "SCHEMA"),
-        ({"title": "COUNT Star vs COUNT Column in SQL"}, "COUNTSTAR"),
+        ({"title": "COUNT Star vs COUNT Column in SQL"}, "COUNT"),
         ({"title": "SQL joins"}, "SQLJOINS"),
-        ({"title": "Parquet vs Avro: compression and schema"}, "PARQUETAVRO"),
+        ({"title": "Parquet vs Avro: compression and schema"}, "PARQUET"),
+        ({"title": "Idempotent loads"}, "LOADS"),
         ({"title": "You're adding columns the wrong way"}, "COLUMNS"),
     ]
     for lesson, keyword in cases:
         got = lead_magnet.derive_keyword(lesson)
         assert got == keyword, (lesson, got)
         assert got not in GENERIC_KEYWORDS
-        assert re.fullmatch(r"[A-Z0-9]{3,12}", got)
+        assert re.fullmatch(r"[A-Z0-9]{3,8}", got)  # short: the voice spells it out
 
 
 def test_keyword_collision_avoidance():
@@ -53,8 +54,8 @@ def test_caption_first_line_specific_cta():
               "id": "data-engineering--m01-t02-data-lifecycle--07"}
     caption = "5x fewer copies with ELT\n\nRaw data lands first.\n\n#etl #elt"
     out = lead_magnet.with_caption_cta(caption, lesson)
-    assert out.splitlines()[0] == ("📘 Comment ETL and I'll DM you the free 30-page "
-                                   "ETL vs ELT Paradigm Shift Guide PDF.")
+    assert out.splitlines()[0] == ("📘 Comment ETL cheyyandi, free 30-page "
+                                   "ETL vs ELT Paradigm Shift Guide PDF DM lo pampistha.")
     assert out.splitlines()[1] == ""
     assert lead_magnet.with_caption_cta(out, lesson) == out
 
@@ -64,7 +65,7 @@ def test_generic_cta_replaced_by_specific_not_duplicated():
     caption = ("Hook\n\n📘 Comment SPARK and I'll DM you the free 20-page "
                "Apache Spark and PySpark PDF.\n\n#spark #data")
     out = lead_magnet.with_caption_cta(caption, lesson)
-    assert out.splitlines()[0].startswith("📘 Comment DELTALAKE ")
+    assert out.splitlines()[0].startswith("📘 Comment DELTA ")
     assert out.count("Comment ") == 1 and "Comment SPARK" not in out
     assert "Hook" in out and "#spark #data" in out
     assert lead_magnet.with_caption_cta(out, lesson) == out
@@ -98,70 +99,62 @@ def test_reel_pdf_builder_page_count():
     assert b"ETL vs ELT Paradigm Shift Guide" in data
 
 
-def test_lesson20_registry_committed():
-    registry = json.loads((ROOT / "state" / "lead_magnets.json").read_text())
-    entry = registry["data-engineering--m01-t02-data-lifecycle--07"]
-    assert entry == {"keyword": "ETL", "title": "ETL vs ELT Paradigm Shift Guide",
-                     "pdf": "reel-etl.pdf", "pages": 30}
-    # The promised specific PDF must actually be in the repo for Pages/DM.
-    pdf = ROOT / "docs" / entry["pdf"]
-    assert lead_magnet.pdf_is_valid(pdf)
-    assert lead_magnet.pdf_page_count(pdf.read_bytes()) == entry["pages"]
-
-
-def test_new_formats_pdf_exists():
-    pdf = ROOT / "docs" / "guide-2026-12-18-data-formats-storage.pdf"
-    data = pdf.read_bytes()
-    assert data.startswith(b"%PDF-")
-    assert 28 <= len(re.findall(rb"/Type /Page[^s]", data)) <= 32
-
-
 def test_spoken_cta_matches_caption_keyword():
     lesson = {"title": "Delta MERGE upserts", "id": "lesson--42"}
     offer = lead_magnet.reel_offer(lesson)
     assert lead_magnet.spoken_cta(lesson, offer) == (
-        "Comment DELTAMERGE for the free PDF, and follow @dataaimentor.")
+        "Free PDF kavalante DELTA ani comment cheyyandi, inka @dataaitelugu ni follow avvandi.")
+    te = lead_magnet.spoken_cta_te(lesson, offer)
+    assert "డీ ఈ ఎల్ టీ ఏ అని కామెంట్" in te
+    assert not re.search(r"[A-Za-z0-9]", te)
     caption = lead_magnet.with_caption_cta("Hook", lesson, offer)
-    assert caption.splitlines()[0].startswith("📘 Comment DELTAMERGE ")
+    assert caption.splitlines()[0].startswith("📘 Comment DELTA ")
 
 
 def test_ensure_spoken_cta_appends_and_is_idempotent():
     lesson = {"title": "ETL vs ELT Paradigm Shift", "id": "data-engineering--m01-t02-data-lifecycle--07"}
     script = {"scenes": [
-        {"type": "points", "narration": "ELT loads raw data first."},
-        {"type": "recap", "narration": "Transform after loading. Keep raw data."}]}
+        {"type": "points", "narration": "ELT lo raw data first load avutundi."},
+        {"type": "recap", "narration": "Load chesina tarvata transform cheyyandi.",
+         "say": "లోడ్ చేసిన తర్వాత ట్రాన్స్‌ఫార్మ్ చేయండి."}]}
     assert lead_magnet.ensure_spoken_cta(script, lesson) is True
     recap = script["scenes"][-1]["narration"]
-    assert recap == ("Transform after loading. Keep raw data. "
-                     "Comment ETL for the free PDF, and follow @dataaimentor.")
+    assert recap == ("Load chesina tarvata transform cheyyandi. "
+                     "Free PDF kavalante ETL ani comment cheyyandi, inka @dataaitelugu ni follow avvandi.")
+    say = script["scenes"][-1]["say"]
+    assert say.startswith("లోడ్ చేసిన తర్వాత") and say.endswith(lead_magnet.spoken_cta_te(lesson))
     assert lead_magnet.ensure_spoken_cta(script, lesson) is False
-    assert script["scenes"][-1]["narration"] == recap
+    assert script["scenes"][-1]["narration"] == recap and script["scenes"][-1]["say"] == say
 
 
 def test_ensure_spoken_cta_replaces_stale_keyword():
     lesson = {"title": "Schema Evolution & Partition Pruning", "id": "lesson--09"}
     script = {"scenes": [{"type": "recap", "narration":
-              "Evolve schemas additively. Comment ROADMAP for the free PDF."}]}
+              "Schemas ni additive ga evolve cheyyandi. ROADMAP ani comment cheyyandi.",
+              "say": "స్కీమాస్ ని యాడిటివ్ గా ఎవాల్వ్ చేయండి. ఆర్ ఓ ఏ డీ అని కామెంట్ చేయండి."}]}
     assert lead_magnet.ensure_spoken_cta(script, lesson) is True
     recap = script["scenes"][-1]["narration"]
     assert "ROADMAP" not in recap
-    assert recap.endswith("Comment SCHEMA for the free PDF, and follow @dataaimentor.")
+    assert recap.endswith("Free PDF kavalante SCHEMA ani comment cheyyandi, inka @dataaitelugu ni follow avvandi.")
+    say = script["scenes"][-1]["say"]
+    assert say.count("కామెంట్") == 1 and "ఆర్ ఓ ఏ డీ" not in say
 
 
 def test_scriptwriter_prompt_and_validation_carry_spoken_cta():
     prompt = (ROOT / "prompts" / "scriptwriter.md").read_text()
-    assert "$spoken_cta" in prompt and "recap narration" in prompt
+    assert "$spoken_cta" in prompt and "$spoken_cta_te" in prompt and "recap narration" in prompt
     src = (ROOT / "agents" / "scriptwriter.py").read_text()
     assert "ensure_spoken_cta" in src and "spoken_cta=lead_magnet.spoken_cta(lesson)" in src
+    assert "spoken_cta_te=lead_magnet.spoken_cta_te(lesson)" in src
 
 
-def test_follow_gate_owned_by_content_platform():
-    assert lead_magnet.FOLLOW_GATE_OWNER_REPO == "dataaimentor-content-platform"
-    assert lead_magnet.FOLLOW_GATE_DEFAULT is True
-    assert (ROOT / "COMMENT_TO_DM.md").exists()
-    for path in (ROOT / "agents").glob("*.py"):
-        src = path.read_text()
-        assert "send_private_reply" not in src and "send_message(" not in src, path
+def test_dm_delivery_lives_in_this_repo():
+    assert lead_magnet.DM_OWNER == "agents/dm_responder.py"
+    assert (ROOT / "agents" / "dm_responder.py").exists()
+    offer = {"keyword": "ETL", "pdf": "reel-etl.pdf", "specific": True}
+    assert lead_magnet.pdf_url(offer).endswith("/dataaitelugu-reels/reel-etl.pdf")
+    generic = lead_magnet.generic_offer({"title": "Data Engineering Roadmap"})
+    assert lead_magnet.pdf_url(generic).startswith("https://dataaimentor.github.io/guides/")
 
 
 def test_produce_and_publish_paths_apply_caption_cta():
@@ -169,8 +162,8 @@ def test_produce_and_publish_paths_apply_caption_cta():
     assert "lead_magnet.with_caption_cta(caption" in pipeline
     assert "ensure_reel_pdf" in pipeline
     publisher = (ROOT / "agents" / "publisher.py").read_text()
-    assert publisher.index("ensure_caption_cta(dest, item)") < publisher.index(
-        '"release", "create"')
+    assert publisher.index("ensure_caption_cta(dest, item)") < publisher.index("ig.publish_reel(")
+    assert "Zapier" not in publisher.split('"""', 2)[2]
     assert "ensure_reel_pdf" in publisher
 
 
@@ -191,7 +184,7 @@ def test_no_lesson_number_label_anywhere_visible():
         "Hook\n\nLesson 21 of Data Engineering\n\n#data", lesson, offer)
     assert "Lesson 21" not in caption
     assert caption.splitlines()[0].endswith(
-        "Data Engineering Overview Guide PDF.")
+        "Data Engineering Overview Guide PDF DM lo pampistha.")
     data = lead_magnet.build_reel_pdf(lesson, offer)
     assert b"Lesson 21" not in data
     assert b"Data Engineering Overview Guide" in data
@@ -263,3 +256,21 @@ def test_ensure_reel_pdf_regenerates_corrupt_file(tmp_path=None):
     offer = lead_magnet.reel_offer(lesson)
     path, pages = lead_magnet.ensure_reel_pdf(root, lesson, offer)
     assert pages == 30 and lead_magnet.pdf_is_valid(path)
+
+
+# These are plain functions (pytest style); expose them to unittest discovery too,
+# so the CI's `python -m unittest discover` runs them.
+import unittest  # noqa: E402
+
+
+class LeadMagnetCaptionTests(unittest.TestCase):
+    pass
+
+
+def _attach() -> None:
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            setattr(LeadMagnetCaptionTests, name, (lambda f: lambda self: f())(fn))
+
+
+_attach()

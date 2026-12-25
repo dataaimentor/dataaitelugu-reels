@@ -1,72 +1,119 @@
-# Data AI Mentor — agentic reel studio (@dataaimentor)
+# Data AI Telugu — Tinglish reel studio (@dataaitelugu)
 
-Ten agents, all on open-weight models, run a never-ending course on Instagram:
-one domain per month, two reels a day, each reel reviewed frame by frame before
-it is published.
+Copied from the guides repo's agent pipeline and changed for Telugu students:
+Data & AI explained in Tinglish (Telugu explanations, English terms and screens),
+spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph API.
 
 | Agent | Does |
 |---|---|
-| Curriculum Architect | Picks the month's domain and designs its full course (modules → topics); extends it with new seasons; adds new domains when all are taught |
-| Topic Scout | Keeps the lesson backlog full — the loop never runs dry |
-| Lesson Planner | Topic → subtopics → reel-sized lessons: concept, code walkthrough, real project, client scenario, complex problem, ad-hoc incident |
-| Scriptwriter | Beat-by-beat script: what is said and what is shown |
-| Hook Specialist | Six openings in different patterns, scored, deduplicated against recent hooks |
-| Art Director | Writes the visual brief and the design spec (layout, palette, type, motion); variety enforced in code |
-| Video Producer | Kokoro voice-over + Playwright frames + FFmpeg → 1080×1920 MP4 |
-| Video QA | Container, layout (live DOM), black/frozen frames, logo match, OCR, loudness, Whisper transcript vs script, scene sync, vision-model review; sends failures back for revision |
-| Publisher | Oldest approved reel → GitHub Release → existing Zapier zap → Instagram; keeps a copy in `archive/` |
-| Supervisor | Pre-flight, hand-offs, revision routing, collection, health audit and alerts |
+| Content Strategist | Picks each reel's pillar for follower growth and agency credibility, and learns from results (`agents/content_strategist.py`) |
+| Trend Scout | Watches the accounts in `config/trend_accounts.json`; finds posts that beat their usual reach, as topic ideas only |
+| Curriculum Architect | Picks the month's domain and designs its full course (modules → topics) |
+| Topic Scout | Keeps the lesson backlog full |
+| Lesson Planner | Topic → subtopics → reel-sized lessons |
+| Supervisor | Gives each reel a series: **Day N/100 challenge** or **Tinglish explainer**, alternating (`agents/series.py`); hand-offs, revisions, health |
+| Scriptwriter | Beat-by-beat script. Every line twice: `narration` (Roman Tinglish, the captions) and `say` (Telugu script, for the voice) |
+| Hook Specialist | 12 openings across 18 hook patterns from the playbook, scored, deduplicated; Day N/100 badge on challenge covers |
+| Art Director | Visual brief and design spec; all on-screen text in English |
+| Video Producer | Voice (IndicF5 → Chatterbox → Kokoro) + varied human pauses + self-made BGM and sound cues + Playwright frames + FFmpeg → 1080×1920 MP4 |
+| Video QA | Layout, frames, logo, OCR, loudness, speech length per scene, natural delivery (pitch movement, pauses), BGM under the voice, Telugu transcript (advisory), vision review |
+| Publisher | Next approved reel → Meta Graph API → Instagram; keeps a copy in `archive/` |
+| DM responder | Sends the reel's free PDF to anyone who comments its keyword |
+| Engagement Analyst | Reads @dataaitelugu metrics from the Graph API, scores hooks and formats |
 
-## Models (free and open-weight only)
+## What the reels are about (`config/pipeline.json` → `pillars`)
 
-`config/pipeline.json` lists every model; `agents/llm.py` refuses anything outside open-weight
-families. Each step walks its chain until one provider answers; a provider without a key is skipped.
+The channel exists to grow a Telugu-region audience that trusts us, so they come to the
+AI agency when it starts delivering. No fixed schedule or topic list: each reel is one pillar,
+and the planner keeps the mix near the weights, then nudges them by what actually performs.
 
-| Step | Chain (all free tiers, open-weight models) |
+| Pillar | Weight | What |
+|---|---|---|
+| `concept_everyday` | 0.3 | A Data & AI term and where people meet it in daily life (the curriculum, as Day N/100 or explainer) |
+| `local_business` | 0.3 | One Telugu business type, one real problem, a simple AI fix, one soft line that we build AI solutions and products. No prices, client stories or claims |
+| `ai_news` | 0.2 | Fresh AI story (Hacker News, last 4 days): funny hook, stickers and reaction sounds, facts from the source (credited in the caption), one debate question |
+| `trend_remake` | 0.2 | A topic beating its usual reach on a fast-growing account, remade with our own angle and words; never their words, footage, audio, caption or name |
+
+If a pillar has nothing ready (no news, empty watch list), the slot falls back to the curriculum.
+Add accounts to learn from in `config/trend_accounts.json` (needs a `unified_login` or `facebook_login` token).
+
+## Sound and expression
+
+- Every scene has a mood (`excited`, `surprised`, `curious`, `calm`, `serious`); the script must use
+  at least two. Kokoro's pace, Chatterbox's emotion setting and every engine's pace and loudness follow it.
+  IndicF5 copies the delivery of its reference clip, so optional per-mood clips
+  (`VOICE_REF_B64_EXCITED` + `VOICE_REF_TEXT_EXCITED`, and so on) make an excited line sound excited.
+  Video QA measures the loudness movement (`voice_expressive`, advisory) besides pitch and pauses.
+- Meme touch, all made here (`engine/sfx.py`): reaction stickers that pop in on screen and seven
+  reaction sounds (`faah`, `boom`, `fail`, `ding`, `boing`, `scratch`, `whoosh`) played in the pause after
+  a punchline, at most three each per reel. A CC0 file can replace a sound: put it in `assets/sfx/<tag>/`
+  and list it in `assets/sfx/LICENSES.md`. Instagram's own trending audio cannot be added through the API.
+
+## Language rules (`engine/tinglish.py`, `prompts/style_bible.md`)
+
+- Topic names, technical terms and everything on screen: English.
+- Explanations and small examples: Telugu, inside Telugu sentences ("Pipeline ante data ni…").
+- `say` is Telugu script only (English terms in Telugu letters, numbers in words), because
+  IndicF5 only reads Indian scripts. The checks reject a scene without it, a `say` with Latin
+  letters or digits, and a narration that is plain English.
+- The keyword CTA is spoken in both: "Free PDF kavalante ETL ani comment cheyyandi…" and the
+  Telugu-script twin with the keyword spelled letter by letter.
+
+## Voice (`engine/tts.py`, `engine/voice_cli.py`)
+
+One engine per reel, the first that voices every scene:
+
+1. **IndicF5** (AI4Bharat, MIT, gated on Hugging Face) reads `say` in the reference voice.
+2. **Chatterbox** (Resemble AI, MIT) reads the Roman line; an English model, so Telugu words get an accent.
+3. **Kokoro** (Apache-2.0) reads `say` through espeak-ng Telugu phonemes with a Hindi voice.
+
+`VOICE_ENGINES` (variable) changes the order. The reference clip comes from the
+`VOICE_REF_B64` secret and its exact words from `VOICE_REF_TEXT`; swap both to change the voice.
+The **Voice check** workflow voices two sample lines with every engine, prints the reference
+clip's transcript, scores each result and uploads the WAVs to listen to.
+
+## Setup
+
+Secrets (Settings → Secrets and variables → Actions):
+
+| Secret | What |
 |---|---|
-| Text agents | Groq gpt-oss-120b → Cloudflare gpt-oss-120b → Groq gpt-oss-20b → OpenRouter free (gpt-oss, then any free open model) → Cloudflare Llama 3.3 70B → GitHub Models Llama 3.3 / DeepSeek V3 |
-| Vision QA | GitHub Models Llama 4 Maverick → Cloudflare Llama 4 Scout → OpenRouter free vision → GitHub Llama 4 Scout (deterministic checks still gate if all are down) |
-| Scene art | Cloudflare FLUX.1 schnell → Hugging Face FLUX.1 schnell → no art (design background) |
-| Voice / speech check | Kokoro-82M and faster-whisper, on the runner |
+| `META_ACCESS_TOKEN` | Token for the @dataaitelugu professional account (same kind as content-platform's) |
+| `META_IG_USER_ID` | Numeric Instagram account id of @dataaitelugu (not the username) |
+| `VOICE_REF_B64` | Base64 of a 10-15 s clip of the voice (under GitHub's 48 KB secret limit) |
+| `VOICE_REF_TEXT` | Exact words of that clip, in Telugu script (the Voice check prints a draft) |
+| `VOICE_REF_B64_EXCITED`, `VOICE_REF_TEXT_EXCITED` (also `SURPRISED`, `CURIOUS`, `CALM`, `SERIOUS`) | Optional: a 10-15 s clip read in that mood, and its words |
+| `TAVILY_API_KEY` | Optional: extra news and research search |
+| `HF_TOKEN` | Hugging Face token with access to ai4bharat/IndicF5 |
+| `GROQ_API_KEY`, `NVIDIA_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, `MISTRAL_API_KEY`, `SAMBANOVA_API_KEY`, `GEMINI_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY` | Free model keys, same as guides; any missing one is skipped |
 
-The presenter in the reels is cut from the channel logo (`assets/mascot/presenter.png`), so it is
-always the same character.
+Variables:
+
+| Variable | What |
+|---|---|
+| `PIPELINE_ENABLED=true` | Turns on the nightly produce, monitor, curriculum and engagement schedules |
+| `AUTO_PUBLISH=true` | Turns on the two daily posts. Leave off until a test reel is approved |
+| `DM_ENABLED=true` | Turns on the hourly keyword DMs |
+| `META_LOGIN_FLOW` | `unified_login` (default), `facebook_login` or `instagram_login` |
+| `PUBLIC_MEDIA_BASE_URL` | Only for `instagram_login`: a public URL that serves `archive/` (the repo's raw URL once public) |
+
+Workflow permissions: Settings → Actions → read and write. Run **Check Instagram connection**
+(read only) after adding the Meta secrets, **Voice check** after adding the voice secrets, then
+**Produce reels** once by hand.
 
 ## Workflows
 
 | Workflow | When | What |
 |---|---|---|
-| `produce.yml` | 02:10 IST nightly, or on demand | Plan → parallel reel jobs (one per lesson) → collect into the buffer |
-| `publish.yml` | 2:30 PM and 7:30 PM IST | Publishes the next approved reel; starts production if the buffer is low |
-| `curriculum.yml` | 1st of each month | New domain, course and lesson plan |
-| `monitor.yml` | Every 6 h and after each run | Health audit; opens/closes one issue when red |
-| `pipeline-recovery.yml` | After a failure | Bounded retries |
-| `tests.yml` | Every push | Offline unit tests + a full render smoke test |
-
-Production is decoupled from posting: reels are made ahead into a buffer
-(`state/ready/`), so a slow or failed render never delays a post.
-
-## Setup
-
-1. Secrets (all free accounts, no card; any that are missing are skipped): `GROQ_API_KEY`,
-   `NVIDIA_API_KEY` (build.nvidia.com), `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (Workers AI),
-   `MISTRAL_API_KEY`, `SAMBANOVA_API_KEY`, `GEMINI_API_KEY` (Google AI Studio, Gemma models only),
-   `ZAI_API_KEY`, `OPENROUTER_API_KEY`, optional `HF_TOKEN`. GitHub Models uses the workflow token.
-2. Variable `AUTO_PUBLISH=true` turns on scheduled posting (unchanged master switch).
-3. Settings → Actions → Workflow permissions: read and write.
-4. Run **Produce reels (agents)** once by hand to fill the buffer.
-5. Dashboard: `docs/agents.html` on GitHub Pages. Add a fine-grained token with
-   Actions read/write to start runs from the page.
-
-## Creative direction
-
-`prompts/*.md` hold the prompts (style bible, scriptwriter, hook, art director).
-Edit them to change the channel's voice and look; no code changes needed.
+| `produce.yml` | 02:10 IST nightly (with `PIPELINE_ENABLED`), or on demand | Plan → parallel reel jobs → buffer |
+| `publish.yml` | 2:30 PM and 7:30 PM IST (with `AUTO_PUBLISH`) | Posts the next approved reel; a manual run is a dry run by default |
+| `comment-dm.yml` | Hourly (with `DM_ENABLED`) | Keyword comment → private reply with the PDF |
+| `voice-check.yml` | Manual | Hear every voice engine |
+| `check-instagram.yml` | Manual | Which account the token reaches |
+| `curriculum.yml`, `monitor.yml`, `engagement.yml`, `pipeline-recovery.yml`, `tests.yml` | As in guides | |
 
 ## Local
 
     pip install -r requirements.txt && python -m playwright install chromium
     python -m unittest discover -s tests -t .
-    AGENT_LLM=fake python -m agents.cli plan --count 1   # offline dry run
-
-The previous Gemini + Edge TTS pipeline is in `legacy/` (not run).
+    AGENT_LLM=fake VOICE_ENGINES=kokoro python -m agents.cli plan --count 1

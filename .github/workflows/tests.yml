@@ -1,0 +1,65 @@
+name: Agent tests
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - run: pip install -r requirements.txt
+      - name: Offline unit tests (models faked)
+        run: python -m unittest discover -s tests -t . -v
+
+  render-smoke:
+    # Full reel through every agent with a faked model chain but the real
+    # renderer, Kokoro Telugu voice, Whisper, OCR and logo checks. Uploads the reel.
+    # (IndicF5 / Chatterbox are exercised by the Voice check workflow, not on every push.)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AGENT_LLM: fake
+      AGENT_OUT: out
+      VOICE_ENGINES: kokoro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr ffmpeg inkscape gimp >/dev/null
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: whisper-small-v1 }
+      - name: Run every agent on one lesson
+        run: |
+          set -euo pipefail
+          python -m agents.cli plan --count 1 | tee plan.txt
+          L=$(python -c "import json,re;print(json.loads(re.search(r'matrix=(.*)', open('plan.txt').read()).group(1))['lesson'][0])")
+          for step in script hook art render qa revise finalize; do python -m agents.cli $step --lesson "$L"; done
+          python -c "import json,glob;r=json.load(open(glob.glob('out/results/*.json')[0]));print(r);assert r['approved']"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-reel
+          path: |
+            out/package/
+            out/lessons/*/qa_report.json
+          retention-days: 5

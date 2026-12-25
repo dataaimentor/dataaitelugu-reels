@@ -8,7 +8,9 @@ Checks, in order of cost:
   logo        template match of the logo on every keyframe (OpenCV)
   ocr         on-screen text is actually readable in the pixels (Tesseract)
   loudness    EBU R128 integrated loudness and true peak
-  voice       Whisper transcript vs script (word error rate) and scene sync
+  feel        sounds like a person: pitch moves, real pauses, BGM well under the voice
+  voice       every scene spoken at a plausible length (blocking); Whisper Telugu
+              transcript vs the `say` script, character error rate (advisory until calibrated)
   vision      open-weight vision model reviews a contact sheet of keyframes
 
 Advisory checks are reported but never reject a reel. scene_sync is advisory:
@@ -25,10 +27,12 @@ import json
 import re
 import shutil
 import subprocess
-from difflib import SequenceMatcher
+
+import numpy as np
 from pathlib import Path
 
 from engine import scenes as SC
+from engine import tinglish as TG
 from engine import tts
 from engine.render import ROOT, ffmpeg
 
@@ -104,6 +108,9 @@ def check_layout(meta: dict, r: Report) -> None:
             found.append({"scene": p["scene"], "type": p["type"], **i})
     r.add("layout", not found, found[:12] or "all text inside safe zone, readable size, good contrast",
           category="text")
+    memes = meta.get("memes") or []
+    if memes:  # a reaction sticker with no free spot is dropped rather than covering text: worth knowing, not a rejection
+        r.add("meme_stickers", all(m.get("placed") for m in memes), memes, category="text", advisory=True)
 
 
 def check_frames(meta: dict, cfg: dict, r: Report) -> None:
@@ -196,35 +203,91 @@ def check_loudness(meta: dict, cfg: dict, r: Report) -> None:
           category="audio")
 
 
+def speech_lengths(meta: dict, plan: dict, cfg: dict) -> list[dict]:
+    """Per scene: seconds of speech the voice produced vs what the line should take.
+
+    A voice that skipped words (IndicF5 on an unknown character, a truncated
+    chunk) or rambled (a model looping) shows up as a scene far outside the
+    expected length, without needing a Telugu speech recogniser."""
+    q = cfg["qa"].get("voice", {})
+    lo, hi = q.get("min_ratio", 0.35), q.get("max_ratio", 3.0)
+    reads_say = meta.get("voice_engine") in ("indicf5", "kokoro")
+    out = []
+    for i, (sc, tm) in enumerate(zip(plan["scenes"], meta["timings"])):
+        got = round(tm["speech"][1] - tm["speech"][0], 2)
+        if reads_say and sc.get("say"):
+            want = len(TG.chars(sc["say"])) / q.get("telugu_letters_per_sec", 14.0)
+        else:
+            want = len(sc["narration"].split()) / q.get("words_per_sec", 2.4)
+        want = max(0.8, round(want, 2))
+        out.append({"scene": i, "speech_sec": got, "expected_sec": want, "ok": lo <= got / want <= hi})
+    return out
+
+
 def check_voice(meta: dict, plan: dict, cfg: dict, r: Report) -> None:
+    lengths = speech_lengths(meta, plan, cfg)
+    bad = [x for x in lengths if not x["ok"]]
+    r.add("voice_length", not bad, bad or f"{len(lengths)} scenes spoken at a plausible length", category="audio")
+    engine = meta.get("voice_engine")
+    q = cfg["qa"].get("voice", {})
     from faster_whisper import WhisperModel
     model = WhisperModel(cfg["models"]["asr"]["model"], device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(meta["voice_track"], language="en", word_timestamps=True, vad_filter=False)
-    hyp = []
-    for s in segs:
-        for w in s.words or []:
-            for tok in re.findall(r"[a-z0-9']+", w.word.lower()):
-                hyp.append((tok, w.start))
-    ref = [w for sc in plan["scenes"] for w in norm_words(sc["narration"])]
-    score = wer(ref, [h[0] for h in hyp])
-    r.add("voice_matches_script", score <= cfg["qa"]["max_wer"], {"wer": round(score, 3), "ref_words": len(ref),
-          "heard_words": len(hyp)}, category="audio")
-    drifts, cursor = [], 0
-    words = [h[0] for h in hyp]
-    for i, (sc, tm) in enumerate(zip(plan["scenes"], meta["timings"])):
-        first = norm_words(sc["narration"])[:3]
-        best, at = 0.0, None
-        for j in range(cursor, min(len(words), cursor + 60)):
-            m = SequenceMatcher(None, first, words[j:j + 3]).ratio()
-            if m > best:
-                best, at = m, j
-        if at is not None and best >= 0.66:
-            drifts.append({"scene": i, "drift": round(hyp[at][1] - tm["speech"][0], 2)})
-            cursor = at + 1
-    limit = cfg["qa"].get("max_scene_drift_sec", 1.5)
-    bad = [d for d in drifts if abs(d["drift"]) > limit]
-    r.add("scene_sync", not bad and len(drifts) >= len(plan["scenes"]) - 1, bad or f"{len(drifts)} scenes in sync",
-          category="audio", advisory=not cfg["qa"].get("scene_sync_blocking", False))
+    if engine in ("indicf5", "kokoro"):
+        segs, _ = model.transcribe(meta["voice_track"], language=cfg["models"]["asr"].get("language", "te"),
+                                   vad_filter=False, beam_size=1)
+        heard = " ".join(s.text for s in segs)
+        ref = " ".join(sc.get("say", "") for sc in plan["scenes"])
+        score = TG.cer(ref, heard)
+        r.add("voice_matches_script", score <= q.get("max_cer", 0.6),
+              {"cer": round(score, 3), "engine": engine, "ref_letters": len(TG.chars(ref)),
+               "heard_letters": len(TG.chars(heard))},
+              category="audio", advisory=not q.get("cer_blocking", False))
+    else:
+        segs, _ = model.transcribe(meta["voice_track"], language="en", vad_filter=False, beam_size=1)
+        hyp = [t for s in segs for t in re.findall(r"[a-z0-9']+", s.text.lower())]
+        ref = [w for sc in plan["scenes"] for w in norm_words(sc["narration"])]
+        score = wer(ref, hyp)
+        # Chatterbox reads Roman Tinglish with an English model; Whisper's English
+        # cannot spell Telugu words, so this is a record, never a gate.
+        r.add("voice_matches_script", True, {"wer": round(score, 3), "engine": engine, "note": "advisory"},
+              category="audio", advisory=True)
+    r.add("scene_sync", True, "skipped: Telugu speech has no reliable word timestamps", category="audio",
+          skipped=True)
+
+
+def check_audio_feel(meta: dict, cfg: dict, r: Report) -> None:
+    """The reel must sound like a person explaining: pitch that moves, real pauses, music under the voice."""
+    import soundfile as sf
+    from engine import audio_fx as FX
+    a = cfg.get("audio", {})
+    vpath, bpath = meta.get("voice_only"), meta.get("bed_track")
+    if not vpath or not Path(vpath).exists():
+        r.add("voice_natural", True, "skipped: no separate voice track", skipped=True)
+        return
+    voice, _ = sf.read(vpath, dtype="float32")
+    secs = voice.size / FX.SR
+    gaps = FX.pauses(voice)
+    spread = FX.pitch_spread(voice) if meta.get("voice_engine") != "silence" else None
+    need_gaps = max(2, int(secs / 10 * a.get("min_pauses_per_10s", 1.0)))
+    detail = {"pitch_spread_semitones": spread, "pauses": len(gaps), "needed_pauses": need_gaps,
+              "longest_pause": max(gaps, default=0), "seconds": round(secs, 1)}
+    flat = spread is not None and spread < a.get("min_pitch_spread", 0.8)
+    r.add("voice_natural", not flat and len(gaps) >= need_gaps, detail, category="audio",
+          skipped=meta.get("voice_engine") == "silence")
+    # Expression: the delivery should change with the line's mood (excited news vs a serious aside).
+    energy = FX.energy_spread(voice) if meta.get("voice_engine") != "silence" else None
+    moods = sorted(set(meta.get("voice_moods") or []))
+    lively = (energy is None or energy >= a.get("min_energy_spread_db", 1.5)) and len(moods) >= 2
+    r.add("voice_expressive", lively, {"energy_spread_db": energy, "moods": moods,
+                                       "mood_references": meta.get("mood_references", [])},
+          category="audio", skipped=meta.get("voice_engine") == "silence", advisory=not a.get("expressive_blocking", False))
+    if bpath and Path(bpath).exists() and a.get("bgm", True):
+        music, _ = sf.read(bpath, dtype="float32")
+        db = FX.voice_over_music_db(voice, music[: voice.size])
+        present = float(np.sqrt(np.mean(music.astype(np.float64) ** 2))) > 1e-3
+        ok = present and (db is None or db >= a.get("min_voice_over_music_db", 12))
+        r.add("bgm_level", ok, {"voice_over_music_db": db, "bgm_present": present}, category="audio",
+              skipped=meta.get("voice_engine") == "silence")
 
 
 def check_vision(meta: dict, cfg: dict, r: Report, workdir: Path) -> None:
@@ -261,6 +324,7 @@ def review(meta: dict, plan: dict, cfg: dict, workdir: Path, run, use_asr: bool 
     check_logo(meta, cfg, r)
     check_ocr(meta, plan, cfg, r)
     check_loudness(meta, cfg, r)
+    check_audio_feel(meta, cfg, r)
     if use_asr:
         check_voice(meta, plan, cfg, r)
     else:

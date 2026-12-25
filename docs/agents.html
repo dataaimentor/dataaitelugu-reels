@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent OS · dataaimentor</title>
+<title>Agent OS · dataaitelugu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ dialog p{font-size:14px;color:var(--mute)}
   <div class="top">
     <div>
       <h1>Agent OS — how the team is working</h1>
-      <p class="sub">Ten open-model agents plan the course, write, design, render, review and publish two reels a day for @dataaimentor.</p>
+      <p class="sub">Ten open-model agents plan the course, write, design, render, review and publish two Tinglish reels a day for @dataaitelugu.</p>
     </div>
     <span class="pill"><span class="dot" id="modeDot"></span><span id="modeTxt">Loading</span></span>
   </div>
@@ -69,7 +69,7 @@ dialog p{font-size:14px;color:var(--mute)}
 </header>
 <dialog id="tokDlg">
   <h3>GitHub token for manual runs</h3>
-  <p>Create a fine-grained token for <b>dataaimentor/guides</b> only, with <b>Actions: Read and write</b>. It stays in this browser tab (or this browser, if you tick remember) and is sent only to api.github.com.</p>
+  <p>Create a fine-grained token for <b>dataaimentor/dataaitelugu-reels</b> only, with <b>Actions: Read and write</b>. It stays in this browser tab (or this browser, if you tick remember) and is sent only to api.github.com.</p>
   <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…">
   <label style="font-size:14px"><input type="checkbox" id="remember"> Remember on this device</label>
   <div class="ctl"><button class="btn" id="tokSave">Save</button><button class="btn ghost" id="tokClear">Forget token</button><button class="btn ghost" id="tokClose">Close</button></div>
@@ -160,7 +160,7 @@ dialog p{font-size:14px;color:var(--mute)}
 
 <script>
 {
-const REPO = 'dataaimentor/guides', API = 'https://api.github.com/repos/' + REPO, RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+const REPO = 'dataaimentor/dataaitelugu-reels', API = 'https://api.github.com/repos/' + REPO, RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AG = [
   ['supervisor','Supervisor','#2f5bea','plan','Pre-flight, hand-offs, revision routing, audit'],
@@ -268,14 +268,14 @@ const setMode = (cls, txt) => { document.getElementById('modeDot').className = '
 
 const WHY = {401: 'GitHub rejected the token (bad credentials): it was copied incompletely, has expired or was deleted',
   403: 'the token is missing Actions: Read and write for this repo, is waiting for owner approval, or GitHub rate-limited the request',
-  404: 'the token cannot see dataaimentor/guides: create it with Resource owner dataaimentor and select the guides repo',
+  404: 'the token cannot see dataaimentor/dataaitelugu-reels: create it with Resource owner dataaimentor and select the dataaitelugu-reels repo',
   422: 'GitHub refused the run inputs'};
 const clean = v => v.replace(/^[\s"'`]+|[\s"'`]+$/g, '').replace(/\s+/g, '');
 async function checkToken(t) {
   const r = await fetch(API, {headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + t}});
   if (!r.ok) return {ok: false, msg: WHY[r.status] || 'HTTP ' + r.status};
   const perms = (await r.json()).permissions || {};
-  return {ok: true, msg: perms.push || perms.maintain || perms.admin ? 'Token works for dataaimentor/guides.' : 'Token is valid. If runs still fail, give it Actions: Read and write.'};
+  return {ok: true, msg: perms.push || perms.maintain || perms.admin ? 'Token works for dataaimentor/dataaitelugu-reels.' : 'Token is valid. If runs still fail, give it Actions: Read and write.'};
 }
 async function gh(path, opts = {}) {
   const h = {Accept: 'application/vnd.github+json'}, t = tokenGet();
@@ -309,7 +309,7 @@ async function refresh() {
     if (!state.live) {
       state = {agents: SAMPLE.agents, run: SAMPLE.run, live: false};
       setMode('', 'Sample');
-      document.getElementById('src').textContent = 'Illustrative sample of a run. Open this page at dataaimentor.github.io/guides/agents.html for live agents and the run buttons.';
+      document.getElementById('src').textContent = 'Illustrative sample of a run. Open this page at dataaimentor.github.io/dataaitelugu-reels/agents.html for live agents and the run buttons.';
       drawAll();
     } else document.getElementById('src').textContent = `Could not refresh (${e.message}); retrying in 5 minutes.`;
     timer = setTimeout(refresh, 300e3);

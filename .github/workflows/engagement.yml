@@ -1,0 +1,46 @@
+name: Engagement Analyst (agents)
+
+# Daily, before Produce (20:40 UTC): pull @dataaitelugu reel metrics, score
+# hooks / formats / modules, update the hook A/B test and shared memory.
+# Reads the Graph API with META_ACCESS_TOKEN + META_IG_USER_ID (read only).
+# Without them it re-scores the saved snapshots.
+on:
+  schedule:
+    - cron: "10 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: engagement
+  cancel-in-progress: false
+
+jobs:
+  analyse:
+    if: github.event_name != 'schedule' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: "Agent: Engagement Analyst"
+        run: python -m agents.cli engage
+      - name: "Agent: Flow Monitor (every approved reel must reach Instagram)"
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m agents.cli flow --posting
+      - name: Save scores and memory
+        if: always()
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): engagement scores"
