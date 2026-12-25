@@ -222,8 +222,9 @@ def _ffmpeg() -> str:
 
 EMOTIONS = ("excited", "surprised", "curious", "calm", "serious")
 # How each mood changes the delivery on every engine: tempo factor and loudness (dB).
-MOOD = {"excited": (1.07, 2.0), "surprised": (1.04, 1.5), "curious": (1.0, 0.5),
-        "calm": (0.97, 0.0), "serious": (0.94, -1.0)}
+# Kept small on purpose: big tempo and loudness swings made his cloned voice sound pleading (his feedback, Dec 25).
+MOOD = {"excited": (1.03, 1.0), "surprised": (1.02, 0.5), "curious": (1.0, 0.3),
+        "calm": (1.0, 0.0), "serious": (0.98, -0.5)}
 
 
 def emotion_of(scene: dict, index: int = 1) -> str:
@@ -305,8 +306,9 @@ def prepare_reference(work: Path) -> tuple[Path | None, str]:
         print(f"[tts] voice reference could not be cleaned: {proc.stderr[-200:]}", flush=True)
         return None, ""
     text = os.environ.get("VOICE_REF_TEXT", "").strip()
-    if not text:  # words unknown: Whisper writes them, so the clip can be cut to a shorter, faster reference
-        trim_reference(ref, float(tts_cfg().get("max_ref_sec", 9)))
+    # A shorter reference is much faster. The cut lands in the longest pause before max_ref_sec, so it ends
+    # on a sentence; VOICE_REF_TEXT, when set, must be the words of that first part of the clip.
+    trim_reference(ref, float(os.environ.get("VOICE_REF_MAX_SEC") or tts_cfg().get("max_ref_sec", 9)))
     return ref, text
 
 
@@ -314,15 +316,27 @@ def trim_reference(ref: Path, max_sec: float) -> float:
     """Cut a long reference clip at its quietest moment before max_sec.
 
     IndicF5 redoes the whole reference on every line, so a 15 s clip costs far more CPU time
-    than an 8 s one. Only used when VOICE_REF_TEXT is unset, because the words must match the clip."""
+    than an 8 s one."""
     a, sr = sf.read(ref, dtype="float32")
     a = a.reshape(-1) if a.ndim == 1 else a.mean(axis=1)
     if max_sec <= 0 or a.size <= sr * max_sec:
         return a.size / sr
-    lo, hi, hop = int(sr * max(3.0, max_sec - 3.0)), int(sr * max_sec), int(sr * 0.02)
+    lo, hi, hop = int(sr * max(3.0, max_sec - 4.0)), int(sr * max_sec), int(sr * 0.02)
     win = a[lo:hi]
     frames = win[: win.size // hop * hop].reshape(-1, hop)
-    cut = lo + int(np.argmin((frames ** 2).mean(axis=1))) * hop + hop // 2
+    energy = np.sqrt((frames ** 2).mean(axis=1))
+    quiet = energy < max(1e-4, 0.12 * float(np.percentile(energy, 90)))
+    best, run, start, best_start = 0, 0, 0, None
+    for i, q in enumerate(quiet):  # the longest pause in the window is the end of a sentence
+        run = run + 1 if q else 0
+        if run == 1:
+            start = i
+        if run > best:
+            best, best_start = run, start
+    if best_start is not None and best >= 5:  # at least 0.1 s of quiet
+        cut = lo + (best_start + best // 2) * hop
+    else:
+        cut = lo + int(np.argmin(energy)) * hop + hop // 2
     fade = min(int(sr * 0.03), cut)
     out = a[:cut].copy()
     out[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
@@ -405,6 +419,8 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
                         r, rt = Path(tmp) / "kokoro_ref.wav", FALLBACK_REF_TEXT
                         _write(r, *_kokoro_te(FALLBACK_REF_TEXT, kvoice))
                     jobs = []
+                    if engine == "indicf5" and cfg.get("indicf5_calm_punctuation", True):
+                        texts = [t.replace("!", ".") for t in texts]  # "!" made the clone sound pleading
                     for t, f, mood in zip(texts, files, moods):
                         job = {"text": t, "out": str(f), "emotion": mood}
                         if engine == "indicf5" and mood in mood_refs:
@@ -420,7 +436,15 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
                 tried.append({"engine": engine, "error": msg})
                 continue
             tried.append({"engine": engine, "error": None})
-            return {"engine": engine, "files": [str(f) for f in files], "tried": tried, "moods": moods,
+            profile = None
+            if engine == "indicf5" and ref is not None:
+                try:
+                    from engine import audio_fx as FX
+                    data, sr_ = sf.read(ref, dtype="float32")
+                    profile = FX.voice_profile(resample(data.reshape(-1) if data.ndim == 1 else data.mean(axis=1), sr_))
+                except Exception as exc:  # noqa: BLE001 - the check is skipped, the reel still renders
+                    print(f"[tts] could not measure the reference clip: {exc}", flush=True)
+            return {"engine": engine, "reference_profile": profile, "files": [str(f) for f in files], "tried": tried, "moods": moods,
                     "mood_references": sorted(mood_refs) if engine == "indicf5" else [],
                     "reference": "secret" if ref is not None else ("kokoro" if engine == "indicf5" else "none")}
     raise VoiceError("no voice engine could voice this reel: "

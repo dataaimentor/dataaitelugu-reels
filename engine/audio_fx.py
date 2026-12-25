@@ -188,6 +188,55 @@ def energy_spread(voice: np.ndarray, win: float = 0.5, thresh: float = 0.02) -> 
     return round(float(np.std(levels)), 2) if len(levels) >= 6 else None
 
 
+def _f0_track(voice: np.ndarray, fmin: float = 70, fmax: float = 400) -> list[float]:
+    x = voice.astype(np.float64)
+    win, hop = int(SR * 0.04), int(SR * 0.02)
+    lo, hi = int(SR / fmax), int(SR / fmin)
+    f0 = []
+    for a in range(0, x.size - win - hi, hop):
+        fr = x[a:a + win + hi]
+        seg = fr[:win]
+        if np.sqrt(np.mean(seg ** 2)) < 0.03:
+            continue
+        seg = seg - seg.mean()
+        ac = np.array([np.dot(seg, fr[l:l + win] - fr[l:l + win].mean()) for l in range(lo, hi)])
+        norm = np.sqrt(np.dot(seg, seg) * np.dot(fr[lo:lo + win], fr[lo:lo + win])) or 1
+        best = int(np.argmax(ac))
+        if ac[best] / norm > 0.5:
+            f0.append(SR / (lo + best))
+    return f0
+
+
+def syllable_rate(voice: np.ndarray) -> float | None:
+    """Loudness peaks per second of speech: a rough syllable rate, comparable between two clips of one speaker."""
+    hop = int(SR * 0.01)
+    n = voice.size // hop
+    if n < 100:
+        return None
+    env = np.sqrt((voice[: n * hop].astype(np.float64).reshape(n, hop) ** 2).mean(axis=1))
+    env = np.convolve(env, np.ones(5) / 5, mode="same")
+    speech = env > max(0.02, 0.15 * float(np.percentile(env, 95)))
+    if speech.sum() < 100:
+        return None
+    peaks, last = 0, -100
+    for i in range(1, n - 1):
+        if speech[i] and env[i] >= env[i - 1] and env[i] > env[i + 1] and i - last >= 10:
+            peaks, last = peaks + 1, i
+    return round(peaks / (speech.sum() / 100.0), 2)
+
+
+def voice_profile(voice: np.ndarray) -> dict | None:
+    """Median pitch (Hz), pitch spread (semitones) and pace (loudness peaks per second) of a voice clip."""
+    f0 = _f0_track(voice)
+    if len(f0) < 20:
+        return None
+    med = float(np.median(f0))
+    st = 12 * np.log2(np.array(f0) / med)
+    st = st[np.abs(st) < 12]
+    return {"median_hz": round(med, 1), "spread_st": round(float(np.std(st)), 2) if st.size >= 20 else None,
+            "rate": syllable_rate(voice)}
+
+
 def pitch_spread(voice: np.ndarray, fmin: float = 70, fmax: float = 400) -> float | None:
     """Standard deviation of the voice's pitch in semitones over voiced frames.
 

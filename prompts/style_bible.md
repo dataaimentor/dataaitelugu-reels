@@ -44,8 +44,9 @@ The voice is Sathwik's cloned voice. Write so it sounds like him explaining to a
 7. **Expression.** Every scene carries an emotion (excited, surprised, curious, calm,
    serious) and the voice follows it: quicker and brighter when excited, slower and lower
    when serious. A good reel moves between at least two: excited hook, calm explanation,
-   a curious question, a serious warning. Exclamation marks and questions in the line
-   help the voice land it; write them in both `narration` and `say`.
+   a curious question, a serious warning. The base tone is always a confident friend
+   explaining, at his normal pitch and pace: never pleading, begging or whiny. Mostly calm
+   statements; at most one question and one exclamation per reel, and "Ayyo" at most once.
 8. **Meme touch, our own.** A reaction sticker on screen ("WAIT WHAT?!", "Ayyo!", "BRUH")
    and a reaction sound (faah, fail, ding, boom, boing, scratch, whoosh) can land a
    punchline. Both are made by us; never a film clip, a celebrity photo or someone

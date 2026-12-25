@@ -281,6 +281,7 @@ def check_audio_feel(meta: dict, cfg: dict, r: Report) -> None:
     r.add("voice_expressive", lively, {"energy_spread_db": energy, "moods": moods,
                                        "mood_references": meta.get("mood_references", [])},
           category="audio", skipped=meta.get("voice_engine") == "silence", advisory=not a.get("expressive_blocking", False))
+    check_like_reference(voice, meta, a, r)
     if bpath and Path(bpath).exists() and a.get("bgm", True):
         music, _ = sf.read(bpath, dtype="float32")
         db = FX.voice_over_music_db(voice, music[: voice.size])
@@ -288,6 +289,33 @@ def check_audio_feel(meta: dict, cfg: dict, r: Report) -> None:
         ok = present and (db is None or db >= a.get("min_voice_over_music_db", 12))
         r.add("bgm_level", ok, {"voice_over_music_db": db, "bgm_present": present}, category="audio",
               skipped=meta.get("voice_engine") == "silence")
+
+
+def like_reference(got: dict | None, ref: dict | None, a: dict) -> tuple[bool, dict]:
+    """Does the cloned reel keep his natural pitch, range and pace? Compared with his own reference clip."""
+    if not got or not ref:
+        return True, {"note": "not measurable"}
+    d = {"reel": got, "his_clip": ref}
+    d["pitch_shift_st"] = round(12 * float(np.log2(got["median_hz"] / ref["median_hz"])), 2)
+    ok = abs(d["pitch_shift_st"]) <= a.get("max_pitch_shift_st", 2.0)
+    if got.get("spread_st") is not None and ref.get("spread_st") is not None:
+        d["extra_swing_st"] = round(got["spread_st"] - ref["spread_st"], 2)
+        ok = ok and d["extra_swing_st"] <= a.get("max_extra_pitch_swing_st", 1.5)
+    if got.get("rate") and ref.get("rate"):
+        d["pace_ratio"] = round(got["rate"] / ref["rate"], 2)
+        lo, hi = a.get("pace_ratio_range", [0.8, 1.25])
+        ok = ok and lo <= d["pace_ratio"] <= hi
+    return ok, d
+
+
+def check_like_reference(voice: np.ndarray, meta: dict, a: dict, r: Report) -> None:
+    from engine import audio_fx as FX
+    ref = meta.get("voice_reference_profile")
+    if meta.get("voice_engine") != "indicf5" or not ref:
+        r.add("voice_like_him", True, "skipped: not his cloned voice", category="audio", skipped=True)
+        return
+    ok, detail = like_reference(FX.voice_profile(voice), ref, a)
+    r.add("voice_like_him", ok, detail, category="audio", advisory=not a.get("like_reference_blocking", True))
 
 
 def check_vision(meta: dict, cfg: dict, r: Report, workdir: Path) -> None:

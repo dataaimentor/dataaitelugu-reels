@@ -1,6 +1,6 @@
 """Render one short sample reel (about 10 s) through the real renderer, without posting.
 
-Shows: a Tinglish hook, moods per line (curious, surprised, excited), a reaction
+Shows: a Tinglish hook, calm confident moods (calm, serious, excited), a reaction
 sticker and the "faah" reaction sound on the punchline, natural pauses, the
 self-made BGM and scene sounds, captions and the logo. Video QA runs and its
 report is saved next to the MP4. Run by Actions > Sample reel (not posted).
@@ -23,19 +23,19 @@ from agents import llm, pipeline, scriptwriter, store  # noqa: E402
 from engine import tinglish as TG  # noqa: E402
 from tests import fakes  # noqa: E402
 
-HOOK = {"type": "cover", "emotion": "curious",
-        "narration": "ChatGPT kuda abaddhalu cheptunda?",
-        "say": "చాట్‌జీపీటీ కూడా అబద్ధాలు చెప్తుందా?",
-        "content": {"style": "question", "title": "Does *AI* lie to you?", "sticker": "AI Hallucination"},
-        "meta": {"pattern": "question", "cover_style": "question", "cover_title": "Does AI lie to you?"}}
+HOOK = {"type": "cover", "emotion": "calm",
+        "narration": "AI kuda confident ga abaddhalu cheptundi.",
+        "say": "ఏఐ కూడా కాన్ఫిడెంట్ గా అబద్ధాలు చెప్తుంది.",
+        "content": {"style": "warning", "title": "AI can lie *confidently*", "sticker": "AI Hallucination"},
+        "meta": {"pattern": "warning", "cover_style": "warning", "cover_title": "AI can lie confidently"}}
 SCENES = [
-    {"type": "points", "emotion": "surprised", "sticker": "Ayyo!", "sfx": "faah",
-     "narration": "Ayyo, fake answer confident ga chepthundi!",
-     "say": "అయ్యో, ఫేక్ ఆన్సర్ కాన్ఫిడెంట్ గా చెప్తుంది!",
+    {"type": "points", "emotion": "serious", "sticker": "Fact check", "sfx": "faah",
+     "narration": "Deenni AI hallucination antaru. Answer nijam la anipistundi, kaani tappu.",
+     "say": "దీన్ని ఏఐ హాలూసినేషన్ అంటారు. ఆన్సర్ నిజం లా అనిపిస్తుంది, కానీ తప్పు.",
      "content": {"headline": "AI ==Hallucination==", "items": ["Sounds sure", "Not true", "Check facts"]}},
     {"type": "recap", "emotion": "excited",
-     "narration": "RAG tho real data isthe, fix avutundi!",
-     "say": "ఆర్ఏజీ తో రియల్ డేటా ఇస్తే, ఫిక్స్ అవుతుంది!",
+     "narration": "RAG tho mee real data isthe, answers correct ga vastayi.",
+     "say": "ఆర్ఏజీ తో మీ రియల్ డేటా ఇస్తే, ఆన్సర్స్ కరెక్ట్ గా వస్తాయి.",
      "content": {"headline": "The fix", "items": ["RAG: give it your data", "Answers from real sources"], "cta": "Follow @dataaitelugu"}},
 ]
 

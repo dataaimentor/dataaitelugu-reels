@@ -64,9 +64,10 @@ single visual change it causes. Then group beats into scenes.
 12. Give every scene an "emotion": one of $emotions. The voice changes pace,
     loudness and energy with it. Excited for good news and the hook's payoff,
     surprised for a twist, curious for a question, calm for the explanation,
-    serious for a warning or a mistake. Use at least two different emotions,
-    and let exclamation marks and questions in "narration"/"say" carry them
-    ("Idi chala powerful!", "Meeku telusa?"). Same punctuation in both lines.
+    serious for a warning or a mistake. Use at least two different emotions, but
+    keep the delivery a confident explainer: mostly calm statements, never pleading
+    or begging. At most one question and one exclamation mark per reel, "Ayyo" at
+    most once. Same punctuation in both lines.
 13. Optional meme touch, at most 3 of each per reel, only where a punchline lands:
     - "sticker": a short reaction badge on screen, 18 characters max, English or
       Roman Tinglish ("WAIT WHAT?!", "BRUH", "Ayyo!", "Plot twist"). Our own

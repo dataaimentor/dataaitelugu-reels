@@ -1,0 +1,24 @@
+name: Voice clip words
+
+# Manual and read only: prints the words of the voice clip that IndicF5 clones from
+# (same cleaning and cut as the reels), so VOICE_REF_TEXT can be set to them exactly.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - run: python scripts/ref_words.py

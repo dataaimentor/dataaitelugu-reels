@@ -313,7 +313,8 @@
         "note": "Used only when Kokoro fails: Piper (MIT, CPU). Voices from huggingface.co/rhasspy/piper-voices."
       },
       "kokoro_speed": 1.1,
-      "max_ref_sec": 9
+      "max_ref_sec": 9.3,
+      "indicf5_calm_punctuation": true
     },
     "asr": {
       "engine": "faster-whisper",
@@ -597,7 +598,14 @@
     "meme_sfx": true,
     "meme_gain": 0.3,
     "min_energy_spread_db": 1.5,
-    "expressive_blocking": false
+    "expressive_blocking": false,
+    "max_pitch_shift_st": 2.0,
+    "max_extra_pitch_swing_st": 1.5,
+    "pace_ratio_range": [
+      0.8,
+      1.25
+    ],
+    "like_reference_blocking": true
   },
   "pillars": {
     "weights": {
