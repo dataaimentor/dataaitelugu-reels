@@ -1,0 +1,11 @@
+# Agent pipeline (open-weight models only; see config/pipeline.json)
+numpy>=1.26
+Pillow>=10.1
+playwright>=1.48
+soundfile>=0.12
+imageio-ffmpeg>=0.5.1
+kokoro-onnx>=0.4.9,<0.7      # Kokoro-82M TTS, Apache-2.0 weights
+piper-tts>=1.2,<2            # Piper TTS (MIT), CPU fallback voice when Kokoro fails
+faster-whisper>=1.1,<2       # Whisper ASR for voice-over QA, MIT weights
+opencv-python-headless>=4.9  # logo check, contact sheets
+pytesseract>=0.3.10          # OCR readability check (needs tesseract-ocr)

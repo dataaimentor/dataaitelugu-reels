@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent OS · dataaimentor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a control room for a team of content bots — calm, exact, a little playful.
+   IDEA: the agent pipeline as a factory floor: planning -> production -> publishing, each robot at its desk.
+   PICTURE: the agent board — pixel robots on three lanes, the working ones lit and moving.
+   COLOUR and TYPE: lilac ground, ink, hot pink accent, one colour per agent; Poppins + JetBrains Mono (the repo's fonts).
+   LAYOUT: controls on top, the board, the selected agent's desk, then live reel lanes. */
+:root{color-scheme:light dark;--bg:light-dark(#f4ecfd,#140e20);--panel:light-dark(#fffaff,#1e1630);--line:light-dark(#e3d3f5,#33284a);--ink:light-dark(#1d1430,#f1e9ff);--mute:light-dark(#6c5d86,#a897c4);--pink:#e8317a;--term:#17121f;--termink:#e9e2f5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(26px,4vw,40px);font-weight:700}
+.sub{color:var(--mute);margin:4px 0 0;max-width:64ch}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#aaa;flex:none}
+.dot.live{background:#1fbf6a;box-shadow:0 0 0 4px #1fbf6a33}
+.dot.run{background:var(--pink);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px #e8317a33}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ctl input[type=number]{width:72px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font-size:16px}
+.ctl label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.msg{font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);max-width:min(560px,92vw);padding:22px}
+dialog::backdrop{background:#0008}
+dialog input[type=password]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;margin:10px 0}
+dialog p{font-size:14px;color:var(--mute)}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="top">
+    <div>
+      <h1>Agent OS — how the team is working</h1>
+      <p class="sub">Ten open-model agents plan the course, write, design, render, review and publish two reels a day for @dataaimentor.</p>
+    </div>
+    <span class="pill"><span class="dot" id="modeDot"></span><span id="modeTxt">Loading</span></span>
+  </div>
+  <div class="ctl">
+    <button class="btn" data-wf="produce.yml">Produce reels</button>
+    <input type="number" id="count" min="1" max="4" placeholder="auto" aria-label="Reels to make">
+    <button class="btn ghost" data-wf="publish.yml">Publish next reel</button>
+    <label><input type="checkbox" id="dry" checked> dry run</label>
+    <button class="btn ghost" data-wf="curriculum.yml">Plan curriculum</button>
+    <button class="btn ghost" data-wf="monitor.yml">Health check</button>
+    <button class="btn ghost" id="tokBtn">Token</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</header>
+<dialog id="tokDlg">
+  <h3>GitHub token for manual runs</h3>
+  <p>Create a fine-grained token for <b>dataaimentor/guides</b> only, with <b>Actions: Read and write</b>. It stays in this browser tab (or this browser, if you tick remember) and is sent only to api.github.com.</p>
+  <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…">
+  <label style="font-size:14px"><input type="checkbox" id="remember"> Remember on this device</label>
+  <div class="ctl"><button class="btn" id="tokSave">Save</button><button class="btn ghost" id="tokClear">Forget token</button><button class="btn ghost" id="tokClose">Close</button></div>
+</dialog>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.7fr);gap:14px;padding-top:18px}
+.lane{background:color-mix(in srgb,var(--panel) 55%,transparent);border:1px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:10px;align-content:start}
+.lane h2{font-size:13px;font-weight:600;color:var(--mute);padding:2px 4px}
+.ag{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 12px;position:relative;overflow:hidden;min-height:68px}
+.ag[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.ag .nm{display:block;font-weight:600;font-size:14px}
+.ag .st{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag .t{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.ag .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);transform-origin:left;transform:scaleX(0)}
+.ag.working{background:color-mix(in srgb,var(--c) 12%,var(--panel))}
+.ag.working .bar{animation:load 1.6s linear infinite}
+.ag.working svg{animation:bob .45s infinite alternate}
+.ag.failed{border-color:#d33}
+.ag.done .bar{transform:scaleX(1);opacity:.5}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bob{to{transform:translateY(-3px)}}
+.ag svg{width:46px;height:46px;image-rendering:pixelated}
+@media(max-width:980px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lane.pub{grid-column:1/-1}}
+@media(max-width:620px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" style="padding-top:0">
+  <section class="board" id="board" aria-label="Agents"></section>
+</main>
+
+<style>
+.deskwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.dh{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.dh svg{width:58px;height:58px;flex:none;image-rendering:pixelated}
+.dh h2{font-size:clamp(22px,2.6vw,30px)}
+.dh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.term{background:var(--term);color:var(--termink);border-radius:14px;padding:12px 14px;font-size:12.5px;min-height:170px;max-height:280px;overflow:auto;line-height:1.65}
+.term div{white-space:pre-wrap;overflow-wrap:anywhere}
+.term .tm{color:#8f82a8}
+.kv{display:grid;gap:10px;margin-top:12px}
+.kv h3{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.kv .v{font-size:14px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{border-color:#1fbf6a;color:light-dark(#11713e,#6fe3a2)}
+.chip.bad{border-color:var(--pink);color:var(--pink)}
+.chip.sk{color:var(--mute)}
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid var(--line);vertical-align:middle}
+.runs{list-style:none;margin:0;padding:0}
+.runs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.runs .w{color:var(--mute);font-size:12.5px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap;align-self:start}
+.tag.ok{background:#1fbf6a22;color:light-dark(#11713e,#6fe3a2)}
+.tag.failed{background:#e8317a22;color:var(--pink)}
+.tag.running{background:#2f5bea22;color:light-dark(#2f5bea,#9fb4ff)}
+@media(max-width:860px){.deskwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="deskwrap">
+    <div class="card" id="desk" aria-live="polite"></div>
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:6px">Recent work by this agent</h2>
+      <ul class="runs" id="history"></ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.lanes{display:grid;gap:10px}
+.rl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.steps{display:flex;gap:5px;flex-wrap:wrap}
+.steps i{width:28px;height:10px;border-radius:6px;background:var(--line)}
+.steps i.done{background:var(--c,#1fbf6a)}
+.steps i.run{background:var(--c,var(--pink));animation:blink .8s infinite alternate}
+.steps i.failed{background:#d33}
+@keyframes blink{to{opacity:.35}}
+.note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+@media(max-width:620px){.rl{grid-template-columns:minmax(0,1fr) auto}.rl .steps{grid-column:1/-1;order:3}}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="card">
+    <h2 style="font-size:20px" id="liveTitle">Latest run</h2>
+    <div class="lanes" id="lanes"></div>
+    <p class="note" id="src"></p>
+  </div>
+</section>
+
+<script>
+{
+const REPO = 'dataaimentor/guides', API = 'https://api.github.com/repos/' + REPO, RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AG = [
+  ['supervisor','Supervisor','#2f5bea','plan','Pre-flight, hand-offs, revision routing, audit'],
+  ['curriculum_architect','Curriculum Architect','#e0413a','plan','Domain of the month and its full course'],
+  ['topic_scout','Topic Scout','#8fbf1f','plan','Keeps the backlog full, forever'],
+  ['lesson_planner','Lesson Planner','#5a3de6','plan','Topic → subtopics → reel-sized lessons'],
+  ['scriptwriter','Scriptwriter','#d62f8a','make','Beats: what is said and what is shown'],
+  ['hook_specialist','Hook Specialist','#f08a24','make','Six openings, scored, one picked'],
+  ['art_director','Art Director','#1fa3a3','make','Visual brief: layout, palette, motion'],
+  ['video_producer','Video Producer','#9b4dff','make','Kokoro voice + frames → MP4'],
+  ['video_qa','Video QA','#c2185b','make','Frame-by-frame checks; approve or send back'],
+  ['publisher','Publisher','#5c6b8a','pub','Release → Zapier → Instagram']
+].map(([id, name, c, lane, role]) => ({id, name, c, lane, role}));
+const STEP = [[/Supervisor/i,'supervisor'],[/Curriculum Architect/i,'curriculum_architect'],[/Scriptwriter/i,'scriptwriter'],[/Hook/i,'hook_specialist'],[/Art Director/i,'art_director'],[/Video Producer/i,'video_producer'],[/Video QA|Revision/i,'video_qa'],[/Publisher/i,'publisher']];
+
+/* Illustrative sample, shown where the page cannot reach GitHub or before the first real run. */
+const SAMPLE = {
+  agents: {
+    supervisor:{last:{status:'ok',subject:'hand-off',seconds:0.4,finished:'2026-12-04T21:16:20Z',log:['buffer 0 ready, target 4 - making 1','claimed 1 lessons from Data Engineering'],decisions:{buffer:{ready:0,target:4,to_make:1}},models:[]}},
+    curriculum_architect:{last:{status:'ok',subject:'Data Engineering',seconds:41.2,finished:'2026-12-04T21:16:19Z',log:['designed Data Engineering: 12 modules, 96 topics'],decisions:{},models:['groq:openai/gpt-oss-120b']}},
+    topic_scout:{last:{status:'ok',subject:'2026-12',seconds:62.5,finished:'2026-12-04T21:16:20Z',log:['no course yet for Data Engineering - calling Curriculum Architect','Data Engineering: 18 lessons waiting (target 14)'],decisions:{domain_of_month:'Data Engineering',backlog:18,next_lessons:['Why idempotent loads matter','Merge keys vs row numbers','Watermarks for incremental loads']},models:[]}},
+    lesson_planner:{last:{status:'ok',subject:'Batch ingestion fundamentals',seconds:18.3,finished:'2026-12-04T21:16:20Z',log:['Batch ingestion fundamentals: 4 subtopics, 13 lessons'],decisions:{},models:['groq:openai/gpt-oss-120b']}},
+    scriptwriter:{last:{status:'ok',subject:'Why idempotent loads matter',seconds:9.8,finished:'2026-12-04T21:16:32Z',log:['[Incident file / numbered swap] 5 scenes, 116 words: replace > points > code > scenario > recap'],decisions:{format:{format:'Incident file',device:'numbered swap'}},models:['groq:openai/gpt-oss-120b']}},
+    hook_specialist:{last:{status:'ok',subject:'Why idempotent loads matter',seconds:4.1,finished:'2026-12-04T21:16:37Z',log:['picked [costly_mistake] Your pipeline will run twice tonight. Is your data ready for it? (score 9)'],decisions:{hook:{spoken:'Your pipeline will run twice tonight. Is your data ready for it?',pattern:'costly_mistake',score:9,candidates:6}},models:['groq:openai/gpt-oss-120b']}},
+    art_director:{last:{status:'ok',subject:'Why idempotent loads matter',seconds:5.6,finished:'2026-12-04T21:16:43Z',log:['Retries as echoes | poster / bebas / slide / grid / light h1'],decisions:{concept:'Retries as echoes',brief:'Warm off-white poster layout with oversized condensed headlines. Each scene lands the headline first, then reveals one element per spoken sentence. The swap scenes are the device: the INSERT tile gets a red X as the voice says "stop", the arrow draws, MERGE pops in the accent colour.',design:{layout:'poster',font_pair:'bebas',transition:'slide',background:'grid',caption_style:'reveal',hue_family:'h1',palette:{bg:'#f8f1ec',ink:'#29190c',accent:'#1d5fa8'}}},models:['groq:openai/gpt-oss-120b']}},
+    video_producer:{last:{status:'ok',subject:'Why idempotent loads matter',seconds:118.4,finished:'2026-12-04T21:18:41Z',log:['rendered 52.48s, 1259 frames, voice am_michael, text scale 1.00-1.00'],decisions:{render:{duration_sec:52.48,frames:1259,voice:'am_michael'}},models:[]}},
+    video_qa:{last:{status:'ok',subject:'Why idempotent loads matter',seconds:41.7,finished:'2026-12-04T21:19:23Z',log:['APPROVED - 11/11 checks passed'],decisions:{qa:{approved:true,passed:11,total:11,checks:['container','length','av_drift','layout','black_frames','frozen_video','logo','ocr_readability','loudness','voice_matches_script','vision_review'].map(c=>({check:c,ok:true,skipped:false}))}},models:['github:meta/llama-4-maverick-17b-128e-instruct-fp8']}},
+    publisher:{last:null}
+  },
+  run: {name:'Produce reels (agents)', status:'completed', conclusion:'success', jobs:[
+    {name:'plan', steps:['Supervisor + Topic Scout'].map(n=>({name:'Agent: '+n,status:'completed',conclusion:'success'}))},
+    {name:'reel (why-idempotent-loads-matter)', steps:['Scriptwriter','Hook Specialist','Art Director','Video Producer','Video QA','Revision loop (QA feedback)','Supervisor (package)'].map(n=>({name:'Agent: '+n,status:'completed',conclusion:'success'}))},
+    {name:'collect', steps:[{name:'Agent: Supervisor (collect, audit)',status:'completed',conclusion:'success'}]}]}
+};
+
+let state = {agents: {}, run: null, live: false}, sel = 'video_qa', timer = null;
+const tokenGet = () => { try { return sessionStorage.getItem('gh_tok') || localStorage.getItem('gh_tok') || ''; } catch (e) { return ''; } };
+
+const BOT = ['...a..a...','...a..a...','.bbbbbbbb.','.bweebweb.','.bweebweb.','.bbbbbbbb.','.bbmmmmbb.','hbbbbbbbbh','..bb..bb..','..dd..dd..'];
+const bot = c => { let r = ''; BOT.forEach((row, y) => [...row].forEach((k, x) => { const f = {a:c,b:c,w:'#fff',e:'#17121f',m:'#17121f',h:c,d:'#17121f'}[k]; if (f) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`; })); return `<svg viewBox="0 0 10 10" aria-hidden="true">${r}</svg>`; };
+const ago = iso => { if (!iso) return ''; const s = (Date.now() - new Date(iso)) / 1e3; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const fmt = s => s == null ? '' : s >= 60 ? Math.floor(s / 60) + 'm ' + String(Math.round(s % 60)).padStart(2, '0') + 's' : s.toFixed(1) + 's';
+
+/* Which agents are working right now, from the live run's step names ("Agent: …"). */
+function liveStatus() {
+  const out = {};
+  for (const j of (state.run && state.run.jobs) || []) for (const st of j.steps || []) {
+    const hit = STEP.find(([re]) => re.test(st.name)); if (!hit || !/^Agent/i.test(st.name)) continue;
+    const id = hit[1], v = st.status === 'in_progress' ? 'working' : st.conclusion === 'failure' ? 'failed' : st.status === 'completed' && st.conclusion === 'success' ? 'done' : null;
+    if (v && (out[id] !== 'working')) out[id] = v;
+  }
+  return out;
+}
+
+function drawBoard() {
+  const ls = liveStatus(), lanes = [['plan','Plan the course'],['make','Make each reel'],['pub','Publish']];
+  document.getElementById('board').innerHTML = lanes.map(([k, t]) => `<div class="lane ${k}"><h2>${t}</h2>${AG.filter(a => a.lane === k).map(a => {
+    const f = state.agents[a.id] || {}, last = f.last || null, live = ls[a.id];
+    const cls = live || (last ? (last.status === 'failed' ? 'failed' : 'idle') : 'idle');
+    const line = live === 'working' ? 'Working now…' : last ? (last.status === 'failed' ? 'Failed: ' + (last.error || last.subject) : (last.log || []).slice(-1)[0] || last.subject) : 'Has not run yet';
+    return `<button class="ag ${cls}" style="--c:${a.c}" data-id="${a.id}" aria-pressed="${a.id === sel}">${bot(a.c)}<span><span class="nm">${esc(a.name)}</span><span class="st">${esc(line)}</span></span><span class="t mono">${live === 'working' ? 'live' : last ? esc(ago(last.finished)) : ''}</span><i class="bar"></i></button>`;
+  }).join('')}</div>`).join('');
+}
+
+function decisionsHTML(id, d) {
+  const parts = [];
+  if (d.hook) parts.push(['Hook picked', `“${esc(d.hook.spoken)}” <span class="chip">${esc(d.hook.pattern)}</span> <span class="chip">score ${esc(d.hook.score)}</span> <span class="chip">${esc(d.hook.candidates)} candidates</span>`]);
+  if (d.concept) parts.push(['Concept', esc(d.concept)]);
+  if (d.world) parts.push(['Scene world', esc(d.world)]);
+  if (d.illustrations) parts.push(['Illustrations', `${esc(d.illustrations.made)} of ${esc(d.illustrations.planned)} drawn${(d.illustrations.models || []).length ? ' · ' + esc(d.illustrations.models.join(', ')) : ''}`]);
+  if (d.cover) parts.push(['Cover', `<span class="chip">${esc(d.cover.style)}</span> ${esc(d.cover.title)}`]);
+  if (d.brief) parts.push(['Visual brief', esc(d.brief)]);
+  if (d.design) { const p = d.design.palette || {}; parts.push(['Design', `<div class="chips">${['layout','font_pair','transition','background','caption_style','hue_family'].filter(k => d.design[k]).map(k => `<span class="chip">${esc(k.replace('_',' '))}: ${esc(d.design[k])}</span>`).join('')} ${['bg','ink','accent'].filter(k => p[k]).map(k => `<span class="sw" title="${esc(k)} ${esc(p[k])}" style="background:${/^#[0-9a-f]{6}$/i.test(p[k]) ? p[k] : '#888'}"></span>`).join(' ')}</div>`]); }
+  if (d.format) parts.push(['Format', `${esc(d.format.format)} · device: ${esc(d.format.device)}`]);
+  if (d.qa) parts.push(['Quality checks', `<div class="chips">${(d.qa.checks || []).map(c => `<span class="chip ${c.skipped ? 'sk' : c.ok ? 'ok' : 'bad'}">${esc(c.check.replace(/_/g, ' '))}</span>`).join('')}</div>`]);
+  if (d.render) parts.push(['Render', `${esc(d.render.duration_sec)} s · ${esc(d.render.frames)} frames · voice ${esc(d.render.voice)}`]);
+  if (d.domain_of_month) parts.push(['Domain of the month', esc(d.domain_of_month) + ` · ${esc(d.backlog)} lessons waiting`]);
+  if (d.next_lessons) parts.push(['Next lessons', esc(d.next_lessons.join(' · '))]);
+  if (d.buffer) parts.push(['Buffer', `${esc(d.buffer.ready)} ready of ${esc(d.buffer.target)} · making ${esc(d.buffer.to_make)}`]);
+  if (d.release) parts.push(['Release', esc(d.release.tag) + ' · ' + esc(d.release.title)]);
+  if (d.revision) parts.push(['Revision', `attempt ${esc(d.revision.attempt)} · ${esc((d.revision.categories || []).join(', '))}`]);
+  return parts.map(([k, v]) => `<div><h3>${k}</h3><div class="v">${v}</div></div>`).join('');
+}
+
+function drawDesk() {
+  const a = AG.find(x => x.id === sel), f = state.agents[a.id] || {}, last = f.last, live = liveStatus()[a.id];
+  document.getElementById('desk').innerHTML = `<div class="dh">${bot(a.c)}<div><h2>${esc(a.name)}</h2><p>${esc(a.role)}${live === 'working' ? ' · <b style="color:var(--pink)">working now</b>' : ''}</p></div></div>
+    <div class="term mono">${last ? (last.log || []).map(l => `<div><span class="tm">${esc(a.id)} ›</span> ${esc(l)}</div>`).join('') + (last.error ? `<div style="color:#ff7b9c">error › ${esc(last.error)}</div>` : '') : '<div class="tm">No work recorded yet.</div>'}</div>
+    ${last ? `<div class="kv"><div><h3>Last job</h3><div class="v">${esc(last.subject)} · ${esc(fmt(last.seconds))} · ${esc(ago(last.finished))}${(last.models || []).length ? ' · model ' + esc(last.models.join(', ')) : ''}${last.model_failures ? ` · ${esc(last.model_failures)} model retries` : ''}</div></div>${decisionsHTML(a.id, last.decisions || {})}</div>` : ''}`;
+  const rec = (f.recent || (last ? [last] : []));
+  document.getElementById('history').innerHTML = rec.length ? rec.map(r => `<li><span>${esc(r.subject)}<br><span class="w">${esc((r.log || []).slice(-1)[0] || '')}</span></span><span class="tag ${r.status === 'failed' ? 'failed' : 'ok'}">${esc(r.status)} · ${esc(fmt(r.seconds))}</span></li>`).join('') : '<li><span class="w">Nothing yet.</span></li>';
+}
+
+function drawLanes() {
+  const r = state.run;
+  document.getElementById('liveTitle').textContent = r ? `${r.name} — ${r.status === 'completed' ? r.conclusion : r.status}` : 'Latest run';
+  document.getElementById('lanes').innerHTML = r ? (r.jobs || []).map(j => {
+    const st = (j.steps || []).filter(s => /^Agent/i.test(s.name)), cur = st.find(s => s.status === 'in_progress');
+    return `<div class="rl"><span class="mono">${esc(j.name)}</span><span class="steps">${st.map(s => { const hit = STEP.find(([re]) => re.test(s.name)), c = hit ? AG.find(a => a.id === hit[1]).c : ''; return `<i title="${esc(s.name)}" style="--c:${c}" class="${s.status === 'in_progress' ? 'run' : s.conclusion === 'failure' ? 'failed' : s.status === 'completed' ? 'done' : ''}"></i>`; }).join('')}</span><span class="w" style="color:var(--mute);font-size:12.5px">${esc(cur ? cur.name.replace(/^Agent:\s*/, '') : (j.conclusion || j.status || 'done'))}</span></div>`;
+  }).join('') : '<p class="note">No runs yet.</p>';
+}
+
+const drawAll = () => { drawBoard(); drawDesk(); drawLanes(); };
+const setMode = (cls, txt) => { document.getElementById('modeDot').className = 'dot ' + cls; document.getElementById('modeTxt').textContent = txt; };
+
+const WHY = {401: 'GitHub rejected the token (bad credentials): it was copied incompletely, has expired or was deleted',
+  403: 'the token is missing Actions: Read and write for this repo, is waiting for owner approval, or GitHub rate-limited the request',
+  404: 'the token cannot see dataaimentor/guides: create it with Resource owner dataaimentor and select the guides repo',
+  422: 'GitHub refused the run inputs'};
+const clean = v => v.replace(/^[\s"'`]+|[\s"'`]+$/g, '').replace(/\s+/g, '');
+async function checkToken(t) {
+  const r = await fetch(API, {headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + t}});
+  if (!r.ok) return {ok: false, msg: WHY[r.status] || 'HTTP ' + r.status};
+  const perms = (await r.json()).permissions || {};
+  return {ok: true, msg: perms.push || perms.maintain || perms.admin ? 'Token works for dataaimentor/guides.' : 'Token is valid. If runs still fail, give it Actions: Read and write.'};
+}
+async function gh(path, opts = {}) {
+  const h = {Accept: 'application/vnd.github+json'}, t = tokenGet();
+  if (t) h.Authorization = 'Bearer ' + t;
+  let r = await fetch(path.startsWith('http') ? path : API + path, {...opts, headers: {...h, ...(opts.headers || {})}});
+  if (r.status === 401 && t && !opts.method) { delete h.Authorization; r = await fetch(path.startsWith('http') ? path : API + path, {headers: h}); }  // a bad saved token must not blank the live view
+  if (r.status === 204) return null;
+  if (!r.ok) { const e = new Error(WHY[r.status] || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const ids = AG.map(a => a.id);
+    const files = await Promise.all(ids.map(id => fetch(RAW + `state/agents/${id}.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({}))));
+    const runs = await gh('/actions/runs?per_page=15');
+    const ours = runs.workflow_runs.filter(r => /\(agents\)$/.test(r.name));
+    const pick = ours.find(r => r.status !== 'completed') || ours.find(r => /Produce|Publish|Curriculum/.test(r.name)) || ours[0];
+    let run = null;
+    if (pick) { const jobs = await gh(`/actions/runs/${pick.id}/jobs?per_page=30`); run = {name: pick.name, status: pick.status, conclusion: pick.conclusion, url: pick.html_url, jobs: jobs.jobs.map(j => ({name: j.name, status: j.status, conclusion: j.conclusion, steps: j.steps}))}; }
+    const got = Object.fromEntries(ids.map((id, i) => [id, files[i]]));
+    const any = Object.values(got).some(f => f && f.last);
+    state = {agents: any ? got : SAMPLE.agents, run: run || SAMPLE.run, live: true};
+    const running = run && run.status !== 'completed';
+    setMode(running ? 'run' : 'live', running ? 'Live · agents working' : 'Live');
+    document.getElementById('src').textContent = `Live from github.com/${REPO}${any ? '' : ' · no agent records yet, showing the sample'} · updated ${new Date().toLocaleTimeString()}`;
+    drawAll();
+    timer = setTimeout(refresh, running ? (tokenGet() ? 15e3 : 75e3) : (tokenGet() ? 60e3 : 300e3));
+  } catch (e) {
+    if (!state.live) {
+      state = {agents: SAMPLE.agents, run: SAMPLE.run, live: false};
+      setMode('', 'Sample');
+      document.getElementById('src').textContent = 'Illustrative sample of a run. Open this page at dataaimentor.github.io/guides/agents.html for live agents and the run buttons.';
+      drawAll();
+    } else document.getElementById('src').textContent = `Could not refresh (${e.message}); retrying in 5 minutes.`;
+    timer = setTimeout(refresh, 300e3);
+  }
+}
+
+async function dispatch(wf, btn) {
+  const msg = document.getElementById('msg');
+  if (!tokenGet()) { msg.textContent = 'Add a token first (Token button) — or use the Run workflow button on GitHub.'; document.getElementById('tokDlg').showModal(); return; }
+  const inputs = {};
+  if (wf === 'produce.yml') { const c = document.getElementById('count').value; if (c) inputs.count = String(Math.max(1, Math.min(4, +c))); }
+  if (wf === 'publish.yml') inputs.dry_run = String(document.getElementById('dry').checked);
+  btn.disabled = true; msg.textContent = 'Starting ' + wf + '…';
+  try {
+    await gh(`/actions/workflows/${wf}/dispatches`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ref: 'main', inputs})});
+    msg.innerHTML = `Started ${esc(wf)}. It appears below within a few seconds. <a href="https://github.com/${REPO}/actions/workflows/${esc(wf)}">Open on GitHub</a>`;
+    setTimeout(refresh, 6000);
+  } catch (e) {
+    msg.innerHTML = `Could not start ${esc(wf)}: ${esc(e.message)}. ${e.status === 401 ? 'Tap Token, forget it, and paste a fresh one. ' : ''}Or start it on GitHub: <a href="https://github.com/${REPO}/actions/workflows/${esc(wf)}">Run workflow</a>.`;
+  }
+  finally { btn.disabled = false; }
+}
+
+document.getElementById('board').addEventListener('click', e => { const b = e.target.closest('.ag'); if (!b) return; sel = b.dataset.id; drawAll(); if (innerWidth < 860) document.getElementById('desk').scrollIntoView({behavior: 'smooth', block: 'start'}); });
+document.querySelectorAll('[data-wf]').forEach(b => b.addEventListener('click', () => dispatch(b.dataset.wf, b)));
+const dlg = document.getElementById('tokDlg');
+document.getElementById('tokBtn').addEventListener('click', () => dlg.showModal());
+document.getElementById('tokClose').addEventListener('click', () => dlg.close());
+document.getElementById('tokSave').addEventListener('click', async () => {
+  const v = clean(document.getElementById('tok').value), msg = document.getElementById('msg');
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { msg.textContent = 'That does not look like a GitHub token. It starts with github_pat_ and is about 90 characters; copy it again from GitHub.'; return; }
+  msg.textContent = 'Checking the token with GitHub…';
+  const res = await checkToken(v).catch(() => ({ok: false, msg: 'could not reach GitHub'}));
+  if (!res.ok) { msg.textContent = 'Token not saved: ' + res.msg + '.'; return; }
+  try { sessionStorage.setItem('gh_tok', v); localStorage.removeItem('gh_tok'); if (document.getElementById('remember').checked) localStorage.setItem('gh_tok', v); } catch (e) {}
+  document.getElementById('tok').value = ''; dlg.close();
+  msg.textContent = res.msg + ' Saved for this ' + (document.getElementById('remember').checked ? 'device.' : 'tab.');
+  refresh();
+});
+document.getElementById('tokClear').addEventListener('click', () => { try { sessionStorage.removeItem('gh_tok'); localStorage.removeItem('gh_tok'); } catch (e) {} dlg.close(); document.getElementById('msg').textContent = 'Token forgotten.'; });
+state = {agents: SAMPLE.agents, run: SAMPLE.run, live: false};
+drawAll();
+refresh();
+}
+</script>
+</body>
+</html>

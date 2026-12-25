@@ -1,0 +1,520 @@
+{
+  "brand": {
+    "handle": "@dataaimentor",
+    "spoken_name": "Data A.I. Mentor",
+    "logo": "assets/logo.png"
+  },
+  "schedule": {
+    "posts_per_day": 2,
+    "publish_slots_utc": [
+      "09:00",
+      "14:00"
+    ],
+    "note": "Publish slots must match the cron lines in .github/workflows/publish.yml."
+  },
+  "buffer": {
+    "target_ready_reels": 4,
+    "max_reels_per_produce_run": 4,
+    "min_backlog_lessons": 14,
+    "artifact_retention_days": 30
+  },
+  "models": {
+    "note": "Free, open-weight models only. Each step tries these in order; llm.py refuses models outside open-weight families and skips any provider whose secret is missing. model 'auto' adds every open chat model that provider lists at run time (up to 'max'). Quota is per account, not per model, except on Groq (per model): Cloudflare 10k neurons/day, OpenRouter ~50 req/day, NVIDIA ~40 req/min, Mistral, SambaNova, Google and Z.ai each have their own account cap. OVHcloud needs no key: 2 requests/min per model, so it sits near the end. When a provider says its daily allowance is gone, the rest of the run skips it.",
+    "text": [
+      {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      },
+      {
+        "provider": "nvidia",
+        "model": "deepseek-ai/deepseek-v4.1-flash"
+      },
+      {
+        "provider": "nvidia",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      {
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash"
+      },
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/openai/gpt-oss-120b"
+      },
+      {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "provider": "groq",
+        "model": "minimaxai/minimax-m2.7"
+      },
+      {
+        "provider": "mistral",
+        "model": "mistral-small-latest"
+      },
+      {
+        "provider": "mistral",
+        "model": "mistral-large-latest"
+      },
+      {
+        "provider": "google",
+        "model": "gemma-4-31b-it"
+      },
+      {
+        "provider": "sambanova",
+        "model": "gpt-oss-120b"
+      },
+      {
+        "provider": "sambanova",
+        "model": "DeepSeek-V3.1"
+      },
+      {
+        "provider": "sambanova",
+        "model": "Meta-Llama-3.3-70B-Instruct"
+      },
+      {
+        "provider": "nvidia",
+        "model": "google/gemma-4-31b-it"
+      },
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "provider": "nvidia",
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+      },
+      {
+        "provider": "zai",
+        "model": "glm-4.7-flash"
+      },
+      {
+        "provider": "zai",
+        "model": "glm-4.5-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "provider": "openrouter",
+        "model": "google/gemma-4-26b-a4b-it:free"
+      },
+      {
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3.5-super-vl:free"
+      },
+      {
+        "provider": "openrouter",
+        "model": "auto-free"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/qwen/qwen3.8-27b"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/zai-org/glm-5.3"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/google/gemma-4-26b-a4b-it"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/mistralai/mistral-small-3.1-24b-instruct"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/openai/gpt-oss-20b"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/zai-org/glm-4.7-flash"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-4-scout-17b-16e-instruct"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/qwen/qwen2.5-coder-32b-instruct"
+      },
+      {
+        "provider": "mistral",
+        "model": "open-mistral-nemo"
+      },
+      {
+        "provider": "mistral",
+        "model": "ministral-8b-latest"
+      },
+      {
+        "provider": "google",
+        "model": "gemma-4-26b-a4b-it"
+      },
+      {
+        "provider": "sambanova",
+        "model": "gemma-4-31B-it"
+      },
+      {
+        "provider": "nvidia",
+        "model": "auto",
+        "max": 15
+      },
+      {
+        "provider": "groq",
+        "model": "auto",
+        "max": 5
+      },
+      {
+        "provider": "mistral",
+        "model": "auto",
+        "max": 5
+      },
+      {
+        "provider": "sambanova",
+        "model": "auto",
+        "max": 5
+      },
+      {
+        "provider": "google",
+        "model": "auto",
+        "max": 3
+      },
+      {
+        "provider": "cloudflare",
+        "model": "auto",
+        "max": 10
+      },
+      {
+        "provider": "ovh",
+        "model": "Qwen3.5-397B-A17B"
+      },
+      {
+        "provider": "ovh",
+        "model": "Meta-Llama-3_3-70B-Instruct"
+      },
+      {
+        "provider": "ovh",
+        "model": "Qwen3.6-27B"
+      },
+      {
+        "provider": "ovh",
+        "model": "Mistral-Small-3.2-24B-Instruct-2506"
+      },
+      {
+        "provider": "ovh",
+        "model": "gpt-oss-120b"
+      },
+      {
+        "provider": "ovh",
+        "model": "gpt-oss-20b"
+      },
+      {
+        "provider": "ovh",
+        "model": "auto",
+        "max": 8
+      },
+      {
+        "provider": "github",
+        "model": "meta/llama-3.3-70b-instruct"
+      },
+      {
+        "provider": "github",
+        "model": "deepseek/deepseek-v3-0324"
+      }
+    ],
+    "vision": [
+      {
+        "provider": "google",
+        "model": "gemma-4-31b-it"
+      },
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      },
+      {
+        "provider": "nvidia",
+        "model": "google/gemma-4-31b-it"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-4-scout-17b-16e-instruct"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/google/gemma-4-26b-a4b-it"
+      },
+      {
+        "provider": "openrouter",
+        "model": "auto-free-vision"
+      },
+      {
+        "provider": "github",
+        "model": "meta/llama-4-maverick-17b-128e-instruct-fp8"
+      }
+    ],
+    "tts": {
+      "engine": "kokoro-82m",
+      "model_file": "kokoro-v1.0.onnx",
+      "voices_file": "voices-v1.0.bin",
+      "voices": [
+        "am_michael",
+        "af_heart",
+        "bm_george",
+        "af_bella",
+        "am_fenrir",
+        "bf_emma"
+      ],
+      "fallback": {
+        "engine": "piper",
+        "voice": "en_US-lessac-medium",
+        "note": "Used only when Kokoro fails: Piper (MIT, CPU). Voices from huggingface.co/rhasspy/piper-voices."
+      }
+    },
+    "asr": {
+      "engine": "faster-whisper",
+      "model": "base.en"
+    },
+    "image": [
+      {
+        "provider": "cloudflare",
+        "model": "@cf/black-forest-labs/flux-1-schnell"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/bytedance/stable-diffusion-xl-lightning"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/stabilityai/stable-diffusion-xl-base-1.0"
+      },
+      {
+        "provider": "huggingface",
+        "model": "black-forest-labs/FLUX.1-schnell"
+      }
+    ],
+    "open_families": [
+      "gpt-oss",
+      "llama",
+      "qwen",
+      "deepseek",
+      "mistral",
+      "mixtral",
+      "gemma",
+      "phi",
+      "glm",
+      "kimi",
+      "minimax",
+      "nemotron",
+      "olmo",
+      "flux",
+      "granite",
+      "hermes",
+      "dolphin",
+      "ministral",
+      "stable-diffusion"
+    ],
+    "critic": [
+      {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      },
+      {
+        "provider": "cloudflare",
+        "model": "@cf/openai/gpt-oss-20b"
+      },
+      {
+        "provider": "google",
+        "model": "gemma-4-31b-it"
+      },
+      {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+      },
+      {
+        "provider": "nvidia",
+        "model": "openai/gpt-oss-20b"
+      },
+      {
+        "provider": "zai",
+        "model": "glm-4.5-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model": "auto-free"
+      }
+    ]
+  },
+  "reel": {
+    "min_sec": 35,
+    "max_sec": 85,
+    "fps": 24,
+    "width": 1080,
+    "height": 1920,
+    "safe_zone": {
+      "top": 210,
+      "bottom": 360,
+      "left": 64,
+      "right": 64
+    },
+    "min_font_px": 30
+  },
+  "qa": {
+    "max_revisions": 2,
+    "min_contrast": 4.5,
+    "max_wer": 0.25,
+    "max_av_drift_sec": 0.35,
+    "loudness_lufs": [
+      -20,
+      -12
+    ],
+    "max_black_sec": 0.4,
+    "max_freeze_sec": 6.0,
+    "min_logo_match": 0.6,
+    "min_ocr_match": 0.55,
+    "min_ocr_match_styled": 0.35,
+    "ocr_styled_types": [
+      "cover",
+      "hook",
+      "flow"
+    ],
+    "min_vision_score": 7,
+    "max_scene_drift_sec": 1.5,
+    "scene_sync_blocking": false,
+    "note": "scene_sync is advisory: scenes switch on the voice-track timings, so drift there is Whisper timestamp noise."
+  },
+  "variety": {
+    "no_repeat_window": 8,
+    "dimensions": [
+      "layout",
+      "background",
+      "font_pair",
+      "transition",
+      "caption_style",
+      "hue_family"
+    ]
+  },
+  "art": {
+    "enabled": true,
+    "max_images_per_reel": 6,
+    "house_style": "flat vector illustration, clean modern tech editorial style, soft gradients, gentle depth, wide empty space, no text, no letters, no numbers, no logos, no watermark, no people",
+    "mascot": "assets/mascot/presenter.png"
+  },
+  "budget": {
+    "note": "Model token limits. A lesson stops for the run once it uses max_tokens_per_lesson; the Supervisor plans only as many reels as fit in what is left of daily_tokens (state/token_usage.json). One ask makes at most max_requests_per_ask model requests and repairs one model's answer at most repairs_per_model times.",
+    "max_tokens_per_lesson": 60000,
+    "daily_tokens": 500000,
+    "max_requests_per_ask": 8,
+    "repairs_per_model": 1,
+    "keep_days": 14
+  },
+  "memory": {
+    "note": "Shared memory (agents/memory.py): memory/<kind>.jsonl, searched with SQLite FTS5. Each agent recalls at most recall_k records within recall_token_cap tokens. embeddings=true adds local fastembed vectors (pip install fastembed) once the store is large.",
+    "recall_k": 5,
+    "recall_token_cap": 600,
+    "max_words": 60,
+    "dedupe_similarity": 0.8,
+    "embeddings": false,
+    "embedding_model": "BAAI/bge-small-en-v1.5"
+  },
+  "engagement": {
+    "note": "Engagement Analyst (agents/engagement.py). Sources tried in order: windsor (WINDSOR_API_KEY, dataaimentor account only), graph (IG_ACCESS_TOKEN + IG_USER_ID), then saved snapshots. Reels are scored once min_age_hours old. Group scores shrink toward the channel mean until a group has shrink_k reels. Hook A/B: explore_share of reels use the least-tried hook arm; the rest get a Thompson-sampled bonus worth up to bandit_weight.",
+    "source_order": [
+      "windsor",
+      "graph",
+      "snapshot"
+    ],
+    "windsor_account": "17841476956181310",
+    "min_age_hours": 48,
+    "keep_days": 120,
+    "shrink_k": 5,
+    "explore_share": 0.3,
+    "bandit_weight": 4.0,
+    "prior_views": 50,
+    "weights": {
+      "retention": 0.5,
+      "watch": 0.2,
+      "engagement": 0.3
+    },
+    "engagement_weights": {
+      "saves": 3,
+      "shares": 3,
+      "reposts": 3,
+      "comments": 2,
+      "likes": 1
+    },
+    "confirm_hours": 26
+  },
+  "critique": {
+    "note": "Editor critique round (agents/editor.py): runs on ab_share of lessons (stable per lesson id), only on first drafts, with the smaller models.critic chain. Skipped when the lesson has under min_tokens_left tokens or the day has used day_budget_share of budget.daily_tokens.",
+    "enabled": true,
+    "ab_share": 0.5,
+    "min_tokens_left": 20000,
+    "day_budget_share": 0.8,
+    "max_points": 5
+  },
+  "research": {
+    "note": "Research Agent (agents/research.py), in the plan job: keyless sources first (wikipedia, arxiv, hackernews); tavily only with TAVILY_API_KEY. Results cached cache_days in state/research/cache. One small model call drafts at most max_facts facts; skipped once the day has used day_budget_share of budget.daily_tokens.",
+    "enabled": true,
+    "sources": [
+      "wikipedia",
+      "arxiv",
+      "hackernews",
+      "tavily"
+    ],
+    "per_source": 2,
+    "max_sources": 6,
+    "max_facts": 4,
+    "cache_days": 14,
+    "day_budget_share": 0.7,
+    "snippet_chars": 700
+  },
+  "copyright": {
+    "note": "Copyright Guard (agents/copyright_guard.py): blocks a script that shares max_shared_words consecutive words with a source or copies more than max_copied_code_lines code lines; credits go into the caption within caption_limit.",
+    "max_shared_words": 15,
+    "max_copied_code_lines": 10,
+    "caption_limit": 2200
+  },
+  "design": {
+    "note": "Design Agent (agents/design_agent.py): cover plate from assets/templates/*.svg, rendered with the Inkscape CLI; GIMP Script-Fu (Pillow fallback) composites the cover illustration and adds grain. Without Inkscape the cover keeps the CSS design.",
+    "enabled": true,
+    "avoid_recent": 2,
+    "grain": 10,
+    "timeout_sec": 90
+  },
+  "flow_monitor": {
+    "note": "Flow Monitor (agents/flow_monitor.py), end of every Produce run: one GitHub issue per problem (label flow-monitor), edited in place, closed after close_after_clean_runs clean runs. Low-severity problems get an issue only after 3 runs. Weekly digest on Sundays in state/flow/.",
+    "reject_share": 0.5,
+    "provider_fail_share": 0.8,
+    "provider_min_calls": 5,
+    "close_after_clean_runs": 3,
+    "label": "flow-monitor",
+    "history_days": 35
+  }
+}

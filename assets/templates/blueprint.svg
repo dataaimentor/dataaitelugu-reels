@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="{{ink}}" stroke-opacity="0.08" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="{{bg}}"/>
+  <rect width="1080" height="1920" fill="url(#grid)"/>
+  <rect x="90" y="300" width="900" height="760" rx="36" fill="{{surface}}" stroke="{{accent}}" stroke-width="6"/>
+  <g stroke="{{accent}}" stroke-width="6" stroke-linecap="round">
+    <path d="M90 1180h200M90 1220h320M90 1260h140"/>
+  </g>
+  <text x="980" y="1820" text-anchor="end" font-family="DejaVu Sans Mono" font-weight="700" font-size="200" fill="{{ink}}" fill-opacity="0.08">#{{number}}</text>
+  <text x="120" y="270" font-family="DejaVu Sans Mono" font-size="40" fill="{{muted}}" fill-opacity="0.6">// {{keyword}}</text>
+</svg>

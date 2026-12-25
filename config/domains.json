@@ -1,0 +1,17 @@
+{
+  "note": "Seed rotation. One domain per calendar month. When a domain comes round again, its course continues where it stopped. The Curriculum Architect appends new domains here when every seed domain has been taught to the end.",
+  "domains": [
+    {"slug": "data-engineering", "title": "Data Engineering", "audience": "aspiring and working data engineers"},
+    {"slug": "genai-llm-engineering", "title": "Generative AI and LLM Engineering", "audience": "developers building LLM applications"},
+    {"slug": "agentic-ai", "title": "Agentic AI Systems", "audience": "engineers building AI agents"},
+    {"slug": "machine-learning", "title": "Machine Learning Engineering", "audience": "ML engineers and data scientists"},
+    {"slug": "sql-analytics-engineering", "title": "SQL and Analytics Engineering", "audience": "analysts and analytics engineers"},
+    {"slug": "cloud-data-platforms", "title": "Cloud Data Platforms (Azure, GCP, AWS)", "audience": "data engineers on cloud platforms"},
+    {"slug": "mlops-llmops", "title": "MLOps and LLMOps", "audience": "engineers shipping models to production"},
+    {"slug": "streaming-realtime", "title": "Streaming and Real-Time Data", "audience": "engineers building event-driven systems"},
+    {"slug": "rag-vector-search", "title": "RAG and Vector Search", "audience": "engineers grounding LLMs on company data"},
+    {"slug": "data-modelling-warehousing", "title": "Data Modelling and Warehousing", "audience": "data and analytics engineers"},
+    {"slug": "python-for-data-ai", "title": "Python for Data and AI", "audience": "beginners to intermediate Python developers"},
+    {"slug": "data-quality-governance", "title": "Data Quality, Observability and Governance", "audience": "data platform teams"}
+  ]
+}

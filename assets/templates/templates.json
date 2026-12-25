@@ -1,0 +1,9 @@
+{
+  "note": "Cover plates for the Design Agent. Designed by hand (Penpot or Inkscape), exported as plain SVG 1080x1920. Colours are {{bg}} {{surface}} {{ink}} {{muted}} {{accent}} from the reel's palette. Text slots are decorative only (the readable cover text stays in the HTML renderer so Video QA can measure it); each slot has max_chars and the font size in the SVG is its floor. 'window' is where a FLUX illustration is composited (GIMP Script-Fu, Pillow fallback). A new template goes live only through a pull request.",
+  "templates": [
+    {"id": "orbit", "file": "orbit.svg", "slots": {"number": {"max_chars": 2}, "keyword": {"max_chars": 22}}, "window": [520, 120, 520, 600]},
+    {"id": "blueprint", "file": "blueprint.svg", "slots": {"number": {"max_chars": 2}, "keyword": {"max_chars": 30}}, "window": [96, 306, 888, 748]},
+    {"id": "stripes", "file": "stripes.svg", "slots": {"number": {"max_chars": 2}, "keyword": {"max_chars": 30}}, "window": [0, 360, 1080, 1080]},
+    {"id": "window", "file": "window.svg", "slots": {"number": {"max_chars": 2}, "keyword": {"max_chars": 30}}, "window": [78, 340, 924, 842]}
+  ]
+}

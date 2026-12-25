@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <rect width="1080" height="1920" fill="{{bg}}"/>
+  <rect x="70" y="250" width="940" height="940" rx="48" fill="{{surface}}"/>
+  <rect x="70" y="250" width="940" height="940" rx="48" fill="none" stroke="{{accent}}" stroke-width="8"/>
+  <circle cx="130" cy="300" r="12" fill="{{accent}}"/><circle cx="170" cy="300" r="12" fill="{{muted}}"/><circle cx="210" cy="300" r="12" fill="{{muted}}"/>
+  <text x="540" y="1800" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="260" fill="{{ink}}" fill-opacity="0.06">{{number}}</text>
+  <text x="90" y="1260" font-family="DejaVu Sans" font-weight="700" font-size="40" letter-spacing="6" fill="{{muted}}" fill-opacity="0.6">{{keyword}}</text>
+</svg>
