@@ -98,3 +98,25 @@ class FreeLLMAPITests(TempState):
             self.assertEqual(pipeline.plan(count=0), [])
         with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(RuntimeError):
             pipeline.plan(count=0)
+
+
+class PerMinuteLimitTests(TempState):
+    def test_waits_out_a_per_minute_limit_then_retries(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        from agents import llm
+        calls = {"n": 0}
+
+        def post(url, token, body, timeout=180, extra=None):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise urllib.error.HTTPError(url, 429, "rate", {}, io.BytesIO(
+                    b'{"error":{"message":"Rate limit reached on tokens per minute (TPM). Please try again in 41.5s."}}'))
+            return {"choices": [{"message": {"content": '{"ok": 1}'}}]}
+        slept = []
+        with mock.patch.object(llm, "_post", post), mock.patch.object(llm.time, "sleep", slept.append), \
+                mock.patch.object(llm, "_token", lambda p: "k"):
+            out = llm._call("groq", "openai/gpt-oss-120b", [{"role": "user", "content": "x"}], 0.0, json_mode=True)
+        self.assertIn("ok", out)
+        self.assertEqual(slept, [41.5])
