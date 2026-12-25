@@ -1,0 +1,38 @@
+name: Story top post (3/day)
+on:
+  schedule:
+    - cron: "0 8 * * *"
+    - cron: "0 13 * * *"
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      slot: {description: "Slot IST", type: choice, options: ["1330","1830","2130"], default: "1330"}
+      dry_run: {description: "Render only", type: boolean, default: true}
+permissions: {contents: write}
+concurrency: {group: story-top-post, cancel-in-progress: false}
+jobs:
+  story:
+    if: vars.AUTO_PUBLISH == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+      PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core >/dev/null || true
+          pip install "Pillow>=10.1"
+      - run: python -m agents.story_top_post --phase render ${{ github.event_name == 'workflow_dispatch' && format('--slot {0}', inputs.slot) || '' }}
+      - run: bash scripts/commit_state.sh "chore(story): render top-post story"
+      - if: github.event_name == 'schedule' || inputs.dry_run == false
+        run: python -m agents.story_top_post --phase publish ${{ github.event_name == 'workflow_dispatch' && format('--slot {0}', inputs.slot) || '' }}
+      - if: always()
+        run: bash scripts/commit_state.sh "chore(story): record top-post story"
