@@ -83,7 +83,7 @@ class ScriptRulesTests(TempState):
         self.assertGreater(hi_c, hi_e)
         self.assertLess(hi_c, 154)  # shorter than the English channel: reels stay under a minute
         d = fakes.script()
-        d["scenes"] = d["scenes"][:4] + [d["scenes"][1], d["scenes"][1], d["scenes"][2], d["scenes"][-1]]
+        d["scenes"] = d["scenes"][:4] + [d["scenes"][1]] * 6 + [d["scenes"][2], d["scenes"][-1]]  # 60-90s story budget
         with self.assertRaisesRegex(ValueError, "total narration"):
             scriptwriter.check(self.lesson)(d)
 

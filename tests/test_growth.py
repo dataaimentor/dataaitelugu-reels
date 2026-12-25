@@ -272,7 +272,7 @@ class StrategistTests(TempState):
     def test_choose_follows_weights(self):
         picks = CS.choose(10)
         counts = {p: picks.count(p) for p in CS.PILLARS}
-        self.assertEqual(counts, {"concept_everyday": 3, "local_business": 3, "ai_news": 2, "trend_remake": 2})
+        self.assertEqual(counts, {"concept_everyday": 4, "local_business": 3, "ai_news": 2, "trend_remake": 1})  # 35/35/15/15 mix
         self.assertEqual(picks[0], "concept_everyday")
         CS.record([{"id": f"x{i}", "pillar": "local_business", "title": f"T{i}"} for i in range(6)])
         self.assertNotIn("local_business", CS.choose(3))                # over-served pillar waits
@@ -283,9 +283,9 @@ class StrategistTests(TempState):
                                             "trend_remake": {"n": 2, "shrunk": 9.0},
                                             "concept_everyday": {"n": 9, "shrunk": 0.5}}}})
         w = CS.learned_weights()
-        self.assertAlmostEqual(w["ai_news"], 0.2 * 1.5)
-        self.assertAlmostEqual(w["local_business"], 0.3 * 0.6)
-        self.assertAlmostEqual(w["trend_remake"], 0.2)                 # too few reels yet
+        self.assertAlmostEqual(w["ai_news"], 0.15 * 1.5)
+        self.assertAlmostEqual(w["local_business"], 0.35 * 0.6)
+        self.assertAlmostEqual(w["trend_remake"], 0.15)                 # too few reels yet
         self.assertEqual(CS.choose(1), ["ai_news"])
 
     ITEMS = [{"title": "Lab releases open model with 7 billion parameters", "url": "https://example.com/a",
