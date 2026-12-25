@@ -142,6 +142,13 @@ def mix(voice: np.ndarray, timings: list[dict], key: str, cfg: dict | None = Non
             _place(cues, whoosh(_seed(f"{key}:{i}")), max(0.0, tm["start"] - 0.12), cue * 0.8)
         if len(timings) > 2:
             _place(cues, pop(), timings[-1]["start"] + 0.05, cue)     # the recap / keyword ask
+    if cfg.get("meme_sfx", True):                                    # reaction sounds the script put on punchlines
+        from . import sfx as MEME
+        meme = float(cfg.get("meme_gain", 0.3))
+        for i, tm in enumerate(timings):
+            tag = tm.get("sfx")
+            if tag in MEME.TAGS and tm.get("speech"):
+                _place(cues, MEME.sound(tag, f"{key}:{i}"), tm["speech"][1] + 0.05, meme)
     return {"mix": np.clip(voice + music + cues, -1, 1).astype(np.float32), "bed": music, "cues": cues}
 
 
@@ -164,6 +171,21 @@ def pauses(voice: np.ndarray, min_gap: float = 0.18, thresh: float = 0.02) -> li
                 out.append(round(run * hop / SR, 2))
             run = 0
     return out
+
+
+def energy_spread(voice: np.ndarray, win: float = 0.5, thresh: float = 0.02) -> float | None:
+    """Standard deviation (dB) of loudness across half-second stretches of speech.
+
+    A flat read keeps one level; an explainer who gets excited, then drops to a
+    serious aside, moves a few dB. None if there is too little speech."""
+    n = int(SR * win)
+    levels = []
+    for a in range(0, voice.size - n, n):
+        seg = voice[a:a + n].astype(np.float64)
+        rms = float(np.sqrt(np.mean(seg ** 2)))
+        if rms > thresh:
+            levels.append(20 * np.log10(rms))
+    return round(float(np.std(levels)), 2) if len(levels) >= 6 else None
 
 
 def pitch_spread(voice: np.ndarray, fmin: float = 70, fmax: float = 400) -> float | None:

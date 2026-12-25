@@ -27,8 +27,10 @@ def assemble(lesson: dict, pos: dict, course_title: str, hook: dict, script: dic
         "scenes": [{"type": s["type"], "narration": s["narration"], "say": s.get("say", ""), "content": s["content"],
                     "art": (art.get("scene_files") or [None] * len(scenes))[i] if i < len(art.get("scene_files") or []) else None,
                     "mascot": (art.get("scene_plan") or [{}] * len(scenes))[i].get("mascot", "none")
-                    if i < len(art.get("scene_plan") or []) else "none"}
+                    if i < len(art.get("scene_plan") or []) else "none",
+                    **{k: s[k] for k in ("sticker", "sfx", "emotion") if s.get(k)}}
                    for i, s in enumerate(scenes)],
+        "pillar": lesson.get("pillar", "concept_everyday"),
     }
 
 

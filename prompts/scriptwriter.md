@@ -12,6 +12,7 @@ Heading: $lesson_title   (kind: $kind)
 Never mention a lesson number (no "Lesson 21:" style label) in narration,
 on-screen text or the caption - use the heading only, e.g. "Data Engineering Overview".
 Series: $series_note
+Content pillar: $pillar_note
 Why it matters: $angle
 Key points that MUST be taught correctly: $key_points
 $code_hint
@@ -59,6 +60,23 @@ single visual change it causes. Then group beats into scenes.
     in the key points above; otherwise use words ("chala fast", "konchem cost").
 11. Never name or tag any other Instagram account or creator.
 
+# Sound like a person, not a reader
+12. Give every scene an "emotion": one of $emotions. The voice changes pace,
+    loudness and energy with it. Excited for good news and the hook's payoff,
+    surprised for a twist, curious for a question, calm for the explanation,
+    serious for a warning or a mistake. Use at least two different emotions,
+    and let exclamation marks and questions in "narration"/"say" carry them
+    ("Idi chala powerful!", "Meeku telusa?"). Same punctuation in both lines.
+13. Optional meme touch, at most 3 of each per reel, only where a punchline lands:
+    - "sticker": a short reaction badge on screen, 18 characters max, English or
+      Roman Tinglish ("WAIT WHAT?!", "BRUH", "Ayyo!", "Plot twist"). Our own
+      words, no names, no hashtags.
+    - "sfx": a reaction sound played right after the line: one of $sfx_tags
+      ("faah" for a shocked or facepalm moment, "fail" for a mistake, "ding" for
+      the right answer, "boom" for a big reveal, "boing" for a surprise,
+      "scratch" for "wait, what?", "whoosh" for a quick switch).
+    Concept reels use them lightly (0-2); AI news reels must use them.
+
 $scene_guide
 
 # Caption and tags
@@ -71,7 +89,8 @@ tags with Telugu-audience tags like TeluguTech or DataEngineeringTelugu).
 
 Return JSON only:
 {"format": str, "device": str,
- "scenes": [{"type": str, "narration": str, "say": str, "content": {...}}],
+ "scenes": [{"type": str, "narration": str, "say": str, "emotion": str, "content": {...},
+             "sticker": str (optional), "sfx": str (optional)}],
  "caption": str, "hashtags": [str], "sources": [str]}
 ("sources": ids of the research facts you used, e.g. ["S1"]; [] if none or no research was given.)
 $feedback

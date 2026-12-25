@@ -41,6 +41,31 @@ The voice is Sathwik's cloned voice. Write so it sounds like him explaining to a
 6. The reel has a soft BGM, a whoosh on scene changes and a pop on the key moments; the
    script never has to fill silence, so leave space after the hook and after questions.
 
+7. **Expression.** Every scene carries an emotion (excited, surprised, curious, calm,
+   serious) and the voice follows it: quicker and brighter when excited, slower and lower
+   when serious. A good reel moves between at least two: excited hook, calm explanation,
+   a curious question, a serious warning. Exclamation marks and questions in the line
+   help the voice land it; write them in both `narration` and `say`.
+8. **Meme touch, our own.** A reaction sticker on screen ("WAIT WHAT?!", "Ayyo!", "BRUH")
+   and a reaction sound (faah, fail, ding, boom, boing, scratch, whoosh) can land a
+   punchline. Both are made by us; never a film clip, a celebrity photo or someone
+   else's meme image or audio. At most three of each per reel.
+
+## Why this channel exists
+
+The channel grows a Telugu-region audience that trusts us, so they come to our AI agency
+when it starts delivering. Every reel is one of four pillars, chosen by the Content Strategist:
+- **Everyday Data & AI**: a term and where the viewer already meets it in daily life.
+- **AI for local businesses**: one Telugu business type, one real problem, a simple AI fix,
+  and one soft line that we build AI solutions and products for businesses. No prices,
+  no client stories, no results we cannot show.
+- **AI news in Telugu**: a viral story with a funny hook, meme-style stickers and sounds,
+  facts exactly as the source says, and one discussion-starting take framed as an
+  opinion or question. Light criticism is fine; attacks on people, communities or
+  companies are not.
+- **Trending topics, remade**: a subject that is working on fast-growing accounts, told
+  with our own angle, words and example. Never their words, footage, audio, caption or name.
+
 ## The two series
 
 - **Series A, Day N/100 challenge** (`challenge`): one skill a day on the road to
@@ -104,3 +129,6 @@ stat · quiz · recap. Detailed fields live in the Scriptwriter prompt.
 - Job links (they go stale in days) unless the official careers page was checked first.
 - Someone else's notes, scans or scripts. Every resource is our own work.
 - Invented results, salaries, follower counts or "I got placed" claims.
+- Copying another creator's words, footage, audio or caption, or naming or tagging them.
+- Ripped film, song or meme audio; Instagram mutes or removes auto-posted reels that carry it.
+- Hard selling: prices, offers, guarantees, "DM now", client results or testimonials.

@@ -168,7 +168,7 @@ class VoiceChainTests(TempState):
             for j in jobs:
                 sf.write(j["out"], *_tone())
         with mock.patch.dict(os.environ, {"VOICE_ENGINES": ""}), \
-                mock.patch.object(tts, "_run_cli", fake_cli), mock.patch.object(tts, "_kokoro_te", lambda t, v: _tone()):
+                mock.patch.object(tts, "_run_cli", fake_cli), mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: _tone()):
             info = tts.voice_reel(self.scenes, self.tmp / "v", {"engines": ["indicf5", "chatterbox", "kokoro"]})
         self.assertEqual(info["engine"], "chatterbox")
         self.assertEqual([t["engine"] for t in info["tried"]], ["indicf5", "chatterbox"])
@@ -182,7 +182,7 @@ class VoiceChainTests(TempState):
             for j in jobs:
                 sf.write(j["out"], *_tone())
         with mock.patch.dict(os.environ, {"VOICE_REF_B64": "", "VOICE_REF_PATH": ""}), \
-                mock.patch.object(tts, "_run_cli", fake_cli), mock.patch.object(tts, "_kokoro_te", lambda t, v: _tone()):
+                mock.patch.object(tts, "_run_cli", fake_cli), mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: _tone()):
             info = tts.voice_reel(self.scenes, self.tmp / "v", {"engines": ["indicf5"]})
         self.assertEqual((info["engine"], info["reference"]), ("indicf5", "kokoro"))
         self.assertEqual(seen["ref_text"], tts.FALLBACK_REF_TEXT)
@@ -190,7 +190,7 @@ class VoiceChainTests(TempState):
 
     def test_silent_output_moves_on_and_all_failing_raises(self):
         quiet = (np.zeros(24000, dtype=np.float32), 24000)
-        with mock.patch.object(tts, "_kokoro_te", lambda t, v: quiet), mock.patch.object(tts, "_run_cli",
+        with mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: quiet), mock.patch.object(tts, "_run_cli",
                                                                                        side_effect=tts.VoiceError("x")):
             with self.assertRaises(tts.VoiceError):
                 tts.voice_reel(self.scenes, self.tmp / "v", {"engines": ["indicf5", "kokoro"]})
@@ -493,7 +493,7 @@ class AudioFeelTests(TempState):
             r = video_qa.Report()
             video_qa.check_audio_feel({"voice_only": str(self.tmp / "v.wav"), "bed_track": str(self.tmp / "b.wav"),
                                        "voice_engine": "indicf5"}, cfg, r)
-            return {c["check"]: c["ok"] for c in r.checks}
+            return {c["check"]: c["ok"] for c in r.checks if not c["advisory"]}
 
         good = self._speechlike()
         quiet_bed = (0.01 * np.sin(np.arange(good.size) / 30)).astype(np.float32)

@@ -8,7 +8,7 @@ import re
 from engine import scenes as SC
 from engine import tinglish as TG
 
-from . import engagement, facts, lead_magnet, llm, memory, prompts, series
+from . import content_strategist, engagement, facts, lead_magnet, llm, memory, prompts, series
 from .curriculum import need
 
 MAX_SPOKEN = 16
@@ -108,7 +108,7 @@ def write(lesson: dict, script: dict, recent: list[dict], run) -> dict:
         "hook", lesson_title=lead_magnet.strip_lesson_label(lesson["title"]), kind=lesson["kind"],
         topic=lead_magnet.strip_lesson_label(lesson["topic_title"]),
         summary=" | ".join(s["narration"] for s in script["scenes"])[:1400], patterns=", ".join(PATTERNS),
-        recent=recent_txt, series_note=series.note(lesson), recent_covers=", ".join(h.get("cover_style", "?") for h in recent[-4:]) or "none")
+        recent=recent_txt, series_note=series.note(lesson), pillar_note=content_strategist.note(lesson), recent_covers=", ".join(h.get("cover_style", "?") for h in recent[-4:]) or "none")
     notes = memory.recall(f"hook opening first three seconds {lesson['topic_title']} {lesson['title']}",
                           ["audience_insight", "hook_result", "style_rule"])
     if notes:

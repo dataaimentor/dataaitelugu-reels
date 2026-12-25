@@ -27,7 +27,7 @@ from pathlib import Path
 
 from engine import design as D
 
-from . import art_director, budget, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, series, store, topic_scout, video_producer, video_qa
+from . import art_director, budget, content_strategist, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, series, store, topic_scout, video_producer, video_qa
 from . import curriculum as C
 from .events import agent
 
@@ -87,24 +87,50 @@ def plan(count: int | None = None) -> list[str]:
         gh_output(matrix={"lesson": []}, count=0)
         return []
     scout = topic_scout.ensure_backlog(max(cfg["buffer"]["min_backlog_lessons"], want))
-    dom, q = scout["domain"], [dict(l) for l in scout["queue"][:want]]
-    q = series.assign(q)  # Day N/100 challenge or Tinglish explainer, by rotation
+    dom, curq = scout["domain"], [dict(l) for l in scout["queue"]]
+    q = pick_lessons(want, curq)
+    q = series.assign(q)  # curriculum lessons: Day N/100 challenge or Tinglish explainer, by rotation
     course = C.load_course(dom["slug"])
     lanes = D.allocate_lanes(len(q), history("design_history"), seed=store.run_id() + store.stamp())
     ids = []
     with agent("supervisor", "hand-off") as sup:
         for lesson, lane in zip(q, lanes):
             C.claim(lesson["id"])
-            _save(lesson["id"], "lesson", {"lesson": lesson, "pos": C.position(lesson), "course_title": course["title"],
-                                           "lane": lane, "seed": f"{lesson['id']}:{store.run_id()}"})
+            pillar_lesson = lesson.get("domain") == "pillars"
+            _save(lesson["id"], "lesson", {
+                "lesson": lesson, "pos": content_strategist.position(lesson) if pillar_lesson else C.position(lesson),
+                "course_title": content_strategist.LABELS[lesson["pillar"]] if pillar_lesson else course["title"],
+                "lane": lane, "seed": f"{lesson['id']}:{store.run_id()}"})
             ids.append(lesson["id"])
-        sup.decide("claimed", [f"{series.label(l)}: {l['title']}" for l in q])
+        content_strategist.record(q)
+        sup.decide("claimed", [f"{l.get('pillar')} / {series.label(l)}: {l['title']}" for l in q])
         sup.log(f"claimed {len(ids)} lessons from {dom['title']}")
     for lid in ids:
         step_research(lid)
     budget.scope(None)
     gh_output(matrix={"lesson": ids}, count=len(ids))
     return ids
+
+
+def pick_lessons(want: int, curriculum_queue: list[dict]) -> list[dict]:
+    """Content Strategist: one pillar per slot (config pillars weights), the curriculum queue as fallback."""
+    q, taken = [], set()
+    with agent("content_strategist", "pillar mix") as cs:
+        plan_ = content_strategist.choose(want)
+        cs.decide("pillar_plan", plan_)
+        for p in plan_:
+            lesson = content_strategist.take(p, cs, taken) if p != "concept_everyday" else None
+            if lesson is None:
+                lesson = next((l for l in curriculum_queue if l["id"] not in taken), None)
+                if lesson is None:
+                    continue
+                if p != "concept_everyday":
+                    cs.log(f"{p}: nothing ready, using the next curriculum lesson instead")
+                lesson["pillar"] = "concept_everyday"
+            q.append(lesson)
+            taken.add(lesson["id"])
+        cs.decide("pillars", [f"{l['pillar']}: {l['title']}" for l in q])
+    return q
 
 
 def step_research(lesson_id: str) -> dict:
@@ -320,7 +346,7 @@ def finalize(lesson_id: str) -> dict:
     result = {"lesson_id": lesson_id, "title": L["lesson"]["title"], "domain": L["lesson"]["domain"],
               "approved": rep["approved"], "run_id": store.run_id(), "finished": store.stamp(),
               "series": L["lesson"].get("series", "explainer"), "day": L["lesson"].get("day"),
-              "season": L["lesson"].get("season")}
+              "season": L["lesson"].get("season"), "pillar": L["lesson"].get("pillar", "concept_everyday")}
     if rep["approved"]:
         pkg.mkdir(parents=True, exist_ok=True)
         script, art, hook = _load(lesson_id, "script"), _load(lesson_id, "art"), _load(lesson_id, "hook")

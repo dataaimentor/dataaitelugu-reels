@@ -7,6 +7,7 @@ $style_bible
 # The reel
 Heading: $lesson_title ($kind) — topic: $topic
 Series: $series_note
+Content pillar: $pillar_note
 Never mention a lesson number (no "Lesson 21:" style label) in the spoken hook or cover text - heading only.
 What it teaches, scene by scene: $summary
 

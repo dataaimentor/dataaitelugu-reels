@@ -19,6 +19,7 @@ import soundfile as sf
 
 from . import audio_fx as FX
 from . import design as D
+from . import sfx as MEME
 from . import tts
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,10 +66,13 @@ def build_audio(scenes: list[dict], voice: str, work: Path, use_tts: bool = True
         audio = trim_silence(audio)
         dur = len(audio) / sr
         gap = max(GAP_MIN, FX.pause_after(sc, i, len(scenes), key)) if i < len(scenes) - 1 else GAP_MIN
+        tag = sc.get("sfx") if sc.get("sfx") in MEME.TAGS else None
+        if tag:  # the reaction sound plays in the pause after the punchline, so the pause makes room for it
+            gap = max(gap, MEME.LENGTH[tag] * 0.85)
         start = cursor if i else 0.0
         end = cursor + dur + gap
         timings.append({"start": round(start, 3), "end": round(end, 3), "speech": [round(cursor, 3), round(cursor + dur, 3)],
-                        "pause_after": round(gap, 2)})
+                        "pause_after": round(gap, 2), **({"sfx": tag} if tag else {})})
         parts += [audio, np.zeros(int(tts.SR * gap), np.float32)]
         cursor = end
     parts.append(np.zeros(int(tts.SR * TAIL), np.float32))
@@ -100,7 +104,7 @@ def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: lis
         scenes.append({"type": sc["type"], "content": sc["content"], "start": tm["start"], "end": tm["end"],
                        "speech": tm.get("speech"), "words": sc["narration"].split(),
                        "art": Path(art).resolve().as_uri() if art and Path(art).exists() else None,
-                       "mascot": sc.get("mascot", "none")})
+                       "mascot": sc.get("mascot", "none"), "sticker": sc.get("sticker") or ""})
     masc = ROOT / cfg.get("art", {}).get("mascot", "assets/mascot/presenter.png")
     return {
         "design": {**d, "fonts": list(fonts),
@@ -166,6 +170,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
             "fit_k": fit_k, "probes": probes, "video": str(final), "cover": str(cover),
             "voice_track": str(master), "voice_only": str(out_dir / "_audio" / "voice.wav"),
             "bed_track": str(out_dir / "_audio" / "bed.wav"), "voice_engine": voice_info["engine"],
-            "voice_tried": voice_info.get("tried", []), "voice_reference": voice_info.get("reference")}
+            "voice_tried": voice_info.get("tried", []), "voice_reference": voice_info.get("reference"),
+            "voice_moods": voice_info.get("moods", []), "mood_references": voice_info.get("mood_references", [])}
     (out_dir / "render.json").write_text(json.dumps(meta, indent=2))
     return meta

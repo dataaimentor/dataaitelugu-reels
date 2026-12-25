@@ -271,6 +271,13 @@ def check_audio_feel(meta: dict, cfg: dict, r: Report) -> None:
     flat = spread is not None and spread < a.get("min_pitch_spread", 0.8)
     r.add("voice_natural", not flat and len(gaps) >= need_gaps, detail, category="audio",
           skipped=meta.get("voice_engine") == "silence")
+    # Expression: the delivery should change with the line's mood (excited news vs a serious aside).
+    energy = FX.energy_spread(voice) if meta.get("voice_engine") != "silence" else None
+    moods = sorted(set(meta.get("voice_moods") or []))
+    lively = (energy is None or energy >= a.get("min_energy_spread_db", 1.5)) and len(moods) >= 2
+    r.add("voice_expressive", lively, {"energy_spread_db": energy, "moods": moods,
+                                       "mood_references": meta.get("mood_references", [])},
+          category="audio", skipped=meta.get("voice_engine") == "silence", advisory=not a.get("expressive_blocking", False))
     if bpath and Path(bpath).exists() and a.get("bgm", True):
         music, _ = sf.read(bpath, dtype="float32")
         db = FX.voice_over_music_db(voice, music[: voice.size])

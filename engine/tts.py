@@ -221,6 +221,62 @@ def _ffmpeg() -> str:
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
+EMOTIONS = ("excited", "surprised", "curious", "calm", "serious")
+# How each mood changes the delivery on every engine: tempo factor and loudness (dB).
+MOOD = {"excited": (1.07, 2.0), "surprised": (1.04, 1.5), "curious": (1.0, 0.5),
+        "calm": (0.97, 0.0), "serious": (0.94, -1.0)}
+
+
+def emotion_of(scene: dict, index: int = 1) -> str:
+    """The line's mood: the script's tag, else the hook is excited and the rest calm."""
+    e = str(scene.get("emotion") or "").lower().strip()
+    if e in EMOTIONS:
+        return e
+    return "excited" if index == 0 or scene.get("type") == "cover" else "calm"
+
+
+def mood_references(work: Path) -> dict[str, tuple[Path, str]]:
+    """Reference clips recorded in a mood: VOICE_REF_B64_EXCITED (+ VOICE_REF_TEXT_EXCITED) and so on.
+
+    IndicF5 copies the delivery of the clip it clones, so an excited clip gives an excited line."""
+    out = {}
+    for e in EMOTIONS:
+        if not os.environ.get(f"VOICE_REF_B64_{e.upper()}", "").strip():
+            continue
+        env = {"VOICE_REF_B64": os.environ[f"VOICE_REF_B64_{e.upper()}"],
+               "VOICE_REF_TEXT": os.environ.get(f"VOICE_REF_TEXT_{e.upper()}", "")}
+        sub = work / f"mood_{e}"
+        old = {k: os.environ.get(k) for k in ("VOICE_REF_B64", "VOICE_REF_TEXT", "VOICE_REF_PATH")}
+        try:
+            os.environ.update(env)
+            os.environ.pop("VOICE_REF_PATH", None)
+            ref, text = prepare_reference(sub)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        if ref is not None:
+            out[e] = (ref, text)
+    return out
+
+
+def shape_mood(path: Path, emotion: str, tempo: bool = True) -> None:
+    """Nudge a voiced line toward its mood: a little faster and louder when excited, slower and softer when serious."""
+    t, db = MOOD.get(emotion, MOOD["calm"])
+    if (not tempo or abs(t - 1) < 1e-3) and abs(db) < 1e-3:
+        return
+    filt = (f"atempo={t:.3f}," if tempo and abs(t - 1) >= 1e-3 else "") + f"volume={db:.1f}dB,alimiter=limit=0.95"
+    tmp = path.with_suffix(".mood.wav")
+    proc = subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(path), "-af", filt, "-ar", str(SR), "-ac", "1",
+                           str(tmp)], capture_output=True, text=True, timeout=120)
+    if proc.returncode == 0 and tmp.exists():
+        tmp.replace(path)
+    else:
+        tmp.unlink(missing_ok=True)
+
+
 def prepare_reference(work: Path) -> tuple[Path | None, str]:
     """Decode VOICE_REF_B64 (or VOICE_REF_PATH) into a cleaned 24 kHz WAV; (None, "") if absent or unusable."""
     work.mkdir(parents=True, exist_ok=True)
@@ -305,6 +361,8 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
     tried: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="voiceref-") as tmp:
         ref, ref_text = prepare_reference(Path(tmp))
+        mood_refs = mood_references(Path(tmp))
+        moods = [emotion_of(sc, i) for i, sc in enumerate(scenes)]
         for engine in engine_order(cfg):
             out = work / engine
             out.mkdir(parents=True, exist_ok=True)
@@ -312,23 +370,32 @@ def voice_reel(scenes: list[dict], work: Path, cfg: dict | None = None, kokoro_v
             try:
                 texts = [engine_text(engine, sc) for sc in scenes]
                 if engine == "kokoro":
-                    for text, f in zip(texts, files):
-                        _write(f, *_kokoro_te(text, kvoice))
+                    base = float(cfg.get("kokoro_speed", 1.1))
+                    for text, f, mood in zip(texts, files, moods):
+                        _write(f, *_kokoro_te(text, kvoice, speed=round(base * MOOD[mood][0], 3)))
                 else:
                     r, rt = ref, ref_text
                     if engine == "indicf5" and r is None:  # clone a Kokoro clip whose words we know
                         r, rt = Path(tmp) / "kokoro_ref.wav", FALLBACK_REF_TEXT
                         _write(r, *_kokoro_te(FALLBACK_REF_TEXT, kvoice))
-                    _run_cli(engine, [{"text": t, "out": str(f)} for t, f in zip(texts, files)],
-                             out, r, rt, budget)
+                    jobs = []
+                    for t, f, mood in zip(texts, files, moods):
+                        job = {"text": t, "out": str(f), "emotion": mood}
+                        if engine == "indicf5" and mood in mood_refs:
+                            job["ref"], job["ref_text"] = str(mood_refs[mood][0]), mood_refs[mood][1]
+                        jobs.append(job)
+                    _run_cli(engine, jobs, out, r, rt, budget)
                 _check_files(files)
+                for f, mood in zip(files, moods):  # Kokoro's pace already follows the mood; the clone engines get it here
+                    shape_mood(f, mood, tempo=engine != "kokoro" and not (engine == "indicf5" and mood in mood_refs))
             except Exception as exc:  # noqa: BLE001 - next engine
                 msg = f"{type(exc).__name__}: {str(exc)[:300]}"
                 print(f"[tts] {engine} could not voice the reel ({msg}); trying the next voice", flush=True)
                 tried.append({"engine": engine, "error": msg})
                 continue
             tried.append({"engine": engine, "error": None})
-            return {"engine": engine, "files": [str(f) for f in files], "tried": tried,
+            return {"engine": engine, "files": [str(f) for f in files], "tried": tried, "moods": moods,
+                    "mood_references": sorted(mood_refs) if engine == "indicf5" else [],
                     "reference": "secret" if ref is not None else ("kokoro" if engine == "indicf5" else "none")}
     raise VoiceError("no voice engine could voice this reel: "
                      + "; ".join(f"{t['engine']}: {t['error']}" for t in tried))

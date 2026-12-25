@@ -36,22 +36,23 @@ def topic():
 def script():
     return {"format": "Incident file", "device": "numbered swap", "scenes": [
         {"type": "replace", "narration": "First swap: reloads ki plain INSERT vaadakandi. Business key meeda MERGE vaadandi.",
-         "say": "ఫస్ట్ స్వాప్: రీలోడ్స్ కి ప్లెయిన్ ఇన్సర్ట్ వాడకండి. బిజినెస్ కీ మీద మెర్జ్ వాడండి.",
+         "say": "ఫస్ట్ స్వాప్: రీలోడ్స్ కి ప్లెయిన్ ఇన్సర్ట్ వాడకండి. బిజినెస్ కీ మీద మెర్జ్ వాడండి.", "emotion": "serious",
          "content": {"badge": "#01", "old": "INSERT", "new": "MERGE", "headline": "Reloads need ==MERGE==", "sub": "~~Append~~ upsert on a business key"}},
         {"type": "points", "narration": "Idempotent ante entha sarlu run chesina result okkate untundi.",
-         "say": "ఐడెంపొటెంట్ అంటే ఎన్ని సార్లు రన్ చేసినా రిజల్ట్ ఒక్కటే ఉంటుంది.",
+         "say": "ఐడెంపొటెంట్ అంటే ఎన్ని సార్లు రన్ చేసినా రిజల్ట్ ఒక్కటే ఉంటుంది.", "emotion": "calm",
          "content": {"headline": "Same input, same result", "items": ["Retries are normal", "Duplicates are silent", "Design for reruns"]}},
         {"type": "code", "narration": "Pattern idi: key meeda merge chestham, second run lo rows update avutayi.",
-         "say": "ప్యాటర్న్ ఇది: కీ మీద మెర్జ్ చేస్తాం, సెకండ్ రన్ లో రోస్ అప్డేట్ అవుతాయి.",
+         "say": "ప్యాటర్న్ ఇది: కీ మీద మెర్జ్ చేస్తాం, సెకండ్ రన్ లో రోస్ అప్డేట్ అవుతాయి.", "emotion": "curious",
          "content": {"headline": "Upsert on a key", "filename": "load_orders.py", "lines": [
              "def load(rows, table):", "    for r in rows:", "        table.upsert(", "            key=r['order_id'],", "            values=r,", "        )"],
              "highlight": [3, 4], "note": "Key = business identity, not row number"}},
         {"type": "scenario", "narration": "Real incident: nightly job retry ayindi, dashboard lo revenue double ayindi.",
-         "say": "రియల్ ఇన్సిడెంట్: నైట్లీ జాబ్ రీట్రై అయింది, డ్యాష్‌బోర్డ్ లో రెవెన్యూ డబుల్ అయింది.",
+         "say": "రియల్ ఇన్సిడెంట్: నైట్లీ జాబ్ రీట్రై అయింది, డ్యాష్‌బోర్డ్ లో రెవెన్యూ డబుల్ అయింది.", "emotion": "surprised",
+         "sticker": "Ayyo!", "sfx": "faah",
          "content": {"label": "Production incident", "headline": "Revenue doubled overnight", "problem": "Dashboard showed double revenue after a retry",
                      "cause": "Plain INSERT ran twice", "fix": "MERGE on order_id with a load watermark"}},
         {"type": "recap", "narration": "So gurtupettukondi: retries normal, key meeda merge cheyyandi.",
-         "say": "సో గుర్తుపెట్టుకోండి: రీట్రైస్ నార్మల్, కీ మీద మెర్జ్ చేయండి.",
+         "say": "సో గుర్తుపెట్టుకోండి: రీట్రైస్ నార్మల్, కీ మీద మెర్జ్ చేయండి.", "emotion": "excited",
          "content": {"headline": "Remember", "items": ["Expect retries", "Merge on a business key", "Track a watermark"], "cta": "Follow @dataaitelugu"}}],
         "caption": "Mee pipeline retry avutundi. Question okkate: mee data survive avutunda?\n\nIdempotent loads tho reruns safe: business key meeda merge, inka watermark track cheyyandi.\n\nMeeru eppudaina production lo double load chusara?\n\nIdempotent loads",
         "hashtags": ["dataengineering", "etl", "idempotency", "TeluguTech", "python"]}

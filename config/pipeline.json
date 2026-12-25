@@ -570,6 +570,55 @@
     "sfx_gain": 0.25,
     "min_pitch_spread": 0.8,
     "min_pauses_per_10s": 1.0,
-    "min_voice_over_music_db": 12
+    "min_voice_over_music_db": 12,
+    "meme_sfx": true,
+    "meme_gain": 0.3,
+    "min_energy_spread_db": 1.5,
+    "expressive_blocking": false
+  },
+  "pillars": {
+    "weights": {
+      "concept_everyday": 0.3,
+      "local_business": 0.3,
+      "ai_news": 0.2,
+      "trend_remake": 0.2
+    },
+    "recent_window": 20,
+    "min_reels": 5,
+    "news_days": 4,
+    "news_min_points": 100,
+    "news_queries": [
+      "AI",
+      "LLM",
+      "OpenAI",
+      "Gemini",
+      "Claude",
+      "AI agent",
+      "data engineering",
+      "India AI"
+    ],
+    "agency_caption_line": "Mee business ki ilanti AI solution kavala? Manam AI solutions, products build chestham. Follow avvandi, details tondaralo.",
+    "businesses": [
+      "kirana store",
+      "pharmacy",
+      "dental clinic",
+      "coaching centre",
+      "tiffin centre",
+      "textile shop",
+      "real estate agent",
+      "mobile repair shop",
+      "hospital front desk",
+      "school office",
+      "beauty parlour",
+      "travel agency",
+      "auto spare parts shop",
+      "jewellery shop",
+      "CA office",
+      "gym",
+      "hotel and restaurant",
+      "farm produce trader",
+      "event planner",
+      "photo studio"
+    ]
   }
 }

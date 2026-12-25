@@ -6,6 +6,8 @@ spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph A
 
 | Agent | Does |
 |---|---|
+| Content Strategist | Picks each reel's pillar for follower growth and agency credibility, and learns from results (`agents/content_strategist.py`) |
+| Trend Scout | Watches the accounts in `config/trend_accounts.json`; finds posts that beat their usual reach, as topic ideas only |
 | Curriculum Architect | Picks the month's domain and designs its full course (modules → topics) |
 | Topic Scout | Keeps the lesson backlog full |
 | Lesson Planner | Topic → subtopics → reel-sized lessons |
@@ -18,6 +20,34 @@ spoken in Sathwik's cloned voice, posted to @dataaitelugu through Meta's Graph A
 | Publisher | Next approved reel → Meta Graph API → Instagram; keeps a copy in `archive/` |
 | DM responder | Sends the reel's free PDF to anyone who comments its keyword |
 | Engagement Analyst | Reads @dataaitelugu metrics from the Graph API, scores hooks and formats |
+
+## What the reels are about (`config/pipeline.json` → `pillars`)
+
+The channel exists to grow a Telugu-region audience that trusts us, so they come to the
+AI agency when it starts delivering. No fixed schedule or topic list: each reel is one pillar,
+and the planner keeps the mix near the weights, then nudges them by what actually performs.
+
+| Pillar | Weight | What |
+|---|---|---|
+| `concept_everyday` | 0.3 | A Data & AI term and where people meet it in daily life (the curriculum, as Day N/100 or explainer) |
+| `local_business` | 0.3 | One Telugu business type, one real problem, a simple AI fix, one soft line that we build AI solutions and products. No prices, client stories or claims |
+| `ai_news` | 0.2 | Fresh AI story (Hacker News, last 4 days): funny hook, stickers and reaction sounds, facts from the source (credited in the caption), one debate question |
+| `trend_remake` | 0.2 | A topic beating its usual reach on a fast-growing account, remade with our own angle and words; never their words, footage, audio, caption or name |
+
+If a pillar has nothing ready (no news, empty watch list), the slot falls back to the curriculum.
+Add accounts to learn from in `config/trend_accounts.json` (needs a `unified_login` or `facebook_login` token).
+
+## Sound and expression
+
+- Every scene has a mood (`excited`, `surprised`, `curious`, `calm`, `serious`); the script must use
+  at least two. Kokoro's pace, Chatterbox's emotion setting and every engine's pace and loudness follow it.
+  IndicF5 copies the delivery of its reference clip, so optional per-mood clips
+  (`VOICE_REF_B64_EXCITED` + `VOICE_REF_TEXT_EXCITED`, and so on) make an excited line sound excited.
+  Video QA measures the loudness movement (`voice_expressive`, advisory) besides pitch and pauses.
+- Meme touch, all made here (`engine/sfx.py`): reaction stickers that pop in on screen and seven
+  reaction sounds (`faah`, `boom`, `fail`, `ding`, `boing`, `scratch`, `whoosh`) played in the pause after
+  a punchline, at most three each per reel. A CC0 file can replace a sound: put it in `assets/sfx/<tag>/`
+  and list it in `assets/sfx/LICENSES.md`. Instagram's own trending audio cannot be added through the API.
 
 ## Language rules (`engine/tinglish.py`, `prompts/style_bible.md`)
 
@@ -52,6 +82,8 @@ Secrets (Settings → Secrets and variables → Actions):
 | `META_IG_USER_ID` | Numeric Instagram account id of @dataaitelugu (not the username) |
 | `VOICE_REF_B64` | Base64 of a 10-15 s clip of the voice (under GitHub's 48 KB secret limit) |
 | `VOICE_REF_TEXT` | Exact words of that clip, in Telugu script (the Voice check prints a draft) |
+| `VOICE_REF_B64_EXCITED`, `VOICE_REF_TEXT_EXCITED` (also `SURPRISED`, `CURIOUS`, `CALM`, `SERIOUS`) | Optional: a 10-15 s clip read in that mood, and its words |
+| `TAVILY_API_KEY` | Optional: extra news and research search |
 | `HF_TOKEN` | Hugging Face token with access to ai4bharat/IndicF5 |
 | `GROQ_API_KEY`, `NVIDIA_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, `MISTRAL_API_KEY`, `SAMBANOVA_API_KEY`, `GEMINI_API_KEY`, `ZAI_API_KEY`, `OPENROUTER_API_KEY` | Free model keys, same as guides; any missing one is skipped |
 

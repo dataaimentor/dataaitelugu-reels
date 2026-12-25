@@ -96,6 +96,7 @@ def collect(claimed: list[str], results_glob: str, events_glob: str, memory_glob
                                       "series_label", "hook", "caption_preview")} | {"created": r["finished"], "meta": r.get("meta") or {},
                                       "series": r.get("series", "explainer"), "day": r.get("day"),
                                       "season": r.get("season"), "voice_engine": r.get("voice_engine"),
+                                      "pillar": r.get("pillar", "concept_everyday"),
                                       **({"lead_magnet": offer} if offer.get("keyword") else {})})
                 dh.append({**r["fingerprint"], "lesson_id": lid, "at": r["finished"],
                            **({"template": r["meta"]["template"]} if (r.get("meta") or {}).get("template") else {})})

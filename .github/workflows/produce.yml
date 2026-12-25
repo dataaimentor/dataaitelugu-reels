@@ -57,6 +57,12 @@ jobs:
         id: plan
         env:
           COUNT: ${{ github.event.inputs.count }}
+          # Trend Scout reads public business accounts (read only) with the channel's token
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+          META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
         run: python -m agents.cli plan ${COUNT:+--count "$COUNT"}
       - name: Save plan state (claims, curriculum)
         if: always()
@@ -79,6 +85,17 @@ jobs:
       # Voice: IndicF5 -> Chatterbox -> Kokoro (engine/tts.py). The cloned voice comes from these secrets.
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
       VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+      # Optional: one short clip per mood, so IndicF5 copies that delivery (excited news, serious warning...)
+      VOICE_REF_B64_EXCITED: ${{ secrets.VOICE_REF_B64_EXCITED }}
+      VOICE_REF_TEXT_EXCITED: ${{ secrets.VOICE_REF_TEXT_EXCITED }}
+      VOICE_REF_B64_SURPRISED: ${{ secrets.VOICE_REF_B64_SURPRISED }}
+      VOICE_REF_TEXT_SURPRISED: ${{ secrets.VOICE_REF_TEXT_SURPRISED }}
+      VOICE_REF_B64_CURIOUS: ${{ secrets.VOICE_REF_B64_CURIOUS }}
+      VOICE_REF_TEXT_CURIOUS: ${{ secrets.VOICE_REF_TEXT_CURIOUS }}
+      VOICE_REF_B64_CALM: ${{ secrets.VOICE_REF_B64_CALM }}
+      VOICE_REF_TEXT_CALM: ${{ secrets.VOICE_REF_TEXT_CALM }}
+      VOICE_REF_B64_SERIOUS: ${{ secrets.VOICE_REF_B64_SERIOUS }}
+      VOICE_REF_TEXT_SERIOUS: ${{ secrets.VOICE_REF_TEXT_SERIOUS }}
       VOICE_ENGINES: ${{ vars.VOICE_ENGINES }}
       VOICE_INDICF5: ${{ vars.VOICE_INDICF5 || 'on' }}
       VOICE_CHATTERBOX: ${{ vars.VOICE_CHATTERBOX || 'on' }}

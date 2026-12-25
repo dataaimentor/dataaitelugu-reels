@@ -241,7 +241,8 @@ def join() -> list[dict]:
                       "template": meta.get("template"),
                       "module": (p or {}).get("lesson_id", "").split("--")[1].split("-t")[0] if p else None,
                       "hook_pattern": hook.get("pattern"), "cover_style": hook.get("cover_style"),
-                      "ab": hook.get("ab"), "series": (p or {}).get("series")})
+                      "ab": hook.get("ab"), "series": (p or {}).get("series"),
+                      "pillar": (p or {}).get("pillar") or ("concept_everyday" if p else None)})
     return reels
 
 
@@ -300,7 +301,7 @@ def analyse(run=None) -> dict:
     formats = {"by_format": group(scored, "format"), "retention_by_format": group(scored, "format", "retention"),
                "by_script_format": group(agent, "script_format"), "by_critique": group(agent, "critique"),
                "by_template": group(agent, "template")}
-    topics = {"by_module": group(agent, "module"), "note": "Ranked once each module has 5+ reels; shrunk toward the channel mean until then."}
+    topics = {"by_module": group(agent, "module"), "by_pillar": group(agent, "pillar"), "note": "Ranked once each module has 5+ reels; shrunk toward the channel mean until then."}
     d = insights_dir()
     stamp = store.stamp()
     store.write_json(d / "hook_scores.json", {"updated": stamp, **hooks})
