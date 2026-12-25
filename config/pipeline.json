@@ -392,7 +392,16 @@
         "provider": "openrouter",
         "model": "auto-free"
       }
-    ]
+    ],
+    "freellmapi": {
+      "note": "Optional self-hosted FreeLLMAPI (OpenAI-compatible proxy over all provider keys). Tried first when the FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY secrets are set; any failure or timeout falls through to the direct provider keys below.",
+      "model": "auto",
+      "kinds": [
+        "text",
+        "critic"
+      ],
+      "timeout": 90
+    }
   },
   "reel": {
     "min_sec": 25,
