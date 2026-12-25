@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- dataaitelugu house style: code-drawn motion graphics. Huge bold type with one violet word,
+     a halftone dot grid that morphs into a shape per scene, tiny monospace labels (scene no.,
+     timecode), words snapping into a grid on the beat. Same interface as template.html:
+     window.initReel(spec), window.renderAtTime(t), window.qaProbe(), window.__memes. -->
+<style id="fonts"></style>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; --k: 1;
+    font-family: var(--body), sans-serif; }
+  #dots { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 1; }
+  #scenes { position: absolute; inset: 0; z-index: 2; }
+  .scene { position: absolute; inset: 0; }
+  .scene.dark { color: var(--on-dark); }
+  .scene.cream { color: var(--on-cream); }
+  .body { position: absolute; left: var(--sl); right: var(--sr); top: calc(var(--st) + 150px);
+    bottom: calc(var(--sb) + 150px); display: flex; flex-direction: column; justify-content: center; gap: 34px; overflow: hidden; }
+  .kick { font-family: var(--mono), monospace; font-size: 32px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+  .h { font-family: var(--display), sans-serif; font-weight: 800; line-height: .98; letter-spacing: -.02em;
+    font-size: calc(132px * var(--k)); word-break: normal; overflow-wrap: anywhere; }
+  .h .w { display: inline-block; margin-right: .22em; }
+  .acc { color: var(--accent-on); }
+  .scene.cream .acc { color: var(--accent-cream); }
+  .del { text-decoration: line-through; opacity: .7; }
+  .big { font-family: var(--display), sans-serif; font-weight: 900; font-size: calc(260px * var(--k)); line-height: .9; color: var(--accent-on); }
+  .scene.cream .big { color: var(--accent-cream); }
+  .items { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .it { display: grid; grid-template-columns: 92px 1fr; align-items: baseline; font-size: calc(48px * var(--k)); line-height: 1.15;
+    border-top: 3px solid currentColor; padding-top: 16px; }
+  .it i { font-style: normal; font-family: var(--mono), monospace; font-size: 34px; opacity: .8; }
+  .code { font-family: var(--mono), monospace; font-size: calc(36px * var(--k)); line-height: 1.35; padding: 26px 30px;
+    background: var(--code-bg); color: var(--code-ink); border-radius: 6px; white-space: pre; overflow: hidden; }
+  .cta { align-self: flex-start; font-family: var(--mono), monospace; font-weight: 700; font-size: 40px; padding: 18px 28px;
+    background: var(--accent-on); color: var(--on-accent); border-radius: 4px; }
+  .scene.cream .cta { background: var(--accent-cream); color: #fff; }
+  .lbl { position: absolute; top: var(--st); font-family: var(--mono), monospace; font-size: 30px; letter-spacing: .08em; }
+  .lbl.l { left: calc(var(--sl) + 132px); }
+  .lbl.r { right: var(--sr); }
+  .rule { position: absolute; top: calc(var(--st) + 54px); left: var(--sl); right: var(--sr); height: 3px; background: currentColor; transform-origin: left; }
+  #logo { position: absolute; top: calc(var(--st) - 24px); left: var(--sl); width: 108px; height: 108px; border-radius: 50%; background: #fff; z-index: 5; }
+  .meme { position: absolute; right: calc(var(--sr) + 10px); padding: 16px 26px; font-family: var(--display), sans-serif; font-weight: 800;
+    font-size: 46px; background: #ffd400; color: #111; border: 4px solid #111; border-radius: 10px; opacity: 0; z-index: 4; white-space: nowrap; }
+  #cap { position: absolute; left: var(--sl); right: var(--sr); bottom: calc(var(--sb) + 20px); text-align: center; z-index: 6; }
+  #cap span { display: inline-block; font-family: var(--body), sans-serif; font-weight: 700; font-size: 44px; line-height: 1.25;
+    padding: 12px 22px; background: rgba(0, 0, 0, .78); color: #fff; border-radius: 8px; }
+  #cap em { font-style: normal; color: #c9b6ff; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="dots" width="1080" height="1920"></canvas><div id="scenes"></div><img id="logo" alt=""><div id="cap"><span></span></div></div>
+<script>
+(function () {
+  let S = null, ctx = null;
+  const $ = q => document.querySelector(q);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const md = s => esc(s).replace(/==(.+?)==/g, '<span class="acc">$1</span>').replace(/\*(.+?)\*/g, '<span class="acc">$1</span>').replace(/~~(.+?)~~/g, '<span class="del">$1</span>');
+  window.__memes = [];
+
+  /* One big title with exactly one violet word: the marked one, else the longest word. */
+  function title(raw) {
+    raw = String(raw || '');
+    let html = md(raw);
+    if (!/class="acc"/.test(html)) {
+      const words = raw.split(/\s+/).filter(Boolean);
+      const pick = words.reduce((a, b) => (b.replace(/\W/g, '').length > a.replace(/\W/g, '').length ? b : a), '');
+      html = esc(raw).replace(esc(pick), `<span class="acc">${esc(pick)}</span>`);
+    }
+    const parts = html.split(/(<span[^>]*>.*?<\/span>)|\s+/).filter(x => x && x.trim());
+    return `<div class="h in" data-i="0">${parts.map((w, j) => `<span class="w" data-j="${j}">${w}</span>`).join('')}</div>`;
+  }
+  const items = (arr, mark) => (arr || []).filter(Boolean).length ? `<div class="items">${arr.filter(Boolean).map((t, i) =>
+    `<div class="it in" data-i="${i + 1}"><i>${mark ? mark(i) : String(i + 1).padStart(2, '0')}</i><span>${md(t)}</span></div>`).join('')}</div>` : '';
+  const kick = k => k ? `<div class="kick in" data-i="0">${esc(k)}</div>` : '';
+
+  /* Every scene type the scriptwriter can emit, reduced to the house layout: label, big type, a few grid lines. */
+  const BUILD = {
+    cover: c => kick(c.kicker) + (c.big ? `<div class="big in" data-i="0">${esc(c.big)}</div>` : '') + title(c.title) + (c.a ? items([`${c.a} vs ${c.b}`]) : ''),
+    hook: c => title(c.headline) + items(c.sub ? [c.sub] : []),
+    title: c => kick(c.kicker) + title(c.headline) + items(c.sub ? [c.sub] : []),
+    points: c => title(c.headline) + items(c.items),
+    code: c => title(c.headline) + `<div class="code in" data-i="1">${(c.lines || []).map(esc).join('\n')}</div>` + items(c.note ? [c.note] : [], () => '//'),
+    flow: c => title(c.headline) + items(c.nodes, i => (i ? '→' : '●')) + items(c.note ? [c.note] : []),
+    compare: c => title(c.headline) + items([`${c.left_label} vs ${c.right_label}`].concat((c.rows || []).map(r => `${r[0]} · ${r[1]}`)), i => (i ? String(i).padStart(2, '0') : 'VS')),
+    scenario: c => kick(c.label) + title(c.headline) + items([`Problem: ${c.problem}`, `Cause: ${c.cause}`, `Fix: ${c.fix}`]),
+    stat: c => `<div class="big in" data-i="0">${esc(c.value)}</div>` + title(c.label) + items(c.sub ? [c.sub] : []),
+    quiz: c => title(c.question) + items(c.options, i => String.fromCharCode(65 + i)),
+    replace: c => kick(c.badge) + title(c.headline) + items([`~~${c.old}~~`, c.new].concat(c.sub ? [c.sub] : []), i => (i ? '→' : '×')),
+    terminal: c => title(c.headline) + `<div class="code in" data-i="1">$ ${esc(c.command)}${(c.output || []).map(o => '\n' + esc(o)).join('')}</div>` + items(c.note ? [c.note] : [], () => '//'),
+    recap: c => title(c.headline) + items(c.items, () => '✓') + (c.cta ? `<div class="cta in" data-i="${(c.items || []).length + 1}">${esc(c.cta)}</div>` : ''),
+  };
+  const SHAPES = ['circle', 'wave', 'ring', 'diag', 'square', 'arrow', 'grid'];
+
+  function fit(scene) {
+    const body = scene.querySelector('.body');
+    let k = 1;
+    const over = () => body.scrollHeight > body.clientHeight + 1 || [...body.querySelectorAll('.h .w, .it span, .big, .code')].some(e => e.scrollWidth > e.clientWidth + 1 && e.classList.contains('code'));
+    while (over() && k > 0.45) { k -= 0.04; scene.style.setProperty('--k', k.toFixed(2)); }
+    scene.dataset.k = k.toFixed(2);
+  }
+
+  function placeSticker(sc, i) {
+    const m = sc.querySelector('.meme'); if (!m) return;
+    const body = [...sc.querySelectorAll('.body .in')].map(e => e.getBoundingClientRect()).filter(r => r.height);
+    const bottom = Math.max(...body.map(r => r.bottom), 0), cap = $('#cap').getBoundingClientRect();
+    let top = bottom + 30;
+    const h = 100, limit = Math.min(cap.top || 1920, 1920 - S.safe.bottom) - 20;
+    if (top + h > limit) top = S.safe.top + 140;   // no room under the text: up by the labels
+    m.style.top = top + 'px';
+    const r = m.getBoundingClientRect(), clash = body.some(b => r.top < b.bottom && r.bottom > b.top && r.left < b.right && r.right > b.left);
+    if (clash || r.left < S.safe.left || r.bottom > 1920 - S.safe.bottom) { window.__memes.push({scene: 'sc' + i, placed: false, why: 'no free spot'}); m.remove(); return; }
+    window.__memes.push({scene: 'sc' + i, placed: true, at: [Math.round(r.left), Math.round(r.top)]});
+  }
+
+  window.initReel = function (spec) {
+    S = spec; const d = spec.design, root = $('#stage'), b = spec.brand || {};
+    const fonts = spec.house_font_names || {display: 'Archivo', body: 'DMSans', mono: 'JetBrainsMono'};
+    $('#fonts').textContent = Object.entries(spec.house_fonts || {}).map(([fam, url]) => `@font-face{font-family:"${fam}";src:url("${url}");font-weight:100 900}`).join('');
+    const v = {'--dark': b.navy || '#000f30', '--cream': '#f4efe4', '--on-dark': '#f4efe4', '--on-cream': '#0d0d12',
+      '--accent-on': '#a98bff', '--accent-cream': b.violet || '#3800c0', '--on-accent': '#0d0d12',
+      '--code-bg': '#0d0d12', '--code-ink': '#e8e4ff',
+      '--display': `"${fonts.display}"`, '--body': `"${fonts.body}"`, '--mono': `"${fonts.mono}"`,
+      '--st': spec.safe.top + 'px', '--sb': spec.safe.bottom + 'px', '--sl': spec.safe.left + 'px', '--sr': spec.safe.right + 'px'};
+    Object.entries(v).forEach(([a, c]) => root.style.setProperty(a, c));
+    $('#logo').src = spec.logo;
+    const n = spec.scenes.length, label = (spec.series_label || 'DATA AI TELUGU').toUpperCase().slice(0, 22);
+    $('#scenes').innerHTML = spec.scenes.map((s, i) => {
+      const tone = (i + (d.seed || 0)) % 2 ? 'cream' : 'dark';
+      return `<section class="scene ${tone}" id="sc${i}" data-shape="${SHAPES[(i + (d.seed || 0)) % SHAPES.length]}" style="visibility:hidden">` +
+        `<div class="lbl l">SC ${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')} · ${esc(label)}</div><div class="lbl r tc">00:00.0</div><div class="rule"></div>` +
+        `<div class="body">${(BUILD[s.type] || BUILD.points)(s.content || {})}</div>${s.sticker ? `<div class="meme">${esc(s.sticker)}</div>` : ''}</section>`;
+    }).join('');
+    ctx = $('#dots').getContext('2d'); S.__dark = v['--dark']; S.__cream = v['--cream'];
+    return document.fonts.ready.then(() => {
+      document.querySelectorAll('.scene').forEach((sc, i) => { sc.style.visibility = 'visible'; fit(sc); placeSticker(sc, i); sc.style.visibility = 'hidden'; });
+      return [...document.querySelectorAll('.scene')].map(s => +s.dataset.k);
+    });
+  };
+
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const ease = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+  const snap = x => Math.round(clamp(x) * 4) / 4;   // type moves in grid steps, not smooth glides
+
+  /* Halftone field: dot radius 0..1 for a point, per shape; m blends from scattered noise into the shape. */
+  function field(shape, x, y, t) {
+    const cx = x - 540, cy = y - 860, r = Math.hypot(cx, cy);
+    switch (shape) {
+      case 'circle': return clamp(1 - r / 430);
+      case 'ring': return clamp(1 - Math.abs(r - 360) / 110);
+      case 'wave': return clamp(0.5 + 0.5 * Math.sin(x / 90 + t * 2.2) - Math.abs(cy) / 900);
+      case 'diag': return clamp(1 - Math.abs((cx + cy) / 1.4) / 300);
+      case 'square': return clamp(1 - Math.max(Math.abs(cx), Math.abs(cy)) / 380);
+      case 'arrow': { const a = Math.abs(cy) / 380 + (cx + 300) / 900; return clamp(1.2 - a) * (cx > -380 ? 1 : 0); }
+      default: return ((Math.floor(x / 72) + Math.floor(y / 72)) % 2) * 0.6;
+    }
+  }
+  function drawDots(sc, local, dur, i) {
+    const dark = sc.classList.contains('dark'), step = 36, shape = sc.dataset.shape;
+    ctx.clearRect(0, 0, 1080, 1920);
+    const m = ease(local / Math.min(1.2, dur * 0.5));          // scatter -> shape at the start of the scene
+    const fade = i === 0 ? 1 - 0.65 * ease((local - 1.1) / 0.6) : 0.35;   // hook: dots first, then the title takes over
+    ctx.fillStyle = dark ? `rgba(169,139,255,${fade})` : `rgba(56,0,192,${fade * 0.8})`;
+    for (let y = step / 2; y < 1920; y += step) for (let x = step / 2; x < 1080; x += step) {
+      const n = (Math.sin(x * 12.9898 + y * 78.233 + i) * 43758.5453) % 1, noise = Math.abs(n);
+      const v = (1 - m) * noise * 0.7 + m * field(shape, x, y, local);
+      if (v > 0.04) { ctx.beginPath(); ctx.arc(x, y, v * step * 0.46, 0, 6.2832); ctx.fill(); }
+    }
+  }
+
+  function sceneAt(t) { let i = 0; S.scenes.forEach((s, j) => { if (t >= s.start - 1e-6) i = j; }); return i; }
+
+  window.renderAtTime = function (t) {
+    const i = sceneAt(t), s = S.scenes[i], local = t - s.start, dur = Math.max(0.5, s.end - s.start);
+    document.querySelectorAll('.scene').forEach((e, j) => { e.style.visibility = j === i ? 'visible' : 'hidden'; });
+    const cur = $('#sc' + i);
+    $('#dots').style.background = cur.classList.contains('dark') ? S.__dark : S.__cream;   // the scene's tone is the canvas colour
+    drawDots(cur, local, dur, i);
+    const tc = cur.querySelector('.tc'); if (tc) { const sec = t; tc.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${(sec % 60).toFixed(1).padStart(4, '0')}`; }
+    cur.querySelector('.rule').style.transform = `scaleX(${ease(local / 0.5)})`;
+    const sp0 = (s.speech ? s.speech[0] : s.start) - s.start, spd = Math.max(0.8, (s.speech ? s.speech[1] - s.speech[0] : dur) * 0.8);
+    const titleAt = i === 0 ? 1.0 : 0.08;              // hook: dot animation first, then the big title snaps in
+    cur.querySelectorAll('.h .w').forEach(w => { const j = +w.dataset.j, x = snap((local - titleAt - j * 0.09) / 0.24);
+      w.style.opacity = x > 0 ? 1 : 0; w.style.transform = `translateY(${(1 - x) * 60}px)`; });
+    const ins = [...cur.querySelectorAll('.in:not(.h)')], maxI = Math.max(1, ...ins.map(e => +e.dataset.i));
+    const stepT = Math.min(0.9, (spd * 0.6) / maxI);
+    ins.forEach(e => { const k = +e.dataset.i, at = Math.max(titleAt, sp0) + 0.1 + k * stepT, x = snap((local - at) / 0.3);
+      e.style.opacity = x > 0 ? 1 : 0; e.style.transform = `translateX(${(1 - x) * -48}px)`; });
+    const mm = cur.querySelector('.meme');
+    if (mm) { const at = sp0 + spd * 0.55, x = clamp((local - at) / 0.3), pop = x < 1 ? 1.2 - 0.2 * x : 1;
+      mm.style.opacity = x > 0 ? 1 : 0; mm.style.transform = `rotate(-6deg) scale(${x > 0 ? pop : 0.3})`; }
+    const cap = $('#cap span'), w = (s.words || []);
+    if (!w.length || s.type === 'cover') { cap.textContent = ''; cap.style.visibility = 'hidden'; return; }
+    const frac = clamp(local / Math.max(.1, dur - .2)) * 0.999;
+    let acc = 0, idx = 0; const total = w.reduce((a, b) => a + b.length + 1, 0);
+    for (; idx < w.length; idx++) { acc += w[idx].length + 1; if (acc / total > frac) break; }
+    const from = Math.floor(idx / 4) * 4;
+    cap.style.visibility = 'visible';
+    cap.innerHTML = w.slice(from, from + 4).map((x, j) => (from + j === idx ? `<em>${esc(x)}</em>` : esc(x))).join(' ');
+  };
+
+  function rgb(c) { const m = c.match(/[\d.]+/g) || [0, 0, 0]; return m.slice(0, 3).map(Number); }
+  function lum([r, g, b]) { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
+  function bgOf(e) { while (e) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*,\s*0\)|transparent/.test(c)) return rgb(c); if (e.id === 'stage') break; e = e.parentElement; }
+    return rgb($('#dots').style.background || 'rgb(0,15,48)'); }
+
+  window.qaProbe = function () {
+    const issues = [], W = 1080, Hh = 1920, sf = S.safe, texts = [];
+    const leaves = [...document.querySelectorAll('#stage *')].filter(e => { const st = getComputedStyle(e); if (st.visibility === 'hidden' || st.display === 'none') return false;
+      let p = e; while (p && p.id !== 'stage') { if (getComputedStyle(p).visibility === 'hidden' || +getComputedStyle(p).opacity < .5) return false; p = p.parentElement; }
+      return [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()); });
+    for (const e of leaves) {
+      const r = e.getBoundingClientRect(), st = getComputedStyle(e), txt = e.textContent.trim().slice(0, 60), fs = parseFloat(st.fontSize);
+      texts.push(e.textContent.trim());
+      if (r.left < sf.left - 2 || r.right > W - sf.right + 2 || r.top < sf.top - 2 || r.bottom > Hh - sf.bottom + 2) issues.push({kind: 'outside_safe_zone', text: txt, rect: [r.left, r.top, r.right, r.bottom].map(Math.round)});
+      if (fs < S.min_font) issues.push({kind: 'font_too_small', text: txt, px: Math.round(fs)});
+      const fg = rgb(st.color), bg = bgOf(e), a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      if (ratio < (/[\p{L}\p{N}]/u.test(txt) ? S.min_contrast : 3)) issues.push({kind: 'low_contrast', text: txt, ratio: +ratio.toFixed(2)});
+    }
+    const body = document.querySelector('.scene[style*="visible"] .body');
+    if (body && body.scrollHeight > body.clientHeight + 2) issues.push({kind: 'content_overflow', text: (body.textContent || '').trim().slice(0, 60)});
+    const capR = $('#cap span').getBoundingClientRect(), bodyR = body ? [...body.querySelectorAll('.in')].map(x => x.getBoundingClientRect()) : [];
+    if ($('#cap span').style.visibility !== 'hidden' && capR.height && bodyR.some(b => b.bottom > capR.top + 4 && b.top < capR.bottom && b.width)) issues.push({kind: 'caption_overlaps_content'});
+    const lg = $('#logo').getBoundingClientRect();
+    return {issues, texts, logo: [lg.left, lg.top, lg.width, lg.height].map(Math.round)};
+  };
+})();
+</script>
+</body>
+</html>

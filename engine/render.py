@@ -24,6 +24,13 @@ from . import tts
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).resolve().parent / "template.html"
+# dataaitelugu's own house style (reel.template = "motion"): bold type, one violet word, halftone dots.
+MOTION_TEMPLATE = Path(__file__).resolve().parent / "motion.html"
+HOUSE_FONTS = {"display": "Archivo", "body": "DMSans", "mono": "JetBrainsMono"}
+
+
+def template_for(cfg: dict) -> Path:
+    return MOTION_TEMPLATE if cfg.get("reel", {}).get("template", "motion") == "motion" else TEMPLATE
 LEAD, GAP_MIN, TAIL = 0.35, 0.2, 0.6
 
 
@@ -115,6 +122,9 @@ def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: lis
         "min_contrast": cfg["qa"]["min_contrast"],
         "mascot": ("data:image/png;base64," + base64.b64encode(masc.read_bytes()).decode()) if masc.exists() else None,
         "env": env or [], "fps": cfg["reel"]["fps"],
+        "brand": cfg["brand"].get("colors", {}),
+        "house_font_names": HOUSE_FONTS,
+        "house_fonts": {f: (ROOT / "fonts" / D.FONT_FILES[f]).as_uri() for f in HOUSE_FONTS.values()},
     }
 
 
@@ -126,6 +136,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
     master, timings, total, env, voice_info = build_audio(plan["scenes"], plan["voice"], out_dir / "_audio", use_tts,
                                          seed=zlib.crc32(plan["lesson_id"].encode()) % 10_000)
     spec = page_spec(plan, timings, total, cfg, env)
+    spec["design"] = {**spec["design"], "seed": zlib.crc32(plan["lesson_id"].encode()) % 7}
     frames = int(round(total * fps))
     probe_at = {int((tm["end"] - 0.25) * fps): i for i, tm in enumerate(timings)}
     keydir = out_dir / "keyframes"
@@ -140,7 +151,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
-            page.goto(TEMPLATE.as_uri(), wait_until="load")
+            page.goto(template_for(cfg).as_uri(), wait_until="load")
             fit_k = page.evaluate("s => window.initReel(s)", spec)
             memes = page.evaluate("window.__memes || []")  # where each reaction sticker went (or why it was dropped)
             for f in range(frames):
@@ -167,7 +178,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart",
                     "-shortest", str(final)], check=True)
     video_only.unlink(missing_ok=True)
-    meta = {"duration": round(total, 2), "frames": frames, "fps": fps, "timings": timings,
+    meta = {"template": template_for(cfg).stem, "duration": round(total, 2), "frames": frames, "fps": fps, "timings": timings,
             "fit_k": fit_k, "memes": memes, "probes": probes, "video": str(final), "cover": str(cover),
             "voice_track": str(master), "voice_only": str(out_dir / "_audio" / "voice.wav"),
             "bed_track": str(out_dir / "_audio" / "bed.wav"), "voice_engine": voice_info["engine"],

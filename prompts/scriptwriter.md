@@ -23,11 +23,13 @@ Previous: $prev     Next: $next
 Think in BEATS before you write. A beat is one sentence of narration and the
 single visual change it causes. Then group beats into scenes.
 
-1. Choose ONE format from the style bible that fits the lesson kind, and ONE
-   recurring device. Say which in "format" and "device".
-2. Write 5-8 scenes (the hook is written separately; start right after it).
-   Each scene: 1-3 short sentences, at most 26 words of narration, and 2-4
-   on-screen elements that the narration introduces in order. Scenes last 3-6 seconds.
+1. Follow the ONE flow from the style bible's "Our flows" that fits this reel's
+   pillar or series (explainer, Day N/100, funny AI news, local business, trend
+   remake). Name it in "format"; put the flow's repeated element in "device".
+2. Write 5-7 scenes (the hook is written separately; start right after it), one
+   per step of the flow. Each scene: 1-2 short sentences, at most 22 words of
+   narration, a 2-6 word headline with one ==marked== word, and at most 3 short
+   on-screen lines that the narration introduces in order. Scenes last 3-5 seconds.
 3. Total narration $min_words-$max_words words (the reel must land in the series
    length above). One idea per sentence, written the way it is spoken.
 4. LANGUAGE (the most important rule):

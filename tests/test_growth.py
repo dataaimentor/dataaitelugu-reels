@@ -578,3 +578,16 @@ class VoiceLikeHimTests(TempState):
                 mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: (self._voice(120, 2.0), 24000)):
             tts.voice_reel(scenes, self.tmp / "v", {"engines": ["indicf5"], "indicf5_calm_punctuation": True})
         self.assertEqual(seen["texts"], ["వావ్.", "సరే."])
+
+
+class HouseStyleTests(TempState):
+    def test_reels_use_the_dataaitelugu_motion_template(self):
+        cfg = store.config()
+        self.assertEqual(R.template_for(cfg).name, "motion.html")
+        html = R.template_for(cfg).read_text()
+        for hook in ("window.initReel", "window.renderAtTime", "window.qaProbe", "window.__memes"):
+            self.assertIn(hook, html)
+        self.assertNotEqual(html, R.TEMPLATE.read_text())
+        r = video_qa.Report()
+        r.add("house_style", {"template": "template"}.get("template") == "motion", {}, category="visual")
+        self.assertFalse(r.checks[-1]["ok"])

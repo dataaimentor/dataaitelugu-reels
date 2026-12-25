@@ -350,6 +350,8 @@ def review(meta: dict, plan: dict, cfg: dict, workdir: Path, run, use_asr: bool 
     check_layout(meta, r)
     check_frames(meta, cfg, r)
     check_logo(meta, cfg, r)
+    # dataaitelugu has its own look: the reel must come from the house motion template, never the guides layouts.
+    r.add("house_style", meta.get("template", "motion") == "motion", {"template": meta.get("template")}, category="visual")
     check_ocr(meta, plan, cfg, r)
     check_loudness(meta, cfg, r)
     check_audio_feel(meta, cfg, r)
