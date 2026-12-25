@@ -1,8 +1,29 @@
 {
   "agent": "scriptwriter",
-  "runs": 1,
-  "failures": 0,
+  "runs": 2,
+  "failures": 1,
   "recent": [
+    {
+      "subject": "AI‑Powered Stock Alerts for Kirana Store",
+      "status": "failed",
+      "started": "2026-12-25T17:44:25Z",
+      "finished": "2026-12-25T17:50:18Z",
+      "seconds": 352.51,
+      "run_id": "51823607662",
+      "error": "LLMError: all open-weight models failed: qwen3-vl-30b-a3b: do not write the hook scene; it is added separately | qwen3-vl-30b-a3b: ovh/qwen3-vl-30b-a3b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d8fa18750e6a324323763414d2c2d461\"\n} | Qwen3.5-9B: ovh/Qwen3.5-9B HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d204a7269f429741eae421617ecfcc67\"\n} | Qwen3.8-27B: ovh/Qwen3.8-27B HTTP 400: {\"message\":\"Prompt too long, max size allowed for unauthenticated users is 1000 characters\",\"info\":{\"given\":17910,\"max\":1000}} | meta/llama-3.3-70b-instruct: github/meta/ll",
+      "log": [],
+      "decisions": {
+        "recalled": [
+          "96ab1fe8cf9e",
+          "e21893a7da78",
+          "d0305c590da4",
+          "864702607bfc"
+        ],
+        "research_facts": 4
+      },
+      "models": [],
+      "model_failures": 21
+    },
     {
       "subject": "Core Responsibilities of a Data Engineer",
       "status": "ok",
@@ -36,38 +57,28 @@
     }
   ],
   "last": {
-    "subject": "Core Responsibilities of a Data Engineer",
-    "status": "ok",
-    "started": "2026-12-25T12:27:21Z",
-    "finished": "2026-12-25T12:27:33Z",
-    "seconds": 12.48,
-    "run_id": "51783753221",
-    "error": null,
-    "log": [
-      "[Day N/100 / level_clear] 5 scenes, 67 words: points > flow > compare > points > recap"
-    ],
+    "subject": "AI‑Powered Stock Alerts for Kirana Store",
+    "status": "failed",
+    "started": "2026-12-25T17:44:25Z",
+    "finished": "2026-12-25T17:50:18Z",
+    "seconds": 352.51,
+    "run_id": "51823607662",
+    "error": "LLMError: all open-weight models failed: qwen3-vl-30b-a3b: do not write the hook scene; it is added separately | qwen3-vl-30b-a3b: ovh/qwen3-vl-30b-a3b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d8fa18750e6a324323763414d2c2d461\"\n} | Qwen3.5-9B: ovh/Qwen3.5-9B HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d204a7269f429741eae421617ecfcc67\"\n} | Qwen3.8-27B: ovh/Qwen3.8-27B HTTP 400: {\"message\":\"Prompt too long, max size allowed for unauthenticated users is 1000 characters\",\"info\":{\"given\":17910,\"max\":1000}} | meta/llama-3.3-70b-instruct: github/meta/ll",
+    "log": [],
     "decisions": {
       "recalled": [
-        "d8bd84c1f279",
-        "fe3d2c5c4103",
-        "2bb0d3191345"
+        "96ab1fe8cf9e",
+        "e21893a7da78",
+        "d0305c590da4",
+        "864702607bfc"
       ],
-      "research_facts": 3,
-      "critique": {
-        "critique": "off"
-      },
-      "format": {
-        "format": "Day N/100",
-        "device": "level_clear"
-      }
+      "research_facts": 4
     },
-    "models": [
-      "groq:qwen/qwen3.8-27b"
-    ],
-    "model_failures": 2
+    "models": [],
+    "model_failures": 21
   },
   "name": "Scriptwriter",
   "role": "Writes the narration and on-screen text for one lesson",
   "color": "#d62f8a",
-  "updated": "2026-12-25T13:19:46Z"
+  "updated": "2026-12-25T17:50:52Z"
 }

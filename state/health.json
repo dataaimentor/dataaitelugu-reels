@@ -1,9 +1,9 @@
 {
-  "checked": "2026-12-25T13:19:46Z",
+  "checked": "2026-12-25T17:50:52Z",
   "level": "red",
   "problems": [
     "only 0 approved reels ready (0.0 days)",
-    "last run failed for: video_qa"
+    "last run failed for: scriptwriter, video_qa"
   ],
   "domain_of_month": "Data Engineering",
   "month": "2026-12",
@@ -19,7 +19,7 @@
   "agents": {
     "supervisor": {
       "status": "ok",
-      "at": "2026-12-25T12:18:13Z"
+      "at": "2026-12-25T17:42:30Z"
     },
     "curriculum_architect": {
       "status": "ok",
@@ -27,7 +27,7 @@
     },
     "topic_scout": {
       "status": "ok",
-      "at": "2026-12-25T12:18:13Z"
+      "at": "2026-12-25T17:42:28Z"
     },
     "lesson_planner": {
       "status": "ok",
@@ -35,7 +35,7 @@
     },
     "content_strategist": {
       "status": "ok",
-      "at": "2026-12-25T12:18:13Z"
+      "at": "2026-12-25T17:42:30Z"
     },
     "trend_scout": {
       "status": "never",
@@ -43,15 +43,15 @@
     },
     "research_agent": {
       "status": "ok",
-      "at": "2026-12-25T12:18:38Z"
+      "at": "2026-12-25T17:42:34Z"
     },
     "copyright_guard": {
       "status": "ok",
-      "at": "2026-12-25T12:18:38Z"
+      "at": "2026-12-25T17:42:34Z"
     },
     "scriptwriter": {
-      "status": "ok",
-      "at": "2026-12-25T12:27:33Z"
+      "status": "failed",
+      "at": "2026-12-25T17:50:18Z"
     },
     "hook_specialist": {
       "status": "ok",
@@ -74,8 +74,8 @@
       "at": null
     },
     "flow_monitor": {
-      "status": "never",
-      "at": null
+      "status": "ok",
+      "at": "2026-12-25T13:19:50Z"
     },
     "publisher": {
       "status": "never",

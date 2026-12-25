@@ -1,8 +1,34 @@
 {
   "agent": "copyright_guard",
-  "runs": 1,
+  "runs": 2,
   "failures": 0,
   "recent": [
+    {
+      "subject": "AI‑Powered Stock Alerts for Kirana Store",
+      "status": "ok",
+      "started": "2026-12-25T17:42:34Z",
+      "finished": "2026-12-25T17:42:34Z",
+      "seconds": 0.0,
+      "run_id": "51823607662",
+      "error": null,
+      "log": [
+        "approved 4 of 4 facts from 4 sources"
+      ],
+      "decisions": {
+        "approved": {
+          "facts": 4,
+          "of": 4,
+          "sources": [
+            "Wikipedia (open)",
+            "arXiv (open)",
+            "Wikipedia (open)",
+            "Wikipedia (open)"
+          ]
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    },
     {
       "subject": "Core Responsibilities of a Data Engineer",
       "status": "ok",
@@ -30,24 +56,25 @@
     }
   ],
   "last": {
-    "subject": "Core Responsibilities of a Data Engineer",
+    "subject": "AI‑Powered Stock Alerts for Kirana Store",
     "status": "ok",
-    "started": "2026-12-25T12:18:38Z",
-    "finished": "2026-12-25T12:18:38Z",
+    "started": "2026-12-25T17:42:34Z",
+    "finished": "2026-12-25T17:42:34Z",
     "seconds": 0.0,
-    "run_id": "51783753221",
+    "run_id": "51823607662",
     "error": null,
     "log": [
-      "approved 3 of 3 facts from 3 sources"
+      "approved 4 of 4 facts from 4 sources"
     ],
     "decisions": {
       "approved": {
-        "facts": 3,
-        "of": 3,
+        "facts": 4,
+        "of": 4,
         "sources": [
           "Wikipedia (open)",
+          "arXiv (open)",
           "Wikipedia (open)",
-          "arXiv (open)"
+          "Wikipedia (open)"
         ]
       }
     },
@@ -57,5 +84,5 @@
   "name": "Copyright Guard",
   "role": "Approves sources, blocks copied wording or code, writes the caption credits",
   "color": "#7a5c3e",
-  "updated": "2026-12-25T13:19:46Z"
+  "updated": "2026-12-25T17:50:52Z"
 }

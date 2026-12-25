@@ -7,7 +7,7 @@
     "detail": "1x TypeError: Object of type bool is not JSON serializable",
     "severity": "high",
     "last_seen": "2026-12-25T13:19:46Z",
-    "clean_runs": 0,
+    "clean_runs": 1,
     "status": "open"
   },
   "junk:no_illustrations": {
@@ -18,17 +18,40 @@
     "detail": "0 of 6 planned images across 1 reels; check the image chain (Cloudflare FLUX/SDXL)",
     "severity": "high",
     "last_seen": "2026-12-25T13:19:46Z",
-    "clean_runs": 0,
+    "clean_runs": 1,
     "status": "open"
   },
   "none:approved": {
     "first_seen": "2026-12-25T13:19:46Z",
-    "count": 1,
+    "count": 2,
     "key": "none:approved",
     "title": "Run approved no reel",
     "detail": "0 of 1 lessons approved",
     "severity": "high",
-    "last_seen": "2026-12-25T13:19:46Z",
+    "last_seen": "2026-12-25T17:50:52Z",
+    "clean_runs": 0,
+    "status": "open"
+  },
+  "failed:scriptwriter": {
+    "first_seen": "2026-12-25T17:50:52Z",
+    "count": 1,
+    "key": "failed:scriptwriter",
+    "title": "scriptwriter failed 1x",
+    "detail": "1x LLMError: all open-weight models failed: qwenN-vl-Nb-aNb: do not write the hook scene; it is added separately | qwenN-v",
+    "severity": "high",
+    "last_seen": "2026-12-25T17:50:52Z",
+    "clean_runs": 0,
+    "status": "open"
+  },
+  "provider:ovh": {
+    "first_seen": "2026-12-25T17:50:52Z",
+    "count": 1,
+    "key": "provider:ovh",
+    "title": "Model provider ovh fails most calls",
+    "detail": "12 of 12 calls failed",
+    "severity": "medium",
+    "retired": [],
+    "last_seen": "2026-12-25T17:50:52Z",
     "clean_runs": 0,
     "status": "open"
   }

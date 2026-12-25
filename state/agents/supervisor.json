@@ -1,8 +1,89 @@
 {
   "agent": "supervisor",
-  "runs": 3,
+  "runs": 6,
   "failures": 0,
   "recent": [
+    {
+      "subject": "collect",
+      "status": "ok",
+      "started": "2026-12-25T17:50:52Z",
+      "finished": "2026-12-25T17:50:52Z",
+      "seconds": 0.0,
+      "run_id": "51823607662",
+      "error": null,
+      "log": [
+        "0 reels approved into the buffer, 1 sent back to the backlog"
+      ],
+      "decisions": {
+        "approved": [],
+        "rejected_or_failed": [
+          "p-local-business-ai-powered-stock-alerts-for-kirana-store-261225"
+        ],
+        "memory": {
+          "new": 0,
+          "expired": 0,
+          "qa_lesson": 0,
+          "audience_insight": 0,
+          "fact": 7,
+          "taught": 0,
+          "style_rule": 0,
+          "hook_result": 0
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    },
+    {
+      "subject": "hand-off",
+      "status": "ok",
+      "started": "2026-12-25T17:42:30Z",
+      "finished": "2026-12-25T17:42:30Z",
+      "seconds": 0.0,
+      "run_id": "51823607662",
+      "error": null,
+      "log": [
+        "claimed 1 lessons from Data Engineering"
+      ],
+      "decisions": {
+        "claimed": [
+          "local_business / Explainer: AI‑Powered Stock Alerts for Kirana Store"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    },
+    {
+      "subject": "pre-flight",
+      "status": "ok",
+      "started": "2026-12-25T17:42:28Z",
+      "finished": "2026-12-25T17:42:28Z",
+      "seconds": 0.0,
+      "run_id": "51823607662",
+      "error": null,
+      "log": [
+        "buffer 0 ready, target 4 - making 1"
+      ],
+      "decisions": {
+        "token_budget": {
+          "used_today": 54545,
+          "left_today": 445455,
+          "per_lesson": 60000,
+          "reels_that_fit": 1
+        },
+        "buffer": {
+          "ready": 0,
+          "target": 4,
+          "to_make": 1
+        },
+        "model_credentials": [
+          "GROQ_API_KEY",
+          "GITHUB_MODELS_TOKEN",
+          "HF_TOKEN"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    },
     {
       "subject": "collect",
       "status": "ok",
@@ -88,10 +169,10 @@
   "last": {
     "subject": "collect",
     "status": "ok",
-    "started": "2026-12-25T13:19:46Z",
-    "finished": "2026-12-25T13:19:46Z",
+    "started": "2026-12-25T17:50:52Z",
+    "finished": "2026-12-25T17:50:52Z",
     "seconds": 0.0,
-    "run_id": "51783753221",
+    "run_id": "51823607662",
     "error": null,
     "log": [
       "0 reels approved into the buffer, 1 sent back to the backlog"
@@ -99,14 +180,14 @@
     "decisions": {
       "approved": [],
       "rejected_or_failed": [
-        "data-engineering--m01-t01-what-is-data-engineering--01"
+        "p-local-business-ai-powered-stock-alerts-for-kirana-store-261225"
       ],
       "memory": {
         "new": 0,
         "expired": 0,
         "qa_lesson": 0,
         "audience_insight": 0,
-        "fact": 3,
+        "fact": 7,
         "taught": 0,
         "style_rule": 0,
         "hook_result": 0
@@ -118,5 +199,5 @@
   "name": "Supervisor",
   "role": "Pre-flight checks, budgets, hand-offs and the end-of-run audit",
   "color": "#2f5bea",
-  "updated": "2026-12-25T13:19:50Z"
+  "updated": "2026-12-25T17:51:00Z"
 }

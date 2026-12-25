@@ -1,8 +1,36 @@
 {
   "agent": "research_agent",
-  "runs": 1,
+  "runs": 2,
   "failures": 0,
   "recent": [
+    {
+      "subject": "AI‑Powered Stock Alerts for Kirana Store",
+      "status": "ok",
+      "started": "2026-12-25T17:42:30Z",
+      "finished": "2026-12-25T17:42:34Z",
+      "seconds": 3.48,
+      "run_id": "51823607662",
+      "error": null,
+      "log": [
+        "4 facts drafted from 6 sources; handing them to the Copyright Guard"
+      ],
+      "decisions": {
+        "sources": {
+          "found": 8,
+          "approved": 6
+        },
+        "facts": [
+          "Inventory management is the process of tracking stock levels and balancing demand with purchase orders.",
+          "Inventory management software records and monitors inventory, orders, sales, and deliveries to prevent shortages and overstock.",
+          "ONDC is a government-backed Indian platform promoting decentralized e‑commerce, enabling small retailers like kirana stores to sell online.",
+          "AI predictions can act as authoritative cues, causing people to change decisions, such as forgoing guaranteed rewards."
+        ]
+      },
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 0
+    },
     {
       "subject": "Core Responsibilities of a Data Engineer",
       "status": "ok",
@@ -32,25 +60,26 @@
     }
   ],
   "last": {
-    "subject": "Core Responsibilities of a Data Engineer",
+    "subject": "AI‑Powered Stock Alerts for Kirana Store",
     "status": "ok",
-    "started": "2026-12-25T12:18:13Z",
-    "finished": "2026-12-25T12:18:38Z",
-    "seconds": 25.56,
-    "run_id": "51783753221",
+    "started": "2026-12-25T17:42:30Z",
+    "finished": "2026-12-25T17:42:34Z",
+    "seconds": 3.48,
+    "run_id": "51823607662",
     "error": null,
     "log": [
-      "3 facts drafted from 6 sources; handing them to the Copyright Guard"
+      "4 facts drafted from 6 sources; handing them to the Copyright Guard"
     ],
     "decisions": {
       "sources": {
-        "found": 9,
+        "found": 8,
         "approved": 6
       },
       "facts": [
-        "Site reliability engineering emphasizes automation and infrastructure-as-code to boost software availability and performance.",
-        "A computer-science glossary compiles definitions for software, data-science, and programming concepts.",
-        "A new outlier-filtering technique strengthens distributed stochastic gradient descent against Byzantine attacks."
+        "Inventory management is the process of tracking stock levels and balancing demand with purchase orders.",
+        "Inventory management software records and monitors inventory, orders, sales, and deliveries to prevent shortages and overstock.",
+        "ONDC is a government-backed Indian platform promoting decentralized e‑commerce, enabling small retailers like kirana stores to sell online.",
+        "AI predictions can act as authoritative cues, causing people to change decisions, such as forgoing guaranteed rewards."
       ]
     },
     "models": [
@@ -61,5 +90,5 @@
   "name": "Research Agent",
   "role": "Finds fresh, sourced facts for each lesson (Wikipedia, arXiv, Hacker News, Tavily)",
   "color": "#3b8bd9",
-  "updated": "2026-12-25T13:19:46Z"
+  "updated": "2026-12-25T17:50:52Z"
 }

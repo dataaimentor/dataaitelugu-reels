@@ -1,10 +1,10 @@
 {
   "workflow": "produce",
-  "run_id": "51783753221",
-  "finished": "2026-12-25T13:19:46Z",
+  "run_id": "51823607662",
+  "finished": "2026-12-25T17:50:52Z",
   "approved": [],
   "failed": [
-    "data-engineering--m01-t01-what-is-data-engineering--01"
+    "p-local-business-ai-powered-stock-alerts-for-kirana-store-261225"
   ],
-  "events": 13
+  "events": 7
 }
