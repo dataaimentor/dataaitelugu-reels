@@ -280,7 +280,11 @@ def _call(provider: str, model: str, messages: list, temperature: float, json_mo
                 ra = float(exc.headers.get("retry-after", "0") or 0)
             except ValueError:
                 ra = 0
-            if ra > 30:
+            m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", detail)
+            if not ra and m:
+                ra = 60 * float(m.group(1) or 0) + float(m.group(2))
+            per_minute = "per minute" in detail.lower()  # a per-minute limit clears within a minute: wait for it
+            if ra > (65 if per_minute else 30):
                 break  # daily/free-tier quota hit: hand over to the next free provider now
             time.sleep(ra or 4 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, LLMError, KeyError) as exc:
