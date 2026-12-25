@@ -145,7 +145,8 @@
 
   /* Halftone field: dot radius 0..1 for a point, per shape; m blends from scattered noise into the shape. */
   function field(shape, x, y, t) {
-    const cx = x - 540, cy = y - 860, r = Math.hypot(cx, cy);
+    // the shape drifts and breathes the whole scene, so the frame is never still
+    const cx = x - 540 - 60 * Math.sin(t * 0.9), cy = y - 860 - 80 * Math.cos(t * 0.7), r = Math.hypot(cx, cy) * (1 + 0.06 * Math.sin(t * 1.8));
     switch (shape) {
       case 'circle': return clamp(1 - r / 430);
       case 'ring': return clamp(1 - Math.abs(r - 360) / 110);
@@ -164,7 +165,7 @@
     ctx.fillStyle = dark ? `rgba(169,139,255,${fade})` : `rgba(56,0,192,${fade * 0.8})`;
     for (let y = step / 2; y < 1920; y += step) for (let x = step / 2; x < 1080; x += step) {
       const n = (Math.sin(x * 12.9898 + y * 78.233 + i) * 43758.5453) % 1, noise = Math.abs(n);
-      const v = (1 - m) * noise * 0.7 + m * field(shape, x, y, local);
+      const v = ((1 - m) * noise * 0.7 + m * field(shape, x, y, local)) * (0.82 + 0.18 * Math.sin(local * 2.4 + x * 0.011 + y * 0.007));
       if (v > 0.04) { ctx.beginPath(); ctx.arc(x, y, v * step * 0.46, 0, 6.2832); ctx.fill(); }
     }
   }
