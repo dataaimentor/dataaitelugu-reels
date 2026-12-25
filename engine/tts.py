@@ -334,7 +334,10 @@ def _run_cli(engine: str, jobs: list[dict], work: Path, ref: Path | None, ref_te
     except subprocess.TimeoutExpired as exc:
         raise VoiceError(f"{engine} timed out after {budget + 300:.0f}s") from exc
     if proc.returncode != 0:
-        raise VoiceError(f"{engine} failed: {(proc.stderr or proc.stdout)[-400:]}")
+        out = (proc.stderr or proc.stdout or "").strip()
+        last = next((l for l in reversed(out.splitlines()) if re.search(r"(Error|Exception|Killed|Abort)", l)), "")
+        print(f"[tts] {engine} exited with code {proc.returncode}; output tail:\n{out[-3000:]}", flush=True)
+        raise VoiceError(f"{engine} failed (exit {proc.returncode}): {last[:200] or out[-300:]}")
 
 
 def _check_files(files: list[Path]) -> None:
