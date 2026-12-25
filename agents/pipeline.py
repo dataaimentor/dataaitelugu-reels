@@ -27,7 +27,7 @@ from pathlib import Path
 
 from engine import design as D
 
-from . import art_director, budget, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, store, topic_scout, video_producer, video_qa
+from . import art_director, budget, copyright_guard, design_agent, hook_specialist, lead_magnet, memory, research, scriptwriter, series, store, topic_scout, video_producer, video_qa
 from . import curriculum as C
 from .events import agent
 
@@ -87,7 +87,8 @@ def plan(count: int | None = None) -> list[str]:
         gh_output(matrix={"lesson": []}, count=0)
         return []
     scout = topic_scout.ensure_backlog(max(cfg["buffer"]["min_backlog_lessons"], want))
-    dom, q = scout["domain"], scout["queue"][:want]
+    dom, q = scout["domain"], [dict(l) for l in scout["queue"][:want]]
+    q = series.assign(q)  # Day N/100 challenge or Tinglish explainer, by rotation
     course = C.load_course(dom["slug"])
     lanes = D.allocate_lanes(len(q), history("design_history"), seed=store.run_id() + store.stamp())
     ids = []
@@ -97,7 +98,7 @@ def plan(count: int | None = None) -> list[str]:
             _save(lesson["id"], "lesson", {"lesson": lesson, "pos": C.position(lesson), "course_title": course["title"],
                                            "lane": lane, "seed": f"{lesson['id']}:{store.run_id()}"})
             ids.append(lesson["id"])
-        sup.decide("claimed", [l["title"] for l in q])
+        sup.decide("claimed", [f"{series.label(l)}: {l['title']}" for l in q])
         sup.log(f"claimed {len(ids)} lessons from {dom['title']}")
     for lid in ids:
         step_research(lid)
@@ -253,7 +254,7 @@ def remember_qa(rep: dict, plan_: dict, title: str) -> list[str]:
 # Layout findings that mean the words do not fit their box: only shorter text fixes them.
 FIT_KINDS = {"content_overflow", "text_clipped", "outside_safe_zone", "caption_overlaps_content", "font_too_small"}
 REDESIGN_CHECKS = {"ocr_readability", "logo", "vision_review"}
-REVOICE_CHECKS = {"loudness", "voice_matches_script", "scene_sync"}
+REVOICE_CHECKS = {"loudness", "voice_matches_script", "scene_sync", "voice_length", "voice_natural", "bgm_level"}
 
 
 def route(rep: dict, hook_first: bool = True) -> dict:
@@ -317,7 +318,9 @@ def finalize(lesson_id: str) -> dict:
     L, rep = _load(lesson_id, "lesson"), _load(lesson_id, "qa")
     pkg = store.OUT / "package" / lesson_id
     result = {"lesson_id": lesson_id, "title": L["lesson"]["title"], "domain": L["lesson"]["domain"],
-              "approved": rep["approved"], "run_id": store.run_id(), "finished": store.stamp()}
+              "approved": rep["approved"], "run_id": store.run_id(), "finished": store.stamp(),
+              "series": L["lesson"].get("series", "explainer"), "day": L["lesson"].get("day"),
+              "season": L["lesson"].get("season")}
     if rep["approved"]:
         pkg.mkdir(parents=True, exist_ok=True)
         script, art, hook = _load(lesson_id, "script"), _load(lesson_id, "art"), _load(lesson_id, "hook")
@@ -329,7 +332,7 @@ def finalize(lesson_id: str) -> dict:
         caption = (first + "\n\n" if first else "") + script["caption"].strip() + "\n\n" + \
             " ".join("#" + h for h in script["hashtags"])
         # One comment ask: this lesson's specific keyword + per-reel PDF
-        # (docs/reel-<keyword>.pdf). The poller in dataaimentor-content-platform
+        # (docs/reel-<keyword>.pdf). agents/dm_responder.py
         # DMs that PDF to anyone who comments the keyword, with the generic
         # catalog as fallback. The PDF rides the result artifact to collect,
         # which copies it into docs/ for the state commit (Pages then serves it).
@@ -361,6 +364,7 @@ def finalize(lesson_id: str) -> dict:
                       hook={"spoken": hook["narration"], **hook.get("meta", {})},
                       caption_preview=caption[:160], lead_magnet=offer,
                       series_label=_load(lesson_id, "plan")["series_label"],
+                      voice_engine=(_load(lesson_id, "render_meta") or {}).get("voice_engine"),
                       meta={"format": script.get("format"), "device": script.get("device"),
                             "sources": len(creds), "template": art.get("template"), **(script.get("meta") or {})})
     store.write_json(store.OUT / "results" / f"{lesson_id}.json", result)

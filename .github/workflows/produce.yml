@@ -1,0 +1,165 @@
+name: Produce reels (agents)
+
+# Builds approved reels ahead of time into a buffer. Publishing happens
+# separately at fixed slots (publish.yml), so a slow or failed render never
+# makes a post late.
+# Scheduled runs only when the repository variable PIPELINE_ENABLED is "true";
+# a manual run always works.
+on:
+  schedule:
+    - cron: "40 20 * * *"   # 02:10 IST nightly
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Reels to make (empty = top up the buffer)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+  models: read
+  issues: write
+
+concurrency:
+  group: produce
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_MODELS_TOKEN || github.token }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+  MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+  SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+jobs:
+  plan:
+    if: github.event_name != 'schedule' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - run: pip install -r requirements.txt
+      - name: "Agent: Supervisor + Topic Scout (+ Curriculum Architect, Lesson Planner when needed)"
+        id: plan
+        env:
+          COUNT: ${{ github.event.inputs.count }}
+        run: python -m agents.cli plan ${COUNT:+--count "$COUNT"}
+      - name: Save plan state (claims, curriculum)
+        if: always()
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): plan reel batch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: events-plan, path: out/events.jsonl, if-no-files-found: ignore, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.count != '0'
+        with: { name: plan-batch, path: out/lessons/, retention-days: 7 }
+
+  reel:
+    needs: plan
+    if: needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AGENT_REEL_JOB: "1"   # shared memory: records go to out/memory/pending.jsonl, merged by collect
+      # Voice: IndicF5 -> Chatterbox -> Kokoro (engine/tts.py). The cloned voice comes from these secrets.
+      VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+      VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+      VOICE_ENGINES: ${{ vars.VOICE_ENGINES }}
+      VOICE_INDICF5: ${{ vars.VOICE_INDICF5 || 'on' }}
+      VOICE_CHATTERBOX: ${{ vars.VOICE_CHATTERBOX || 'on' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr ffmpeg inkscape gimp >/dev/null
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - uses: ./.github/actions/voice-setup
+      - uses: actions/download-artifact@v4
+        with: { name: plan-batch, path: out/lessons/ }
+      - name: "Agent: Scriptwriter"
+        run: python -m agents.cli script --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Hook Specialist"
+        run: python -m agents.cli hook --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Art Director"
+        run: python -m agents.cli art --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Video Producer"
+        run: python -m agents.cli render --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Video QA"
+        run: python -m agents.cli qa --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Revision loop (QA feedback)"
+        run: python -m agents.cli revise --lesson "${{ matrix.lesson }}"
+      - name: "Agent: Supervisor (package)"
+        id: fin
+        if: always()
+        run: python -m agents.cli finalize --lesson "${{ matrix.lesson }}" || echo "approved=false" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.fin.outputs.approved == 'true'
+        with: { name: "reel-${{ matrix.lesson }}", path: "out/package/${{ matrix.lesson }}/", retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "result-${{ matrix.lesson }}"
+          path: |
+            out/results/
+            out/events.jsonl
+            out/memory/
+            out/lessons/${{ matrix.lesson }}/qa_report.json
+            out/lessons/${{ matrix.lesson }}/render/keyframes/
+          if-no-files-found: warn
+          retention-days: 14
+
+  collect:
+    needs: [plan, reel]
+    if: always() && needs.plan.outputs.count != '0' && needs.plan.outputs.count != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "result-*", path: dl/ }
+      - uses: actions/download-artifact@v4
+        with: { name: events-plan, path: dl/events-plan/ }
+        continue-on-error: true
+      - name: "Agent: Supervisor (collect, audit)"
+        env:
+          CLAIMED: ${{ toJSON(fromJSON(needs.plan.outputs.matrix).lesson) }}
+        run: |
+          git pull -q --rebase origin main
+          python -m agents.cli collect
+      - name: "Agent: Flow Monitor (failed, skipped or empty stages -> one issue each)"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAIMED: ${{ toJSON(fromJSON(needs.plan.outputs.matrix).lesson) }}
+        run: python -m agents.cli flow
+      - name: Save buffer and agent status
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): add approved reels to buffer"

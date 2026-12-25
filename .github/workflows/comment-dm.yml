@@ -1,0 +1,43 @@
+name: Comment keyword DMs
+
+# Sends the free PDF to people who comment a reel's keyword (agents/dm_responder.py).
+# Runs only when the repository variable DM_ENABLED is "true"; a manual run can be a dry run.
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly: Meta allows a private reply within 7 days of the comment
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the DMs it would send without sending"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: comment-dm
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    if: vars.DM_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+      LEAD_MAGNET_PAGES_URL: ${{ vars.LEAD_MAGNET_PAGES_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: "Agent: DM responder"
+        run: python -m agents.cli dm ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+      - name: Save who was answered
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): comment keyword DMs"

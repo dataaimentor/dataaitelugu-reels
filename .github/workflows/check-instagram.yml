@@ -1,0 +1,25 @@
+name: Check Instagram connection
+
+# Manual and read only: shows which Instagram account the Meta token reaches
+# and how the video will be sent. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+      PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python -m agents.cli check-instagram

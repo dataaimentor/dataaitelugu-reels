@@ -97,7 +97,7 @@ def _openrouter_free(vision: bool) -> list[str]:
     key = "vision" if vision else "text"
     if key not in _or_cache:
         try:
-            req = urllib.request.Request("https://openrouter.ai/api/v1/models", headers={"User-Agent": "dataaimentor-agents"})
+            req = urllib.request.Request("https://openrouter.ai/api/v1/models", headers={"User-Agent": "dataaitelugu-agents"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode())["data"]
         except Exception:  # noqa: BLE001
@@ -125,7 +125,7 @@ def _listed(provider: str) -> list[str]:
         if token and provider in MODEL_LISTS:
             url = MODEL_LISTS[provider].replace("{account}", os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
             try:
-                req = urllib.request.Request(url, headers={**_auth(token), "User-Agent": "dataaimentor-agents"})
+                req = urllib.request.Request(url, headers={**_auth(token), "User-Agent": "dataaitelugu-agents"})
                 with urllib.request.urlopen(req, timeout=30) as r:
                     data = json.loads(r.read().decode())
                 rows = data.get("data") or data.get("result") or []
@@ -195,7 +195,7 @@ def parse_json(raw: str) -> dict:
 
 def _post(url: str, token: str, body: dict, timeout: int = 180, extra: dict | None = None) -> dict:
     headers = {**_auth(token), "Content-Type": "application/json",
-               "Accept": "application/json", "User-Agent": "dataaimentor-agents"}
+               "Accept": "application/json", "User-Agent": "dataaitelugu-agents"}
     headers.update(extra or {})
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -210,7 +210,7 @@ def _call(provider: str, model: str, messages: list, temperature: float, json_mo
     url, _ = ENDPOINTS[provider]
     url = url.replace("{account}", os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""))
     extra = {"X-GitHub-Api-Version": "2022-11-28"} if provider == "github" else \
-        {"HTTP-Referer": "https://github.com/dataaimentor/guides", "X-Title": "dataaimentor agents"} if provider == "openrouter" else {}
+        {"HTTP-Referer": "https://github.com/dataaimentor/dataaitelugu-reels", "X-Title": "dataaitelugu agents"} if provider == "openrouter" else {}
     token = _token(provider)
     if not token:
         raise LLMError(f"{provider}: no token configured")

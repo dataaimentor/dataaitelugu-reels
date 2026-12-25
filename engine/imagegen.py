@@ -24,7 +24,7 @@ HF = "https://router.huggingface.co/hf-inference/models/{model}"
 
 def _request(url: str, token: str, body: dict, timeout: int = 120) -> tuple[bytes, str]:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "dataaimentor-agents"})
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "dataaitelugu-agents"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(), r.headers.get("Content-Type", "")
 

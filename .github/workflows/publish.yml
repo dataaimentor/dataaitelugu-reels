@@ -1,0 +1,67 @@
+name: Publish reel (agents)
+
+# Two posts a day through Meta's Graph API (agents/publisher.py). Times are UTC;
+# keep config/pipeline.json -> schedule in step. Needs META_ACCESS_TOKEN and
+# META_IG_USER_ID secrets for @dataaitelugu.
+#   09:00 UTC = 2:30 PM IST = 9:00 AM UK (GMT) = 4:00 AM US Eastern
+#   14:00 UTC = 7:30 PM IST = 2:00 PM UK (GMT) = 9:00 AM US Eastern
+on:
+  schedule:
+    - cron: "0 9 * * *"
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check the next reel and the Meta token without posting"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # AUTO_PUBLISH=true is the master switch for scheduled posts. Manual runs may
+    # publish only when dry_run is off AND the switch is on.
+    if: vars.AUTO_PUBLISH == 'true' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      META_LOGIN_FLOW: ${{ vars.META_LOGIN_FLOW || 'unified_login' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION || 'v27.0' }}
+      # Leave unset to upload the file itself (unified_login / facebook_login).
+      # instagram_login needs a public URL: https://raw.githubusercontent.com/<owner>/<repo>/main once the repo is public.
+      PUBLIC_MEDIA_BASE_URL: ${{ vars.PUBLIC_MEDIA_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: "Agent: Publisher (Meta Graph API -> Instagram)"
+        run: python -m agents.cli publish ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+      - name: "Agent: Flow Monitor (publish path audit)"
+        if: always()
+        continue-on-error: true
+        run: python -m agents.cli flow --posting
+      - name: Save posted state
+        if: always()
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): publish reel"
+      - name: "Agent: Supervisor (top up buffer if low)"
+        if: always()
+        run: |
+          READY=$(ls state/ready/*.json 2>/dev/null | wc -l)
+          echo "Approved reels left: $READY"
+          if [ "$READY" -lt 2 ]; then
+            echo "Buffer low - starting a production run now."
+            gh workflow run produce.yml
+          fi

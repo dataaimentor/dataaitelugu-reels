@@ -1,10 +1,9 @@
 """Engagement Analyst: turns Instagram results into what the pipeline makes next.
 
 Daily, before Produce:
-  1. fetch     per-reel metrics for @dataaimentor (Windsor AI REST API, or the
-               Instagram Graph API as fallback); each day's pull is saved to
-               state/insights/metrics/<date>.json so history outlives Windsor's
-               30-day free window
+  1. fetch     per-reel metrics for @dataaitelugu from the Instagram Graph API
+               (META_ACCESS_TOKEN / META_IG_USER_ID, read only); each day's pull
+               is saved to state/insights/metrics/<date>.json
   2. join      match every reel to what the pipeline knows about it
                (state/posted: lesson, hook pattern, cover style, script format,
                critique arm) by the caption's first line (= the cover title)
@@ -40,8 +39,7 @@ from datetime import datetime, timedelta, timezone
 from . import memory, store
 
 DEFAULTS = {
-    "source_order": ["windsor", "graph", "snapshot"],
-    "windsor_account": "17841476956181310",
+    "source_order": ["graph", "snapshot"],
     "min_age_hours": 48,
     "confirm_hours": 26,
     "keep_days": 120,
@@ -52,13 +50,20 @@ DEFAULTS = {
     "weights": {"retention": 0.5, "watch": 0.2, "engagement": 0.3},
     "engagement_weights": {"saves": 3, "shares": 3, "reposts": 3, "comments": 2, "likes": 1},
 }
-# No media_reposts: with an Instagram Login connection the Insights Media API
-# rejects the whole request ("does not support the metrics: reposts"); reposts
-# need a Facebook Login connection. normalise() keeps reposts=None when absent.
-WINDSOR_FIELDS = ["media_id", "timestamp", "media_type", "media_caption", "media_reach", "media_views",
-                  "media_like_count", "media_comments_count", "media_saved", "media_shares",
-                  "media_reel_avg_watch_time", "media_reel_skip_rate"]
-GRAPH = "https://graph.instagram.com/v23.0"
+def graph_base() -> str:
+    """Same host and version the publisher uses (META_LOGIN_FLOW / META_API_VERSION)."""
+    from .meta_publish import LOGIN_FLOW_HOSTS
+    flow = (os.environ.get("META_LOGIN_FLOW") or "unified_login").strip().lower()
+    host = LOGIN_FLOW_HOSTS.get(flow, LOGIN_FLOW_HOSTS["unified_login"])
+    return f"{host}/{(os.environ.get('META_API_VERSION') or 'v27.0').strip()}"
+
+
+def graph_credentials() -> tuple[str | None, str | None]:
+    tok = os.environ.get("META_ACCESS_TOKEN") or os.environ.get("IG_ACCESS_TOKEN")
+    uid = os.environ.get("META_IG_USER_ID") or os.environ.get("IG_USER_ID")
+    if tok and tok.lower().startswith("bearer "):
+        tok = tok[7:].strip()
+    return tok, uid
 
 
 def cfg() -> dict:
@@ -105,40 +110,26 @@ def normalise(row: dict) -> dict:
 
 
 def _get_json(url: str, timeout: int = 60) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "dataaimentor-agents"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dataaitelugu-agents"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as exc:
-        # Include the response body: Windsor/Graph explain a 400 there (bad field,
+        # Include the response body: Graph explains a 400 there (bad field,
         # unconnected account, invalid key), and without it the daily log only
         # says "HTTP Error 400". Redact any credential echoed back.
         body = exc.read().decode("utf-8", "replace")[:400]
-        for secret in (os.environ.get("WINDSOR_API_KEY"), os.environ.get("IG_ACCESS_TOKEN")):
+        for secret in (graph_credentials()[0],):
             if secret:
                 body = body.replace(secret, "<redacted>")
         raise RuntimeError(f"HTTP {exc.code}: {body}") from exc
 
 
-def fetch_windsor(days: int = 30) -> list[dict]:
-    key = os.environ.get("WINDSOR_API_KEY")
-    if not key:
-        return []
-    q = {"api_key": key, "date_preset": f"last_{days}dT", "fields": ",".join(WINDSOR_FIELDS)}
-    acct = str(cfg().get("windsor_account") or "").removeprefix("instagram__")
-    if acct:
-        # Bare account ID: the "<connector>__<id>" form is only for Windsor's
-        # /all endpoint. On /instagram it matches no connected account and
-        # Windsor answers 400, which silently left us on stale snapshots.
-        q["select_accounts"] = acct
-    data = _get_json("https://connectors.windsor.ai/instagram?" + urllib.parse.urlencode(q))
-    return [normalise(r) for r in data.get("data", []) if r.get("media_id")]
-
-
 def fetch_graph(limit: int = 50) -> list[dict]:
-    tok, uid = os.environ.get("IG_ACCESS_TOKEN"), os.environ.get("IG_USER_ID")
+    tok, uid = graph_credentials()
     if not (tok and uid):
         return []
+    GRAPH = graph_base()
     media = _get_json(f"{GRAPH}/{uid}/media?" + urllib.parse.urlencode(
         {"fields": "id,caption,timestamp,media_type,media_product_type,like_count,comments_count",
          "limit": limit, "access_token": tok})).get("data", [])
@@ -184,7 +175,7 @@ def fetch(run=None) -> str:
             log("no live source answered; scoring from saved snapshots")
             return "snapshot"
         try:
-            rows = fetch_windsor() if source == "windsor" else fetch_graph()
+            rows = fetch_graph()
         except Exception as exc:  # noqa: BLE001 - fall through to the next source
             log(f"{source} failed: {type(exc).__name__}: {str(exc)[:160]}")
             continue
@@ -229,12 +220,13 @@ def _parse_ts(s: str):
 def join() -> list[dict]:
     posted = [store.read_json(p) for p in (store.STATE / "posted").glob("*.json")]
     by_title = {_key((p.get("hook") or {}).get("cover_title", "")): p for p in posted if (p.get("hook") or {}).get("cover_title")}
+    by_id = {str(p["ig_media_id"]): p for p in posted if p.get("ig_media_id")}  # the publisher records Meta's id
     reels = []
     for r in load_metrics().values():
         if r.get("type") not in ("REELS", "VIDEO"):
             continue
-        p = by_title.get(_key(r.get("first_line", "")))
-        if p is None:  # Zapier posts a few minutes after the release
+        p = by_id.get(str(r.get("id"))) or by_title.get(_key(r.get("first_line", "")))
+        if p is None:  # no media id recorded: match by time instead
             ts = _parse_ts(r.get("ts", ""))
             for cand in posted:
                 pt = _parse_ts(cand.get("posted", ""))
@@ -249,7 +241,7 @@ def join() -> list[dict]:
                       "template": meta.get("template"),
                       "module": (p or {}).get("lesson_id", "").split("--")[1].split("-t")[0] if p else None,
                       "hook_pattern": hook.get("pattern"), "cover_style": hook.get("cover_style"),
-                      "ab": hook.get("ab")})
+                      "ab": hook.get("ab"), "series": (p or {}).get("series")})
     return reels
 
 
@@ -426,7 +418,7 @@ def choose_hook(ranked: list[tuple[float, float, dict]], seed: str) -> tuple[tup
 def confirm_posts(run=None) -> dict:
     """Read back Instagram: mark each released reel confirmed once its post shows up in the metrics.
 
-    Zapier gives no delivery receipt, so the daily Windsor / Graph pull is the confirmation:
+    The publisher records the media id Meta returns; for anything posted without one, the daily Graph pull is the confirmation:
     a reel counts as live when a post with its cover title (the caption's first line) appears,
     or one appears within 3 hours after its release. Returns confirmed / waiting / missing lists."""
     metrics = list(load_metrics().values())

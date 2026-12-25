@@ -4,8 +4,8 @@
 # rebase never has to merge the same file.
 set -euo pipefail
 msg="$1"
-git config user.name "dataaimentor-bot"
-git config user.email "dataaimentor-bot@users.noreply.github.com"
+git config user.name "dataaitelugu-bot"
+git config user.email "dataaitelugu-bot@users.noreply.github.com"
 mkdir -p memory
 git add -A state curriculum archive memory
 # Per-reel lead-magnet PDFs land in docs/ (produce collect / publish); Pages serves them.

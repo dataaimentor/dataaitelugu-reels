@@ -43,7 +43,7 @@ REGISTRY = [
     {"id": "flow_monitor", "name": "Flow Monitor", "color": "#d93025",
      "role": "Watches every stage; raises failed, skipped or empty steps as one issue each"},
     {"id": "publisher", "name": "Publisher", "color": "#5c6b8a",
-     "role": "Takes the next approved reel to a GitHub Release for Zapier"},
+     "role": "Posts the next approved reel to Instagram through Meta's Graph API"},
 ]
 IDS = {a["id"] for a in REGISTRY}
 

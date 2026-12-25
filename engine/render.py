@@ -1,4 +1,4 @@
-"""Deterministic reel renderer: Kokoro voice-over + Playwright frames + FFmpeg.
+"""Deterministic reel renderer: Telugu voice-over (IndicF5 / Chatterbox / Kokoro) + Playwright frames + FFmpeg.
 
 The page (engine/template.html) draws each frame from the design spec; the
 renderer also probes the live DOM at the end of every scene so the QA agent
@@ -17,12 +17,22 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from . import audio_fx as FX
 from . import design as D
 from . import tts
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).resolve().parent / "template.html"
-LEAD, GAP, TAIL = 0.35, 0.3, 0.6
+LEAD, GAP_MIN, TAIL = 0.35, 0.2, 0.6
+
+
+def trim_silence(audio: np.ndarray, thresh: float = 0.01, keep: float = 0.06) -> np.ndarray:
+    """Cut the dead air a TTS engine leaves at the start and end of a line (pauses are added on purpose)."""
+    loud = np.flatnonzero(np.abs(audio) > thresh)
+    if loud.size == 0:
+        return audio
+    pad = int(tts.SR * keep)
+    return audio[max(0, loud[0] - pad): min(audio.size, loud[-1] + pad)]
 
 
 def ffmpeg() -> str:
@@ -34,21 +44,32 @@ def ffmpeg() -> str:
 
 
 def build_audio(scenes: list[dict], voice: str, work: Path, use_tts: bool = True, seed: int = 0):
+    """Voice track for the reel. The voice engine is picked once for the whole reel
+    (tts.voice_reel); returns (master_wav, timings, total_sec, mouth_envelope, voice_info)."""
     work.mkdir(parents=True, exist_ok=True)
     parts, timings, cursor = [np.zeros(int(tts.SR * LEAD), np.float32)], [], LEAD
-    for i, sc in enumerate(scenes):
-        wav = work / f"scene_{i}.wav"
-        if use_tts:
-            tts.synth(sc["narration"], voice, wav)
-        else:
+    if use_tts:
+        info = tts.voice_reel(scenes, work / "voice", kokoro_voice=voice)
+        wavs = [Path(f) for f in info["files"]]
+    else:
+        info = {"engine": "silence", "tried": [], "reference": "none"}
+        wavs = []
+        for i, sc in enumerate(scenes):
+            wav = work / f"scene_{i}.wav"
             tts.silence(max(2.0, len(sc["narration"].split()) / 2.6), wav)
+            wavs.append(wav)
+    key = f"{seed}"
+    for i, (sc, wav) in enumerate(zip(scenes, wavs)):
         audio, sr = sf.read(wav, dtype="float32")
         assert sr == tts.SR, sr
+        audio = trim_silence(audio)
         dur = len(audio) / sr
+        gap = max(GAP_MIN, FX.pause_after(sc, i, len(scenes), key)) if i < len(scenes) - 1 else GAP_MIN
         start = cursor if i else 0.0
-        end = cursor + dur + GAP
-        timings.append({"start": round(start, 3), "end": round(end, 3), "speech": [round(cursor, 3), round(cursor + dur, 3)]})
-        parts += [audio, np.zeros(int(tts.SR * GAP), np.float32)]
+        end = cursor + dur + gap
+        timings.append({"start": round(start, 3), "end": round(end, 3), "speech": [round(cursor, 3), round(cursor + dur, 3)],
+                        "pause_after": round(gap, 2)})
+        parts += [audio, np.zeros(int(tts.SR * gap), np.float32)]
         cursor = end
     parts.append(np.zeros(int(tts.SR * TAIL), np.float32))
     voice_track = np.concatenate(parts)
@@ -58,13 +79,15 @@ def build_audio(scenes: list[dict], voice: str, work: Path, use_tts: bool = True
     env = np.clip(rms / (np.percentile(rms[rms > 0], 95) if (rms > 0).any() else 1), 0, 1)
     env = np.convolve(env, np.ones(3) / 3, mode="same")  # smooth so the bob looks natural
     timings[-1]["end"] = round(total, 3)
-    mix = voice_track + tts.ambient_bed(total, seed)
+    sound = FX.mix(voice_track, timings, key, FX.config())
+    sf.write(work / "voice.wav", voice_track, tts.SR)   # QA measures pauses and pitch on these
+    sf.write(work / "bed.wav", sound["bed"], tts.SR)
     raw = work / "mix.wav"
-    sf.write(raw, np.clip(mix, -1, 1), tts.SR)
+    sf.write(raw, sound["mix"], tts.SR)
     master = work / "master.wav"
     subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(raw), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
                     "-ar", "48000", "-ac", "1", str(master)], check=True)
-    return master, timings, total, [round(float(x), 3) for x in env]
+    return master, timings, total, [round(float(x), 3) for x in env], info
 
 
 def page_spec(plan: dict, timings: list[dict], total: float, cfg: dict, env: list | None = None) -> dict:
@@ -96,7 +119,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
 
     out_dir.mkdir(parents=True, exist_ok=True)
     fps, W, H = cfg["reel"]["fps"], cfg["reel"]["width"], cfg["reel"]["height"]
-    master, timings, total, env = build_audio(plan["scenes"], plan["voice"], out_dir / "_audio", use_tts,
+    master, timings, total, env, voice_info = build_audio(plan["scenes"], plan["voice"], out_dir / "_audio", use_tts,
                                          seed=zlib.crc32(plan["lesson_id"].encode()) % 10_000)
     spec = page_spec(plan, timings, total, cfg, env)
     frames = int(round(total * fps))
@@ -141,6 +164,8 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
     video_only.unlink(missing_ok=True)
     meta = {"duration": round(total, 2), "frames": frames, "fps": fps, "timings": timings,
             "fit_k": fit_k, "probes": probes, "video": str(final), "cover": str(cover),
-            "voice_track": str(master)}
+            "voice_track": str(master), "voice_only": str(out_dir / "_audio" / "voice.wav"),
+            "bed_track": str(out_dir / "_audio" / "bed.wav"), "voice_engine": voice_info["engine"],
+            "voice_tried": voice_info.get("tried", []), "voice_reference": voice_info.get("reference")}
     (out_dir / "render.json").write_text(json.dumps(meta, indent=2))
     return meta

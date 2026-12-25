@@ -1,27 +1,23 @@
-"""Comment-keyword PDF offer for lesson reels.
+"""Comment-keyword PDF offer for lesson reels (@dataaitelugu).
 
 Each lesson reel gets a SPECIFIC keyword derived from its own title/topic
 (e.g. "ETL vs ELT Paradigm Shift" -> ETL) and a per-reel PDF built for that
-lesson, hosted at https://dataaimentor.github.io/guides/reel-<keyword>.pdf
-(docs/reel-<keyword>.pdf in this repo). The caption's first line is:
+lesson, docs/reel-<keyword>.pdf in this repo, served from PAGES_URL once the
+repo has GitHub Pages. The caption's first line is the one ask:
 
-    Comment ETL and I'll DM you the free 30-page ETL vs ELT Paradigm Shift Guide PDF.
+    Comment ETL cheyyandi, free 30-page ETL vs ELT Paradigm Shift Guide PDF DM lo pampistha.
     (prefixed with the book emoji in the actual caption)
 
-Delivery + follow gate live in dataaimentor-content-platform, NOT here:
-this repo has no poller and sends no DMs. Its poller resolves
-reel-<keyword>.pdf by that URL pattern (generic catalog guides below are
-fallback only when the per-reel PDF is not yet live) and, with
-FOLLOW_GATE=true (default there), sends an access-prompt private reply with
-NO PDF link; the tap opens the messaging window + profile consent, follow
-status is checked (not-following loops, unavailable falls back to
-ask-once-then-deliver), and only then is this lesson's PDF DM'd.
-FOLLOW_GATE=false there is the only direct-PDF path. See COMMENT_TO_DM.md.
-The recap narration also speaks the CTA (spoken_cta below) with the same
-keyword as the caption.
-state/lead_magnets.json is the registry of issued keywords
-(lesson_id -> offer); it keeps a lesson's keyword stable across
-produce/publish and prevents collisions between lessons.
+The recap narration speaks the same keyword: spoken_cta() in Roman Tinglish for
+the captions and spoken_cta_te() in Telugu script for the voice, with the
+keyword spelled out letter by letter so viewers type it right.
+
+Generic catalog guides (fallback when a specific PDF cannot be made) are the
+dataaimentor guides already live at GENERIC_PAGES_URL.
+
+DMs are sent by agents/dm_responder.py (comment-dm workflow), which reads
+this registry: state/lead_magnets.json (lesson_id -> offer) keeps a lesson's
+keyword stable across produce/publish and prevents collisions.
 """
 
 from __future__ import annotations
@@ -31,14 +27,16 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HANDLE = "@dataaimentor"
-# Follow-gate ownership (COMMENT_TO_DM.md): gate + DM sending are in
-# dataaimentor-content-platform (FOLLOW_GATE default true); guides only
-# guarantees caption keyword line 1 + spoken recap CTA + the PDF file.
-FOLLOW_GATE_OWNER_REPO = "dataaimentor-content-platform"
-FOLLOW_GATE_DEFAULT = True
+HANDLE = "@dataaitelugu"
+SPOKEN_HANDLE_TE = "డేటా ఏఐ తెలుగు"
+# DM delivery lives in this repo: agents/dm_responder.py (workflow comment-dm.yml).
+DM_OWNER = "agents/dm_responder.py"
+MAX_KEYWORD = 8  # the reel says the keyword letter by letter, so it stays short (SQL, ETL, SCHEMA)
 REEL_PAGES = 30  # cover + contents + 28 content pages; caption states this count
-PAGES_URL = "https://dataaimentor.github.io/guides"
+import os as _os
+
+PAGES_URL = _os.environ.get("LEAD_MAGNET_PAGES_URL", "https://dataaimentor.github.io/dataaitelugu-reels").rstrip("/")
+GENERIC_PAGES_URL = "https://dataaimentor.github.io/guides"   # the generic catalog PDFs live there
 
 # Generic fallback catalog: (keyword, exact catalog title, pdf file in docs/, topic terms).
 GUIDES: list[tuple[str, str, str, tuple[str, ...]]] = [
@@ -77,7 +75,7 @@ GUIDES: list[tuple[str, str, str, tuple[str, ...]]] = [
      ("data quality", "data preparation", "cleaning", "deduplicate", "null handling")),
     # New guide built for the core-data-formats / data-storage-basics lessons, which
     # previously had no matching PDF. Needs a matching catalog entry in
-    # dataaimentor-content-platform config/lead_magnets.json (keyword FORMATS).
+    # its PDF lives in the guides repo's Pages (GENERIC_PAGES_URL).
     ("FORMATS", "Data Formats and Storage Guide", "guide-2026-12-18-data-formats-storage.pdf",
      ("data format", "parquet", "avro", "csv", "json", "columnar", "object storage",
       "storage basics", "file format", "compression", "partitioning", "small files")),
@@ -166,11 +164,11 @@ def _tokens(text: str) -> list[tuple[str, bool]]:
 
 
 def derive_keyword(lesson: dict, used: set[str] | None = None) -> str | None:
-    """Specific 3-12 char uppercase keyword for this lesson, or None.
+    """Specific 3-8 char uppercase keyword for this lesson, or None.
 
     Deterministic from the title (then topic/subtopic): a leading acronym
     wins (ETL vs ELT -> ETL); otherwise the first distinctive word, combined
-    with the next when that stays readable (Delta MERGE -> DELTAMERGE,
+    with the next when that stays short (SQL joins -> SQLJOINS,
     Schema Evolution -> SCHEMA). Reserved generic keywords and keywords in
     ``used`` (already issued to other lessons) are avoided by combining with
     the next distinctive word, then by a digit suffix (ETL2).
@@ -198,12 +196,18 @@ def derive_keyword(lesson: dict, used: set[str] | None = None) -> str | None:
             candidates.append(words[0] + words[1])
     seen: list[str] = []
     for cand in candidates:
-        if 3 <= len(cand) <= 12 and cand not in seen:
+        if 3 <= len(cand) <= MAX_KEYWORD and cand not in seen:
             seen.append(cand)
+    # Short keywords only: the voice spells the keyword letter by letter in Telugu.
+    for w in words:
+        if 3 <= len(w) <= MAX_KEYWORD and w not in seen:
+            seen.append(w)
+    if not seen:
+        seen.append(words[0][:MAX_KEYWORD])
     for cand in seen:
         if cand not in used:
             return cand
-    base = seen[0][:11]
+    base = seen[0][:MAX_KEYWORD - 1]
     for n in range(2, 100):
         if f"{base}{n}" not in used:
             return f"{base}{n}"
@@ -255,8 +259,14 @@ def generic_offer(lesson: dict) -> dict:
 
 def caption_cta(lesson: dict, offer: dict | None = None) -> str:
     offer = offer or reel_offer(lesson)
-    return (f"📘 Comment {offer['keyword']} and I'll DM you the free "
-            f"{offer['pages']}-page {strip_lesson_label(offer['title'])} PDF.")
+    return (f"📘 Comment {offer['keyword']} cheyyandi, free {offer['pages']}-page "
+            f"{strip_lesson_label(offer['title'])} PDF DM lo pampistha.")
+
+
+def pdf_url(offer: dict) -> str:
+    """Where the DM sends people: this repo's Pages for a per-reel PDF, the guides catalog otherwise."""
+    base = PAGES_URL if offer.get("specific", True) else GENERIC_PAGES_URL
+    return f"{base}/{offer['pdf']}"
 
 
 def with_caption_cta(caption: str, lesson: dict, offer: dict | None = None) -> str:
@@ -286,40 +296,58 @@ def with_caption_cta(caption: str, lesson: dict, offer: dict | None = None) -> s
 # --- spoken CTA (recap narration) ------------------------------------------
 
 def spoken_cta(lesson: dict, offer: dict | None = None) -> str:
-    """Exact recap sentence: same keyword as the caption, free PDF + follow."""
+    """Exact recap sentence in Roman Tinglish: same keyword as the caption, free PDF + follow."""
     offer = offer or reel_offer(lesson, load_registry())
-    return f"Comment {offer['keyword']} for the free PDF, and follow {HANDLE}."
+    return f"Free PDF kavalante {offer['keyword']} ani comment cheyyandi, inka {HANDLE} ni follow avvandi."
+
+
+def spoken_cta_te(lesson: dict, offer: dict | None = None) -> str:
+    """The same sentence in Telugu script for the voice; the keyword is spelled letter by letter."""
+    from engine.tinglish import spell
+    offer = offer or reel_offer(lesson, load_registry())
+    return (f"ఫ్రీ పీడీఎఫ్ కావాలంటే {spell(offer['keyword'])} అని కామెంట్ చేయండి, "
+            f"ఇంకా {SPOKEN_HANDLE_TE} ని ఫాలో అవ్వండి.")
 
 
 def has_spoken_cta(text: str, lesson: dict, offer: dict | None = None) -> bool:
     offer = offer or reel_offer(lesson, load_registry())
     t = str(text or "").lower()
-    return bool(re.search(rf"\bcomment\s+{re.escape(offer['keyword'].lower())}\b", t)
+    return bool(re.search(rf"\b{re.escape(offer['keyword'].lower())}\b\s+ani\s+comment", t)
                 and "free pdf" in t and "follow" in t and HANDLE in t)
+
+
+def has_spoken_cta_te(text: str, lesson: dict, offer: dict | None = None) -> bool:
+    return spoken_cta_te(lesson, offer) in str(text or "")
 
 
 def ensure_spoken_cta(script: dict, lesson: dict,
                       offer: dict | None = None) -> bool:
-    """Append the spoken CTA to the recap narration if missing/wrong keyword.
+    """Make the recap end with the spoken CTA, in `narration` and in `say`.
 
-    Deterministic enforcement behind the scriptwriter prompt: every lesson
-    reel ends by saying comment KEYWORD for the free PDF + follow handle,
-    with the keyword matching that lesson's caption offer. Idempotent.
-    Returns True when narration was changed.
+    Deterministic enforcement behind the scriptwriter prompt: every reel ends
+    by saying the keyword (same as the caption's) for the free PDF + follow.
+    A stale or wrong-keyword ask is dropped first. Idempotent; returns True
+    when anything changed.
     """
     scenes = script.get("scenes") or []
     recap = next((s for s in reversed(scenes)
                   if isinstance(s, dict) and s.get("type") == "recap"), None)
     if recap is None:
         return False
+    changed = False
     narration = str(recap.get("narration") or "").strip()
-    if has_spoken_cta(narration, lesson, offer):
-        return False
-    # Drop a stale/wrong-keyword comment ask sentence, keep the takeaways.
-    kept = [sent.strip() for sent in re.split(r"(?<=[.!?])\s+", narration)
-            if sent.strip() and not re.search(r"(?i)\bcomment\s+[A-Z][A-Z0-9]{1,14}\b", sent)]
-    recap["narration"] = " ".join([*kept, spoken_cta(lesson, offer)])
-    return True
+    if not has_spoken_cta(narration, lesson, offer):
+        kept = [sent.strip() for sent in re.split(r"(?<=[.!?])\s+", narration)
+                if sent.strip() and not re.search(r"(?i)\bcomment\b", sent)]
+        recap["narration"] = " ".join([*kept, spoken_cta(lesson, offer)])
+        changed = True
+    say = str(recap.get("say") or "").strip()
+    if not has_spoken_cta_te(say, lesson, offer):
+        kept = [sent.strip() for sent in re.split(r"(?<=[.!?।])\s+", say)
+                if sent.strip() and "కామెంట్" not in sent]
+        recap["say"] = " ".join([*kept, spoken_cta_te(lesson, offer)])
+        changed = True
+    return changed
 
 
 # --- keyword registry (state/lead_magnets.json) ---------------------------
@@ -440,8 +468,8 @@ def _page_stream(title: str, lines: list[str], footer: str) -> str:
 def build_pdf(title: str, subtitle: str, content_pages: list[tuple[str, list[str]]],
               keyword: str) -> bytes:
     """Cover + contents + content_pages as a valid PDF (bytes)."""
-    pages = [(title, [subtitle, "", "Data AI Mentor - @dataaimentor", "",
-                       f"Comment {keyword} on the Data AI Mentor reel and this "
+    pages = [(title, [subtitle, "", "Data AI Telugu - @dataaitelugu", "",
+                       f"Comment {keyword} on the Data AI Telugu reel and this "
                        "guide is sent to your DMs."]),
              ("Contents", [f"{i + 3}. {h}" for i, (h, _) in enumerate(content_pages)])]
     pages += [(h, list(body)) for h, body in content_pages]
@@ -455,7 +483,7 @@ def build_pdf(title: str, subtitle: str, content_pages: list[tuple[str, list[str
     page_ids = []
     for i, (page_title, lines) in enumerate(pages):
         stream = _page_stream(page_title, lines,
-                              f"{title} - page {i + 1} of {len(pages)} - @dataaimentor")
+                              f"{title} - page {i + 1} of {len(pages)} - @dataaitelugu")
         content = add(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
         page_ids.append(add(
             f"<< /Type /Page /Parent PAGES /MediaBox [0 0 612 792] "
@@ -504,7 +532,7 @@ def reel_pdf_pages(lesson: dict, script: dict | None = None) -> list[tuple[str, 
     pages: list[tuple[str, list[str]]] = [
         (f"Why {title} matters", [
             angle + ".",
-            f"This guide expands the @dataaimentor reel on {title} ({topic}) into a "
+            f"This guide expands the @dataaitelugu reel on {title} ({topic}) into a "
             "working reference: the concept, a worked example, the mistakes that "
             "hurt in production, and the interview answers that show judgement.",
             "- Read it once for the mental model, then use the checklists at work.",
@@ -696,7 +724,7 @@ def reel_pdf_pages(lesson: dict, script: dict | None = None) -> list[tuple[str, 
             f"You now have the mental model for {title}, a worked pattern, the "
             "mistakes to avoid and the answers interviewers probe for.",
             "- Apply the production checklist to one real pipeline this week.",
-            "- Follow @dataaimentor for the next lesson in this series.",
+            "- Follow @dataaitelugu for the next lesson in this series.",
             "- Share this guide with one engineer who is hitting this problem.",
             "Comment on the reel with your use case; the best questions become "
             "future lessons."]),

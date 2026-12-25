@@ -84,33 +84,31 @@ class EngagementTests(TempState):
         self.assertEqual(a, b)
 
 
-class WindsorRequestTests(TempState):
-    """The daily pull 400'd for a week: select_accounts used the /all-endpoint
-    "instagram__<id>" form on the /instagram endpoint, matching no account."""
+class GraphRequestTests(TempState):
+    """The daily metrics pull reads @dataaitelugu through the same Graph host as the publisher."""
 
-    def test_fetch_windsor_sends_bare_account_id(self):
+    def test_graph_pull_uses_the_publishers_host_and_secrets(self):
         import os
-        import urllib.parse
         from unittest import mock
 
-        seen = {}
+        seen = []
 
         def fake_get_json(url, timeout=60):
-            seen["url"] = url
-            return {"data": [{"media_id": "1", "media_type": "REELS", "media_caption": "Hook",
-                              "timestamp": "2026-12-17T10:00:00+0000", "media_views": 10}]}
+            seen.append(url)
+            if "/insights" in url:
+                return {"data": [{"name": "views", "values": [{"value": 10}]}]}
+            return {"data": [{"id": "1", "media_type": "VIDEO", "media_product_type": "REELS", "caption": "Hook",
+                              "timestamp": "2026-12-17T10:00:00+0000"}]}
 
-        with mock.patch.dict(os.environ, {"WINDSOR_API_KEY": "test-key"}), \
-                mock.patch.object(E, "_get_json", fake_get_json):
-            rows = E.fetch_windsor()
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(seen["url"]).query)
-        self.assertEqual(q["select_accounts"], ["17841476956181310"])  # bare, no instagram__ prefix
-        self.assertEqual(q["date_preset"], ["last_30dT"])
-        self.assertIn("media_reel_skip_rate", q["fields"][0].split(","))
-        # Instagram Login rejects the whole pull if reposts is requested
-        self.assertNotIn("media_reposts", q["fields"][0].split(","))
-        self.assertIsNone(rows[0]["reposts"])  # absent field stays tolerant
+        env = {"META_ACCESS_TOKEN": "Bearer tok", "META_IG_USER_ID": "178", "META_LOGIN_FLOW": "instagram_login",
+               "META_API_VERSION": "v27.0"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(E, "_get_json", fake_get_json):
+            rows = E.fetch_graph()
+        self.assertTrue(seen[0].startswith("https://graph.instagram.com/v27.0/178/media?"))
+        self.assertIn("access_token=tok", seen[0])  # "Bearer " prefix stripped
         self.assertEqual(rows[0]["views"], 10.0)
+        with mock.patch.dict(os.environ, {**env, "META_LOGIN_FLOW": "unified_login"}):
+            self.assertEqual(E.graph_base(), "https://graph.facebook.com/v27.0")
 
     def test_http_error_body_is_logged_without_the_key(self):
         import io
@@ -118,11 +116,11 @@ class WindsorRequestTests(TempState):
         import urllib.error
         from unittest import mock
 
-        err = urllib.error.HTTPError("https://connectors.windsor.ai/instagram", 400, "Bad Request", None,
-                                     io.BytesIO(b'{"error":"account instagram__1 not connected, key test-key"}'))
-        with mock.patch.dict(os.environ, {"WINDSOR_API_KEY": "test-key"}), \
+        err = urllib.error.HTTPError("https://graph.facebook.com/v27.0/1/media", 400, "Bad Request", None,
+                                     io.BytesIO(b'{"error":"account 1 not connected, token test-key"}'))
+        with mock.patch.dict(os.environ, {"META_ACCESS_TOKEN": "test-key"}), \
                 mock.patch.object(E.urllib.request, "urlopen", side_effect=err):
             with self.assertRaises(RuntimeError) as cm:
-                E._get_json("https://connectors.windsor.ai/instagram?api_key=test-key")
+                E._get_json("https://graph.facebook.com/v27.0/1/media?access_token=test-key")
         self.assertIn("not connected", str(cm.exception))
         self.assertNotIn("test-key", str(cm.exception))

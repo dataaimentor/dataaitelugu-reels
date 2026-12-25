@@ -1,0 +1,48 @@
+name: Monitor (agents)
+
+# The Supervisor's end-to-end audit: buffer runway, backlog, failed agents,
+# parked lessons. Opens one issue when health is red and closes it when green.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_run:
+    workflows: ["Produce reels (agents)", "Publish reel (agents)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: "Agent: Supervisor (health audit)"
+        id: audit
+        run: python -m agents.cli audit
+      - name: Save health
+        run: >-
+          bash scripts/commit_state.sh "chore(agents): health check"
+      - name: Raise or clear the health issue
+        run: |
+          TITLE="[agents] Pipeline health is red"
+          OPEN=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ "${{ steps.audit.outputs.level }}" = "red" ]; then
+            BODY=$(python -c "import json;h=json.load(open('state/health.json'));print('\n'.join(['- '+p for p in h['problems']]) + '\n\nReady reels: %s (%s days). Backlog: %s.' % (h['ready'], h['runway_days'], h['backlog']))")
+            if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
+          elif [ -n "$OPEN" ]; then
+            gh issue close "$OPEN" --comment "Health is ${{ steps.audit.outputs.level }} again."
+          fi

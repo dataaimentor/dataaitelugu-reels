@@ -1,0 +1,37 @@
+name: Voice check
+
+# Manual: voices two Tinglish sample lines with IndicF5, Chatterbox and Kokoro,
+# transcribes the reference clip (to fill VOICE_REF_TEXT) and every result back,
+# and uploads the WAVs to listen to. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
+      VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+      VOICE_INDICF5: ${{ vars.VOICE_INDICF5 || 'on' }}
+      VOICE_CHATTERBOX: ${{ vars.VOICE_CHATTERBOX || 'on' }}
+      AGENT_OUT: out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - uses: ./.github/actions/voice-setup
+      - name: Voice the samples with every engine
+        run: python scripts/voice_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: voice-check, path: out/voice-check/, retention-days: 14 }

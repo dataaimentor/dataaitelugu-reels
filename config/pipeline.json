@@ -1,8 +1,9 @@
 {
   "brand": {
-    "handle": "@dataaimentor",
-    "spoken_name": "Data A.I. Mentor",
-    "logo": "assets/logo.png"
+    "handle": "@dataaitelugu",
+    "spoken_name": "Data A.I. Telugu",
+    "logo": "assets/logo.png",
+    "language": "Tinglish: Telugu explanations, English terms and on-screen text"
   },
   "schedule": {
     "posts_per_day": 2,
@@ -276,26 +277,34 @@
       }
     ],
     "tts": {
+      "note": "engine/tts.py picks ONE engine per reel, first that voices every scene: IndicF5 (venv VOICE_INDICF5_PYTHON, reads Telugu script, clones VOICE_REF_B64) -> Chatterbox (venv VOICE_CLONE_PYTHON, reads Roman Tinglish) -> Kokoro (espeak Telugu phonemes with a Hindi voice). VOICE_ENGINES overrides the order. voices are the Kokoro voices the revision loop rotates through.",
+      "engines": [
+        "indicf5",
+        "chatterbox",
+        "kokoro"
+      ],
+      "budget_sec": 900,
+      "kokoro_te_voice": "hf_alpha",
       "engine": "kokoro-82m",
       "model_file": "kokoro-v1.0.onnx",
       "voices_file": "voices-v1.0.bin",
       "voices": [
-        "am_michael",
-        "af_heart",
-        "bm_george",
-        "af_bella",
-        "am_fenrir",
-        "bf_emma"
+        "hf_alpha",
+        "hm_omega",
+        "hf_beta",
+        "hm_psi"
       ],
       "fallback": {
         "engine": "piper",
         "voice": "en_US-lessac-medium",
         "note": "Used only when Kokoro fails: Piper (MIT, CPU). Voices from huggingface.co/rhasspy/piper-voices."
-      }
+      },
+      "kokoro_speed": 1.1
     },
     "asr": {
       "engine": "faster-whisper",
-      "model": "base.en"
+      "model": "small",
+      "language": "te"
     },
     "image": [
       {
@@ -372,8 +381,8 @@
     ]
   },
   "reel": {
-    "min_sec": 35,
-    "max_sec": 85,
+    "min_sec": 25,
+    "max_sec": 62,
     "fps": 24,
     "width": 1080,
     "height": 1920,
@@ -405,9 +414,16 @@
       "flow"
     ],
     "min_vision_score": 7,
-    "max_scene_drift_sec": 1.5,
-    "scene_sync_blocking": false,
-    "note": "scene_sync is advisory: scenes switch on the voice-track timings, so drift there is Whisper timestamp noise."
+    "note": "scene_sync is skipped: Whisper gives no reliable word timestamps for Telugu speech.",
+    "voice": {
+      "note": "voice_length blocks: every scene's speech must be min_ratio-max_ratio of its expected length (Telugu letters / telugu_letters_per_sec for IndicF5 and Kokoro, words / words_per_sec for Chatterbox). The Telugu character error rate is advisory until cer_blocking is set true after calibration on real reels.",
+      "min_ratio": 0.35,
+      "max_ratio": 3.0,
+      "telugu_letters_per_sec": 14.0,
+      "words_per_sec": 2.4,
+      "max_cer": 0.6,
+      "cer_blocking": false
+    }
   },
   "variety": {
     "no_repeat_window": 8,
@@ -444,13 +460,11 @@
     "embedding_model": "BAAI/bge-small-en-v1.5"
   },
   "engagement": {
-    "note": "Engagement Analyst (agents/engagement.py). Sources tried in order: windsor (WINDSOR_API_KEY, dataaimentor account only), graph (IG_ACCESS_TOKEN + IG_USER_ID), then saved snapshots. Reels are scored once min_age_hours old. Group scores shrink toward the channel mean until a group has shrink_k reels. Hook A/B: explore_share of reels use the least-tried hook arm; the rest get a Thompson-sampled bonus worth up to bandit_weight.",
+    "note": "Engagement Analyst (agents/engagement.py). Sources tried in order: graph (META_ACCESS_TOKEN + META_IG_USER_ID for @dataaitelugu, read only), then saved snapshots. Reels are scored once min_age_hours old. Group scores shrink toward the channel mean until a group has shrink_k reels. Hook A/B: explore_share of reels use the least-tried hook arm; the rest get a Thompson-sampled bonus worth up to bandit_weight.",
     "source_order": [
-      "windsor",
       "graph",
       "snapshot"
     ],
-    "windsor_account": "17841476956181310",
     "min_age_hours": 48,
     "keep_days": 120,
     "shrink_k": 5,
@@ -516,5 +530,46 @@
     "close_after_clean_runs": 3,
     "label": "flow-monitor",
     "history_days": 35
+  },
+  "series": {
+    "note": "agents/series.py. Each produced reel takes the next series in rotation. Challenge reels carry Day N/100 in the cover badge and the hook; a day whose reel fails goes back to a pool and is reused. min_sec/max_sec set the script's word budget (about 1.7 Roman Tinglish words a second).",
+    "rotation": [
+      "challenge",
+      "explainer"
+    ],
+    "challenge": {
+      "days": 100,
+      "title": "100 Days of Data & AI",
+      "min_sec": 30,
+      "max_sec": 55
+    },
+    "explainer": {
+      "title": "Tinglish Explainer",
+      "min_sec": 30,
+      "max_sec": 45
+    }
+  },
+  "publish": {
+    "note": "agents/publisher.py posts through Meta's Graph API (agents/meta_publish.py, ported from dataaimentor-content-platform). Video goes as PUBLIC_MEDIA_BASE_URL/archive/<tag>.mp4 when that is set, otherwise as a resumable file upload (unified_login / facebook_login only). Scheduled posting needs the AUTO_PUBLISH variable set to true.",
+    "method": "meta_graph",
+    "login_flow_default": "unified_login",
+    "api_version_default": "v27.0"
+  },
+  "dm": {
+    "note": "agents/dm_responder.py (workflow comment-dm.yml, needs the DM_ENABLED variable): replies privately to a comment that contains a reel's keyword with that reel's PDF link. One reply per comment, only on @dataaitelugu's own reels, never mentions anyone.",
+    "lookback_posts": 12,
+    "max_replies_per_run": 40,
+    "message": "Namaskaram! Meeru {keyword} ani comment chesaru, ikkada mee free {title} PDF undi: {url}\nSave cheskondi, inka daily Data & AI lessons kosam @dataaitelugu ni follow avvandi. Ee PDF lo meeku ye topic inka kavali? Reply lo cheppandi."
+  },
+  "audio": {
+    "note": "engine/audio_fx.py: self-synthesised lo-fi bed (no licensing), ducked under speech (bgm_under_voice) and a little louder in pauses (bgm_in_pauses); a whoosh on every scene change and a pop on the cover title and the recap. Pauses after scenes vary with what was said (longer after the hook and questions). Video QA: voice_natural blocks a monotone read (pitch spread under min_pitch_spread semitones) or a read with too few pauses; bgm_level blocks music closer than min_voice_over_music_db under the voice.",
+    "bgm": true,
+    "bgm_under_voice": 0.05,
+    "bgm_in_pauses": 0.11,
+    "sfx": true,
+    "sfx_gain": 0.25,
+    "min_pitch_spread": 0.8,
+    "min_pauses_per_10s": 1.0,
+    "min_voice_over_music_db": 12
   }
 }
