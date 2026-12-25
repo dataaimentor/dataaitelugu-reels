@@ -1,0 +1,42 @@
+{
+  "query": "Open-source AI Backers Gear Up for Washington Showdown",
+  "fetched": "2026-12-25T17:59:50Z",
+  "results": [
+    {
+      "title": "Characters of the Metal Gear series",
+      "url": "https://en.wikipedia.org/wiki/Characters_of_the_Metal_Gear_series",
+      "publisher": "Wikipedia",
+      "date": "2026-12-25",
+      "licence": "CC BY-SA 4.0",
+      "text": "The Metal Gear franchise, created by Hideo Kojima and featuring character and mecha designs by Yoji Shinkawa, features a large cast of characters, several of whom are soldiers with supernatural powers provided by scientific advancements.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "2026 United States House of Representatives elections in California (districts 1–26)",
+      "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections_in_California_(districts_1%E2%80%9326)",
+      "publisher": "Wikipedia",
+      "date": "2026-12-25",
+      "licence": "CC BY-SA 4.0",
+      "text": "The 2026 United States House of Representatives elections in California were held on November 3, 2026, to elect the 52 U.S. representatives from the State of California, one from each of the state's congressional districts. The elections coincided with other elections to the House of Representatives, elections to the United States Senate, and various state and local elections. The passage of Proposition 50 in 2025 significantly altered many districts. The primary elections took place on June 2, 2026. The Democrats won 48 seats, gaining 5 and won the popular vote by a margin of 40.29%, the largest margin for either party since 1930.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Docling: An Efficient Open-Source Toolkit for AI-driven Document Conversion",
+      "url": "http://arxiv.org/abs/2501.17887v1",
+      "publisher": "arXiv",
+      "date": "2025-01-27",
+      "licence": "arXiv abstract (metadata)",
+      "text": "We introduce Docling, an easy-to-use, self-contained, MIT-licensed, open-source toolkit for document conversion, that can parse several types of popular document formats into a unified, richly structured representation. It is powered by state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer), and runs efficiently on commodity hardware in a small resource budget. Docling is released as a Python package and can be used as a Python API or as a CLI tool. Docling's modular architecture and efficient document representation make it easy to implement extensions, new features, models, and customizations. Docling has been already integrated",
+      "source": "arxiv"
+    },
+    {
+      "title": "Faith in AI can narrow the futures individuals consider",
+      "url": "http://arxiv.org/abs/2603.28944v2",
+      "publisher": "arXiv",
+      "date": "2026-03-30",
+      "licence": "arXiv abstract (metadata)",
+      "text": "Artificial intelligence (AI) predictions are increasingly used to inform human decisions. Here, using a behavioral implementation of the classic Newcomb's paradox in 1,305 participants, we show that AI predictions can also shape the reasoning people use to make a decision. In this paradigm, perceived predictive authority can alter how people reason about their future actions, leading them to forgo a guaranteed reward. Over 40% of participants treated AI as such a predictive authority about their own behavior, significantly increasing the odds of forgoing the guaranteed reward by a factor of 3.39 (95% CI: 2.45-4.70) and reducing earnings by 10.7-42.9%. The effect appeared across AI presentati",
+      "source": "arxiv"
+    }
+  ]
+}

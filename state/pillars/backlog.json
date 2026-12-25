@@ -58,6 +58,73 @@
       "business": "travel agency"
     }
   ],
-  "ai_news": [],
+  "ai_news": [
+    {
+      "id": "p-ai-news-open-source-ai-backers-gear-up-for-washi-261225",
+      "title": "Open-source AI Backers Gear Up for Washington Showdown",
+      "pillar": "ai_news",
+      "topic_title": "AI policy activism",
+      "module_title": "AI News in Telugu",
+      "subtopic_title": "Open-source AI Backers Gear Up for Washington Showdown",
+      "kind": "concept",
+      "angle": "Telugu students can see how AI regulations will shape future job markets and research opportunities, while local businesses need to anticipate compliance costs and tech adoption limits.",
+      "key_points": [
+        "A coalition of open‑source AI supporters is forming a coordinated effort in Washington",
+        "The group aims to influence upcoming AI legislation",
+        "Major open‑source projects and advocacy groups are joining the push",
+        "Source: semafor.com"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "take": "Will upcoming AI regulations help or hinder the growth of local tech startups in Andhra Pradesh?",
+      "source_url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+      "source_publisher": "semafor.com",
+      "source_title": "Open-source AI backers are organizing for a Washington fight"
+    },
+    {
+      "id": "p-ai-news-open-source-ai-backers-gear-up-for-washi-261225",
+      "title": "Open-source AI Backers Gear Up for Washington Showdown",
+      "pillar": "ai_news",
+      "topic_title": "Regulatory impact on business",
+      "module_title": "AI News in Telugu",
+      "subtopic_title": "Open-source AI Backers Gear Up for Washington Showdown",
+      "kind": "concept",
+      "angle": "Small‑business owners in Telugu regions must understand potential new rules that could affect the AI tools they use for marketing, finance, and operations.",
+      "key_points": [
+        "A coalition of open‑source AI supporters is forming a coordinated effort in Washington",
+        "The group aims to influence upcoming AI legislation",
+        "Major open‑source projects and advocacy groups are joining the push",
+        "Source: semafor.com"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "take": "Can local businesses stay competitive if strict AI regulations are introduced?",
+      "source_url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+      "source_publisher": "semafor.com",
+      "source_title": "Open-source AI backers are organizing for a Washington fight"
+    },
+    {
+      "id": "p-ai-news-upload-your-agent-logs-to-accelerate-ope-261225",
+      "title": "Upload Your Agent Logs to Accelerate Open‑Source LLM Research",
+      "pillar": "ai_news",
+      "topic_title": "Collaborative AI data sharing",
+      "module_title": "AI News in Telugu",
+      "subtopic_title": "Upload Your Agent Logs to Accelerate Open‑Source LLM Research",
+      "kind": "concept",
+      "angle": "Students and budding entrepreneurs can contribute real‑world usage data to speed up the development of free LLMs that could power affordable local apps and services.",
+      "key_points": [
+        "CommonTraces.org invites developers to upload AI agent logs",
+        "Shared logs help improve open‑source large language models",
+        "The initiative emphasizes privacy‑preserving data handling",
+        "Source: commontraces.org"
+      ],
+      "domain": "pillars",
+      "series": "explainer",
+      "take": "Should Telugu developers share their AI usage data to build better free models for regional languages?",
+      "source_url": "https://commontraces.org/",
+      "source_publisher": "commontraces.org",
+      "source_title": "Upload your agent logs to accelerate open-source LLM research"
+    }
+  ],
   "trend_remake": []
 }

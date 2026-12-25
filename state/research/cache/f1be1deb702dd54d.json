@@ -1,0 +1,42 @@
+{
+  "query": "AI policy activism Open-source",
+  "fetched": "2026-12-25T17:59:51Z",
+  "results": [
+    {
+      "title": "Internet activism",
+      "url": "https://en.wikipedia.org/wiki/Internet_activism",
+      "publisher": "Wikipedia",
+      "date": "2026-12-18",
+      "licence": "CC BY-SA 4.0",
+      "text": "Internet activism involves the use of electronic-communication technologies such as social media, e-mail, and podcasts for various forms of activism to enable faster and more effective communication by citizen movements, the delivery of particular information to large and specific audiences, as well as coordination. Internet technologies are used by activists for cause-related fundraising, community building, lobbying, and organizing. A digital-activism campaign is \"an organized public effort, making collective claims on a target authority, in which civic initiators or supporters use digital media.\" Research has started to address specifically how activist/advocacy groups in the U.S. and in ",
+      "source": "wikipedia"
+    },
+    {
+      "title": "History of free and open-source software",
+      "url": "https://en.wikipedia.org/wiki/History_of_free_and_open-source_software",
+      "publisher": "Wikipedia",
+      "date": "2026-12-16",
+      "licence": "CC BY-SA 4.0",
+      "text": "The history of free and open-source software begins at the advent of computer software in the early half of the 20th century. In the 1950s and 1960s, computer operating software and compilers were delivered as a part of hardware purchases without separate fees. At the time, source code—the human-readable form of software—was generally distributed with the software, providing the ability to fix bugs or add new functions. Universities were early adopters of computing technology. Many of the modifications developed by universities were openly shared, in keeping with the academic principles of sharing knowledge, and organizations sprung up to facilitate sharing.",
+      "source": "wikipedia"
+    },
+    {
+      "title": "Docling: An Efficient Open-Source Toolkit for AI-driven Document Conversion",
+      "url": "http://arxiv.org/abs/2501.17887v1",
+      "publisher": "arXiv",
+      "date": "2025-01-27",
+      "licence": "arXiv abstract (metadata)",
+      "text": "We introduce Docling, an easy-to-use, self-contained, MIT-licensed, open-source toolkit for document conversion, that can parse several types of popular document formats into a unified, richly structured representation. It is powered by state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer), and runs efficiently on commodity hardware in a small resource budget. Docling is released as a Python package and can be used as a Python API or as a CLI tool. Docling's modular architecture and efficient document representation make it easy to implement extensions, new features, models, and customizations. Docling has been already integrated",
+      "source": "arxiv"
+    },
+    {
+      "title": "AI Exposure and the Changing Responsibilities in Job Postings",
+      "url": "http://arxiv.org/abs/2611.09870v1",
+      "publisher": "arXiv",
+      "date": "2026-11-06",
+      "licence": "arXiv abstract (metadata)",
+      "text": "The growing adoption of artificial intelligence (AI) in the workplace has raised questions about how employer demand for different work activities is changing. We examine how the prevalence and content of work activities in online job postings change in association with activity-level measures of AI exposure, derived from Copilot and Claude usage. To enable systematic comparisons, we develop a pipeline that extracts the responsibilities from job advertisements and maps them onto O*NET's standardized taxonomy of Intermediate Work Activities (IWAs). We then apply this approach to 50,000 job advertisements from 33 firms between 2023 and 2025. From this analysis, we first find that explicit ment",
+      "source": "arxiv"
+    }
+  ]
+}
