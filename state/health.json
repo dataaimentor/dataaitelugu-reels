@@ -1,0 +1,85 @@
+{
+  "checked": "2026-12-25T13:19:46Z",
+  "level": "red",
+  "problems": [
+    "only 0 approved reels ready (0.0 days)",
+    "last run failed for: video_qa"
+  ],
+  "domain_of_month": "Data Engineering",
+  "month": "2026-12",
+  "ready": 0,
+  "runway_days": 0.0,
+  "backlog": 15,
+  "course_progress": {
+    "posted": 0,
+    "planned_lessons": 15
+  },
+  "next_up": [],
+  "parked": [],
+  "agents": {
+    "supervisor": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:13Z"
+    },
+    "curriculum_architect": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:03Z"
+    },
+    "topic_scout": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:13Z"
+    },
+    "lesson_planner": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:13Z"
+    },
+    "content_strategist": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:13Z"
+    },
+    "trend_scout": {
+      "status": "never",
+      "at": null
+    },
+    "research_agent": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:38Z"
+    },
+    "copyright_guard": {
+      "status": "ok",
+      "at": "2026-12-25T12:18:38Z"
+    },
+    "scriptwriter": {
+      "status": "ok",
+      "at": "2026-12-25T12:27:33Z"
+    },
+    "hook_specialist": {
+      "status": "ok",
+      "at": "2026-12-25T12:29:21Z"
+    },
+    "art_director": {
+      "status": "ok",
+      "at": "2026-12-25T12:31:33Z"
+    },
+    "video_producer": {
+      "status": "ok",
+      "at": "2026-12-25T13:17:29Z"
+    },
+    "video_qa": {
+      "status": "failed",
+      "at": "2026-12-25T13:19:33Z"
+    },
+    "engagement_analyst": {
+      "status": "never",
+      "at": null
+    },
+    "flow_monitor": {
+      "status": "never",
+      "at": null
+    },
+    "publisher": {
+      "status": "never",
+      "at": null
+    }
+  }
+}

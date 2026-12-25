@@ -1,0 +1,63 @@
+{
+  "agent": "topic_scout",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "2026-12",
+      "status": "ok",
+      "started": "2026-12-25T12:17:55Z",
+      "finished": "2026-12-25T12:18:13Z",
+      "seconds": 17.46,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "no course yet for Data Engineering - calling Curriculum Architect",
+        "Data Engineering: 15 lessons waiting (target 14)"
+      ],
+      "decisions": {
+        "domain_of_month": "Data Engineering",
+        "backlog": 15,
+        "next_lessons": [
+          "Core Responsibilities of a Data Engineer",
+          "Translating Business Needs into Data Solutions",
+          "Building a Simple Ingestion Pipeline (Real Project)",
+          "Data Ingestion Patterns",
+          "Choosing Storage & Modeling Approaches"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "2026-12",
+    "status": "ok",
+    "started": "2026-12-25T12:17:55Z",
+    "finished": "2026-12-25T12:18:13Z",
+    "seconds": 17.46,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "no course yet for Data Engineering - calling Curriculum Architect",
+      "Data Engineering: 15 lessons waiting (target 14)"
+    ],
+    "decisions": {
+      "domain_of_month": "Data Engineering",
+      "backlog": 15,
+      "next_lessons": [
+        "Core Responsibilities of a Data Engineer",
+        "Translating Business Needs into Data Solutions",
+        "Building a Simple Ingestion Pipeline (Real Project)",
+        "Data Ingestion Patterns",
+        "Choosing Storage & Modeling Approaches"
+      ]
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Topic Scout",
+  "role": "Keeps the lesson backlog full so the loop never ends",
+  "color": "#8fbf1f",
+  "updated": "2026-12-25T13:19:46Z"
+}

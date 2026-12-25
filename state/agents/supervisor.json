@@ -1,0 +1,122 @@
+{
+  "agent": "supervisor",
+  "runs": 3,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "collect",
+      "status": "ok",
+      "started": "2026-12-25T13:19:46Z",
+      "finished": "2026-12-25T13:19:46Z",
+      "seconds": 0.0,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "0 reels approved into the buffer, 1 sent back to the backlog"
+      ],
+      "decisions": {
+        "approved": [],
+        "rejected_or_failed": [
+          "data-engineering--m01-t01-what-is-data-engineering--01"
+        ],
+        "memory": {
+          "new": 0,
+          "expired": 0,
+          "qa_lesson": 0,
+          "audience_insight": 0,
+          "fact": 3,
+          "taught": 0,
+          "style_rule": 0,
+          "hook_result": 0
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    },
+    {
+      "subject": "hand-off",
+      "status": "ok",
+      "started": "2026-12-25T12:18:13Z",
+      "finished": "2026-12-25T12:18:13Z",
+      "seconds": 0.0,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "claimed 1 lessons from Data Engineering"
+      ],
+      "decisions": {
+        "claimed": [
+          "concept_everyday / Day 1/100: Core Responsibilities of a Data Engineer"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    },
+    {
+      "subject": "pre-flight",
+      "status": "ok",
+      "started": "2026-12-25T12:17:55Z",
+      "finished": "2026-12-25T12:17:55Z",
+      "seconds": 0.0,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "buffer 0 ready, target 4 - making 1"
+      ],
+      "decisions": {
+        "token_budget": {
+          "used_today": 0,
+          "left_today": 500000,
+          "per_lesson": 60000,
+          "reels_that_fit": 1
+        },
+        "buffer": {
+          "ready": 0,
+          "target": 4,
+          "to_make": 1
+        },
+        "model_credentials": [
+          "GROQ_API_KEY",
+          "GITHUB_MODELS_TOKEN",
+          "HF_TOKEN"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "collect",
+    "status": "ok",
+    "started": "2026-12-25T13:19:46Z",
+    "finished": "2026-12-25T13:19:46Z",
+    "seconds": 0.0,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "0 reels approved into the buffer, 1 sent back to the backlog"
+    ],
+    "decisions": {
+      "approved": [],
+      "rejected_or_failed": [
+        "data-engineering--m01-t01-what-is-data-engineering--01"
+      ],
+      "memory": {
+        "new": 0,
+        "expired": 0,
+        "qa_lesson": 0,
+        "audience_insight": 0,
+        "fact": 3,
+        "taught": 0,
+        "style_rule": 0,
+        "hook_result": 0
+      }
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Supervisor",
+  "role": "Pre-flight checks, budgets, hand-offs and the end-of-run audit",
+  "color": "#2f5bea",
+  "updated": "2026-12-25T13:19:50Z"
+}

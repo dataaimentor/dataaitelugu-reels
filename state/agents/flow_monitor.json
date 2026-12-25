@@ -1,0 +1,111 @@
+{
+  "agent": "flow_monitor",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "run 51783753221",
+      "status": "ok",
+      "started": "2026-12-25T13:19:46Z",
+      "finished": "2026-12-25T13:19:50Z",
+      "seconds": 3.93,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "3 problems (3 high); 0/1 approved; issues: open failed:video_qa, open junk:no_illustrations, update #14 none:approved"
+      ],
+      "decisions": {
+        "stats": {
+          "claimed": 1,
+          "approved": 0,
+          "tokens": 54545,
+          "tokens_per_approved": null,
+          "agents": {
+            "supervisor": 2,
+            "curriculum_architect": 1,
+            "lesson_planner": 1,
+            "topic_scout": 1,
+            "content_strategist": 1,
+            "research_agent": 1,
+            "copyright_guard": 1,
+            "scriptwriter": 1,
+            "hook_specialist": 1,
+            "art_director": 1,
+            "video_producer": 1,
+            "video_qa": 1
+          },
+          "failed_runs": 1,
+          "qa_reels": 0,
+          "model_calls": 17,
+          "model_failures": 11
+        },
+        "problems": [
+          "failed:video_qa",
+          "junk:no_illustrations",
+          "none:approved"
+        ],
+        "issues": [
+          "open failed:video_qa",
+          "open junk:no_illustrations",
+          "update #14 none:approved"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "run 51783753221",
+    "status": "ok",
+    "started": "2026-12-25T13:19:46Z",
+    "finished": "2026-12-25T13:19:50Z",
+    "seconds": 3.93,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "3 problems (3 high); 0/1 approved; issues: open failed:video_qa, open junk:no_illustrations, update #14 none:approved"
+    ],
+    "decisions": {
+      "stats": {
+        "claimed": 1,
+        "approved": 0,
+        "tokens": 54545,
+        "tokens_per_approved": null,
+        "agents": {
+          "supervisor": 2,
+          "curriculum_architect": 1,
+          "lesson_planner": 1,
+          "topic_scout": 1,
+          "content_strategist": 1,
+          "research_agent": 1,
+          "copyright_guard": 1,
+          "scriptwriter": 1,
+          "hook_specialist": 1,
+          "art_director": 1,
+          "video_producer": 1,
+          "video_qa": 1
+        },
+        "failed_runs": 1,
+        "qa_reels": 0,
+        "model_calls": 17,
+        "model_failures": 11
+      },
+      "problems": [
+        "failed:video_qa",
+        "junk:no_illustrations",
+        "none:approved"
+      ],
+      "issues": [
+        "open failed:video_qa",
+        "open junk:no_illustrations",
+        "update #14 none:approved"
+      ]
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Flow Monitor",
+  "role": "Watches every stage; raises failed, skipped or empty steps as one issue each",
+  "color": "#d93025",
+  "updated": "2026-12-25T13:19:50Z"
+}

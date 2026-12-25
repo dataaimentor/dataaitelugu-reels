@@ -1,0 +1,173 @@
+{
+  "agent": "art_director",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:29:21Z",
+      "finished": "2026-12-25T12:31:33Z",
+      "seconds": 132.31,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+        "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+        "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+        "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+        "illustrations: 0 drawn (no free image provider answered; design backgrounds used)",
+        "cover plate: template blueprint via Inkscape + pillow"
+      ],
+      "decisions": {
+        "world": "A quiet early‑morning data centre hallway lit by soft teal server strips, the floor reflecting a subtle grid pattern.",
+        "scene_plan": [
+          {
+            "art": "A dark hallway wall with a large centered bold title, ==yellow highlighter== on the word PIPELINE, neon sticker badge bottom‑right, grid backdrop glows.",
+            "mascot": "big"
+          },
+          {
+            "art": "Upper half calm with a faint grid; lower half shows three short grid lines turning into tiny package icons, emphasizing steps.",
+            "mascot": "corner"
+          },
+          {
+            "art": "Mid‑scene grid morphs into a flowing pipe silhouette, light travels through, indicating data movement, background remains dark with soft blobs.",
+            "mascot": "corner"
+          },
+          {
+            "art": "Two side‑by‑side boxes on the grid floor: one labeled DATA SOURCE, the other DATA SINK, with a thin arrow between them.",
+            "mascot": "corner"
+          },
+          {
+            "art": "Another set of three short grid lines, each ending in a tiny gear, illustrating tasks; a small code snippet floats near the bottom.",
+            "mascot": "corner"
+          },
+          {
+            "art": "Recap panel with the Day 1/100 badge, the comment keyword in bold, and a subtle pulsing glow around the title.",
+            "mascot": "corner"
+          }
+        ],
+        "concept": "Data Pipeline as Daily Delivery",
+        "brief": "Dark navy background with violet accents, bold poster‑style typography and a single ==yellow highlighter== word per headline. Cover flashes a large uppercase title with a neon sticker badge, then slides into point panels where the eye catches a pulsing grid line turning into a delivery truck icon. Flow scene morphs the grid into a pipe visual, compare shows side‑by‑side boxes, and the second points panel adds a tiny code snippet overlay. Recap fades the badge into a comment keyword. Recurring Day 1/100 level_clear badge sits top‑right throughout. Final frame holds the badge, title and a calm glow.",
+        "design": {
+          "layout": "poster",
+          "background": "grid",
+          "font_pair": "wide",
+          "transition": "slide",
+          "caption_style": "reveal",
+          "hue_family": "h7",
+          "mood": "dark",
+          "motion": "punchy",
+          "palette": {
+            "bg": "#0d1321",
+            "ink": "#f6f7f9",
+            "accent": "#9c76f4"
+          },
+          "variety_changes": [
+            "brand colours: base hue 221"
+          ]
+        },
+        "illustrations": {
+          "made": 0,
+          "planned": 6,
+          "models": []
+        },
+        "design_plate": {
+          "template": "blueprint",
+          "file": "/home/runner/work/dataaitelugu-reels/dataaitelugu-reels/out/lessons/data-engineering--m01-t01-what-is-data-engineering--01/design/cover_plate.png",
+          "raster": "pillow",
+          "illustration": false
+        }
+      },
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:29:21Z",
+    "finished": "2026-12-25T12:31:33Z",
+    "seconds": 132.31,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+      "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+      "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+      "[art] huggingface HTTP 410: b'{\"error\":\"The requested model is deprecated and no longer supported by provider hf-inference\"}'",
+      "illustrations: 0 drawn (no free image provider answered; design backgrounds used)",
+      "cover plate: template blueprint via Inkscape + pillow"
+    ],
+    "decisions": {
+      "world": "A quiet early‑morning data centre hallway lit by soft teal server strips, the floor reflecting a subtle grid pattern.",
+      "scene_plan": [
+        {
+          "art": "A dark hallway wall with a large centered bold title, ==yellow highlighter== on the word PIPELINE, neon sticker badge bottom‑right, grid backdrop glows.",
+          "mascot": "big"
+        },
+        {
+          "art": "Upper half calm with a faint grid; lower half shows three short grid lines turning into tiny package icons, emphasizing steps.",
+          "mascot": "corner"
+        },
+        {
+          "art": "Mid‑scene grid morphs into a flowing pipe silhouette, light travels through, indicating data movement, background remains dark with soft blobs.",
+          "mascot": "corner"
+        },
+        {
+          "art": "Two side‑by‑side boxes on the grid floor: one labeled DATA SOURCE, the other DATA SINK, with a thin arrow between them.",
+          "mascot": "corner"
+        },
+        {
+          "art": "Another set of three short grid lines, each ending in a tiny gear, illustrating tasks; a small code snippet floats near the bottom.",
+          "mascot": "corner"
+        },
+        {
+          "art": "Recap panel with the Day 1/100 badge, the comment keyword in bold, and a subtle pulsing glow around the title.",
+          "mascot": "corner"
+        }
+      ],
+      "concept": "Data Pipeline as Daily Delivery",
+      "brief": "Dark navy background with violet accents, bold poster‑style typography and a single ==yellow highlighter== word per headline. Cover flashes a large uppercase title with a neon sticker badge, then slides into point panels where the eye catches a pulsing grid line turning into a delivery truck icon. Flow scene morphs the grid into a pipe visual, compare shows side‑by‑side boxes, and the second points panel adds a tiny code snippet overlay. Recap fades the badge into a comment keyword. Recurring Day 1/100 level_clear badge sits top‑right throughout. Final frame holds the badge, title and a calm glow.",
+      "design": {
+        "layout": "poster",
+        "background": "grid",
+        "font_pair": "wide",
+        "transition": "slide",
+        "caption_style": "reveal",
+        "hue_family": "h7",
+        "mood": "dark",
+        "motion": "punchy",
+        "palette": {
+          "bg": "#0d1321",
+          "ink": "#f6f7f9",
+          "accent": "#9c76f4"
+        },
+        "variety_changes": [
+          "brand colours: base hue 221"
+        ]
+      },
+      "illustrations": {
+        "made": 0,
+        "planned": 6,
+        "models": []
+      },
+      "design_plate": {
+        "template": "blueprint",
+        "file": "/home/runner/work/dataaitelugu-reels/dataaitelugu-reels/out/lessons/data-engineering--m01-t01-what-is-data-engineering--01/design/cover_plate.png",
+        "raster": "pillow",
+        "illustration": false
+      }
+    },
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ],
+    "model_failures": 0
+  },
+  "name": "Art Director",
+  "role": "Writes the visual brief: layout, palette, type, motion, scene plan",
+  "color": "#1fa3a3",
+  "updated": "2026-12-25T13:19:46Z"
+}

@@ -1,0 +1,35 @@
+{
+  "failed:video_qa": {
+    "first_seen": "2026-12-25T13:19:46Z",
+    "count": 1,
+    "key": "failed:video_qa",
+    "title": "video_qa failed 1x",
+    "detail": "1x TypeError: Object of type bool is not JSON serializable",
+    "severity": "high",
+    "last_seen": "2026-12-25T13:19:46Z",
+    "clean_runs": 0,
+    "status": "open"
+  },
+  "junk:no_illustrations": {
+    "first_seen": "2026-12-25T13:19:46Z",
+    "count": 1,
+    "key": "junk:no_illustrations",
+    "title": "No illustrations were drawn",
+    "detail": "0 of 6 planned images across 1 reels; check the image chain (Cloudflare FLUX/SDXL)",
+    "severity": "high",
+    "last_seen": "2026-12-25T13:19:46Z",
+    "clean_runs": 0,
+    "status": "open"
+  },
+  "none:approved": {
+    "first_seen": "2026-12-25T13:19:46Z",
+    "count": 1,
+    "key": "none:approved",
+    "title": "Run approved no reel",
+    "detail": "0 of 1 lessons approved",
+    "severity": "high",
+    "last_seen": "2026-12-25T13:19:46Z",
+    "clean_runs": 0,
+    "status": "open"
+  }
+}

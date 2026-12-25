@@ -1,12 +1,12 @@
 {
   "next_day": 2,
   "season": 1,
-  "free_days": [],
-  "days": {
-    "data-engineering--m01-t01-what-is-data-engineering--01": [
+  "free_days": [
+    [
       1,
       1
     ]
-  },
+  ],
+  "days": {},
   "rotation": 1
 }

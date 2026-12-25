@@ -1,0 +1,51 @@
+{
+  "agent": "content_strategist",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "pillar mix",
+      "status": "ok",
+      "started": "2026-12-25T12:18:13Z",
+      "finished": "2026-12-25T12:18:13Z",
+      "seconds": 0.0,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [],
+      "decisions": {
+        "pillar_plan": [
+          "concept_everyday"
+        ],
+        "pillars": [
+          "concept_everyday: Core Responsibilities of a Data Engineer"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "pillar mix",
+    "status": "ok",
+    "started": "2026-12-25T12:18:13Z",
+    "finished": "2026-12-25T12:18:13Z",
+    "seconds": 0.0,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [],
+    "decisions": {
+      "pillar_plan": [
+        "concept_everyday"
+      ],
+      "pillars": [
+        "concept_everyday: Core Responsibilities of a Data Engineer"
+      ]
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Content Strategist",
+  "role": "Picks each reel's content pillar for follower growth and agency credibility; plans news, business and trend reels",
+  "color": "#b8860b",
+  "updated": "2026-12-25T13:19:46Z"
+}

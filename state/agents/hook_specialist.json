@@ -1,0 +1,87 @@
+{
+  "agent": "hook_specialist",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:27:33Z",
+      "finished": "2026-12-25T12:29:21Z",
+      "seconds": 107.21,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "picked [stop_doing] Stop doing manual data processing | cover negative: Never use ~~Manual~~ data processing (score 9.0, similarity 0.00)"
+      ],
+      "decisions": {
+        "ab_test": {
+          "experiment": "hook_pattern+cover_style",
+          "mode": "explore",
+          "arm": "stop_doing",
+          "cover_arm": "negative",
+          "trials": 0
+        },
+        "cover": {
+          "style": "negative",
+          "title": "Never use ~~Manual~~ data processing",
+          "sticker": "Day 1/100",
+          "stamp": "Wrong"
+        },
+        "hook": {
+          "spoken": "Stop doing manual data processing",
+          "pattern": "stop_doing",
+          "score": 9.0,
+          "adjusted": 9.0,
+          "candidates": 4
+        }
+      },
+      "models": [
+        "ovh:Meta-Llama-3_3-70B-Instruct"
+      ],
+      "model_failures": 7
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:27:33Z",
+    "finished": "2026-12-25T12:29:21Z",
+    "seconds": 107.21,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "picked [stop_doing] Stop doing manual data processing | cover negative: Never use ~~Manual~~ data processing (score 9.0, similarity 0.00)"
+    ],
+    "decisions": {
+      "ab_test": {
+        "experiment": "hook_pattern+cover_style",
+        "mode": "explore",
+        "arm": "stop_doing",
+        "cover_arm": "negative",
+        "trials": 0
+      },
+      "cover": {
+        "style": "negative",
+        "title": "Never use ~~Manual~~ data processing",
+        "sticker": "Day 1/100",
+        "stamp": "Wrong"
+      },
+      "hook": {
+        "spoken": "Stop doing manual data processing",
+        "pattern": "stop_doing",
+        "score": 9.0,
+        "adjusted": 9.0,
+        "candidates": 4
+      }
+    },
+    "models": [
+      "ovh:Meta-Llama-3_3-70B-Instruct"
+    ],
+    "model_failures": 7
+  },
+  "name": "Hook Specialist",
+  "role": "Writes and scores opening hooks for the first three seconds",
+  "color": "#f08a24",
+  "updated": "2026-12-25T13:19:46Z"
+}

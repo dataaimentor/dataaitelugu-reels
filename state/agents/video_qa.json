@@ -1,0 +1,37 @@
+{
+  "agent": "video_qa",
+  "runs": 1,
+  "failures": 1,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "failed",
+      "started": "2026-12-25T13:17:29Z",
+      "finished": "2026-12-25T13:19:33Z",
+      "seconds": 124.14,
+      "run_id": "51783753221",
+      "error": "TypeError: Object of type bool is not JSON serializable",
+      "log": [],
+      "decisions": {},
+      "models": [],
+      "model_failures": 1
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "failed",
+    "started": "2026-12-25T13:17:29Z",
+    "finished": "2026-12-25T13:19:33Z",
+    "seconds": 124.14,
+    "run_id": "51783753221",
+    "error": "TypeError: Object of type bool is not JSON serializable",
+    "log": [],
+    "decisions": {},
+    "models": [],
+    "model_failures": 1
+  },
+  "name": "Video QA",
+  "role": "Frame-by-frame review of text, logo, audio and sync; approves or sends back",
+  "color": "#c2185b",
+  "updated": "2026-12-25T13:19:46Z"
+}

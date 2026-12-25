@@ -1,0 +1,45 @@
+{
+  "agent": "curriculum_architect",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Data Engineering",
+      "status": "ok",
+      "started": "2026-12-25T12:17:55Z",
+      "finished": "2026-12-25T12:18:03Z",
+      "seconds": 8.27,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "designed Data Engineering: 10 modules, 70 topics"
+      ],
+      "decisions": {},
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 1
+    }
+  ],
+  "last": {
+    "subject": "Data Engineering",
+    "status": "ok",
+    "started": "2026-12-25T12:17:55Z",
+    "finished": "2026-12-25T12:18:03Z",
+    "seconds": 8.27,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "designed Data Engineering: 10 modules, 70 topics"
+    ],
+    "decisions": {},
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ],
+    "model_failures": 1
+  },
+  "name": "Curriculum Architect",
+  "role": "Picks the domain of the month and designs its full course",
+  "color": "#e0413a",
+  "updated": "2026-12-25T13:19:46Z"
+}

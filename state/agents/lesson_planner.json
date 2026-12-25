@@ -1,0 +1,45 @@
+{
+  "agent": "lesson_planner",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "What is Data Engineering?",
+      "status": "ok",
+      "started": "2026-12-25T12:18:03Z",
+      "finished": "2026-12-25T12:18:13Z",
+      "seconds": 9.19,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "What is Data Engineering?: 4 subtopics, 15 lessons"
+      ],
+      "decisions": {},
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "What is Data Engineering?",
+    "status": "ok",
+    "started": "2026-12-25T12:18:03Z",
+    "finished": "2026-12-25T12:18:13Z",
+    "seconds": 9.19,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "What is Data Engineering?: 4 subtopics, 15 lessons"
+    ],
+    "decisions": {},
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ],
+    "model_failures": 0
+  },
+  "name": "Lesson Planner",
+  "role": "Breaks a topic into subtopics and reel-sized lessons with code, projects and incidents",
+  "color": "#5a3de6",
+  "updated": "2026-12-25T13:19:46Z"
+}

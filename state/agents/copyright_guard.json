@@ -1,0 +1,61 @@
+{
+  "agent": "copyright_guard",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:18:38Z",
+      "finished": "2026-12-25T12:18:38Z",
+      "seconds": 0.0,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "approved 3 of 3 facts from 3 sources"
+      ],
+      "decisions": {
+        "approved": {
+          "facts": 3,
+          "of": 3,
+          "sources": [
+            "Wikipedia (open)",
+            "Wikipedia (open)",
+            "arXiv (open)"
+          ]
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:18:38Z",
+    "finished": "2026-12-25T12:18:38Z",
+    "seconds": 0.0,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "approved 3 of 3 facts from 3 sources"
+    ],
+    "decisions": {
+      "approved": {
+        "facts": 3,
+        "of": 3,
+        "sources": [
+          "Wikipedia (open)",
+          "Wikipedia (open)",
+          "arXiv (open)"
+        ]
+      }
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Copyright Guard",
+  "role": "Approves sources, blocks copied wording or code, writes the caption credits",
+  "color": "#7a5c3e",
+  "updated": "2026-12-25T13:19:46Z"
+}

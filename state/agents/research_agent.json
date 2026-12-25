@@ -1,0 +1,65 @@
+{
+  "agent": "research_agent",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:18:13Z",
+      "finished": "2026-12-25T12:18:38Z",
+      "seconds": 25.56,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "3 facts drafted from 6 sources; handing them to the Copyright Guard"
+      ],
+      "decisions": {
+        "sources": {
+          "found": 9,
+          "approved": 6
+        },
+        "facts": [
+          "Site reliability engineering emphasizes automation and infrastructure-as-code to boost software availability and performance.",
+          "A computer-science glossary compiles definitions for software, data-science, and programming concepts.",
+          "A new outlier-filtering technique strengthens distributed stochastic gradient descent against Byzantine attacks."
+        ]
+      },
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:18:13Z",
+    "finished": "2026-12-25T12:18:38Z",
+    "seconds": 25.56,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "3 facts drafted from 6 sources; handing them to the Copyright Guard"
+    ],
+    "decisions": {
+      "sources": {
+        "found": 9,
+        "approved": 6
+      },
+      "facts": [
+        "Site reliability engineering emphasizes automation and infrastructure-as-code to boost software availability and performance.",
+        "A computer-science glossary compiles definitions for software, data-science, and programming concepts.",
+        "A new outlier-filtering technique strengthens distributed stochastic gradient descent against Byzantine attacks."
+      ]
+    },
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ],
+    "model_failures": 0
+  },
+  "name": "Research Agent",
+  "role": "Finds fresh, sourced facts for each lesson (Wikipedia, arXiv, Hacker News, Tavily)",
+  "color": "#3b8bd9",
+  "updated": "2026-12-25T13:19:46Z"
+}

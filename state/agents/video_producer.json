@@ -1,0 +1,83 @@
+{
+  "agent": "video_producer",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:31:33Z",
+      "finished": "2026-12-25T13:17:29Z",
+      "seconds": 2755.25,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "rendered 35.71s, 857 frames, voice indicf5 (hf_alpha), text scale 1.00-1.00"
+      ],
+      "decisions": {
+        "render": {
+          "duration_sec": 35.71,
+          "frames": 857,
+          "voice": "hf_alpha",
+          "voice_engine": "indicf5",
+          "voice_tried": [
+            {
+              "engine": "indicf5",
+              "error": null
+            }
+          ],
+          "text_scale": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:31:33Z",
+    "finished": "2026-12-25T13:17:29Z",
+    "seconds": 2755.25,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "rendered 35.71s, 857 frames, voice indicf5 (hf_alpha), text scale 1.00-1.00"
+    ],
+    "decisions": {
+      "render": {
+        "duration_sec": 35.71,
+        "frames": 857,
+        "voice": "hf_alpha",
+        "voice_engine": "indicf5",
+        "voice_tried": [
+          {
+            "engine": "indicf5",
+            "error": null
+          }
+        ],
+        "text_scale": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "models": [],
+    "model_failures": 0
+  },
+  "name": "Video Producer",
+  "role": "Renders scenes, Kokoro voice-over and the final MP4",
+  "color": "#9b4dff",
+  "updated": "2026-12-25T13:19:46Z"
+}

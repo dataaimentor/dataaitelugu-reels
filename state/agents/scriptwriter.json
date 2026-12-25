@@ -1,0 +1,73 @@
+{
+  "agent": "scriptwriter",
+  "runs": 1,
+  "failures": 0,
+  "recent": [
+    {
+      "subject": "Core Responsibilities of a Data Engineer",
+      "status": "ok",
+      "started": "2026-12-25T12:27:21Z",
+      "finished": "2026-12-25T12:27:33Z",
+      "seconds": 12.48,
+      "run_id": "51783753221",
+      "error": null,
+      "log": [
+        "[Day N/100 / level_clear] 5 scenes, 67 words: points > flow > compare > points > recap"
+      ],
+      "decisions": {
+        "recalled": [
+          "d8bd84c1f279",
+          "fe3d2c5c4103",
+          "2bb0d3191345"
+        ],
+        "research_facts": 3,
+        "critique": {
+          "critique": "off"
+        },
+        "format": {
+          "format": "Day N/100",
+          "device": "level_clear"
+        }
+      },
+      "models": [
+        "groq:qwen/qwen3.8-27b"
+      ],
+      "model_failures": 2
+    }
+  ],
+  "last": {
+    "subject": "Core Responsibilities of a Data Engineer",
+    "status": "ok",
+    "started": "2026-12-25T12:27:21Z",
+    "finished": "2026-12-25T12:27:33Z",
+    "seconds": 12.48,
+    "run_id": "51783753221",
+    "error": null,
+    "log": [
+      "[Day N/100 / level_clear] 5 scenes, 67 words: points > flow > compare > points > recap"
+    ],
+    "decisions": {
+      "recalled": [
+        "d8bd84c1f279",
+        "fe3d2c5c4103",
+        "2bb0d3191345"
+      ],
+      "research_facts": 3,
+      "critique": {
+        "critique": "off"
+      },
+      "format": {
+        "format": "Day N/100",
+        "device": "level_clear"
+      }
+    },
+    "models": [
+      "groq:qwen/qwen3.8-27b"
+    ],
+    "model_failures": 2
+  },
+  "name": "Scriptwriter",
+  "role": "Writes the narration and on-screen text for one lesson",
+  "color": "#d62f8a",
+  "updated": "2026-12-25T13:19:46Z"
+}
