@@ -16,7 +16,7 @@
   .scene { position: absolute; inset: 0; }
   .scene.dark { color: var(--on-dark); }
   .scene.cream { color: var(--on-cream); }
-  .body { position: absolute; left: var(--sl); right: var(--sr); top: calc(var(--st) + 150px);
+  .body { position: absolute; left: var(--sl); right: var(--sr); top: calc(var(--st) + 190px);
     bottom: calc(var(--sb) + 150px); display: flex; flex-direction: column; justify-content: center; gap: 34px; overflow: hidden; }
   .kick { font-family: var(--mono), monospace; font-size: 32px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
   .h { font-family: var(--display), sans-serif; font-weight: 800; line-height: .98; letter-spacing: -.02em;
@@ -36,11 +36,11 @@
   .cta { align-self: flex-start; font-family: var(--mono), monospace; font-weight: 700; font-size: 40px; padding: 18px 28px;
     background: var(--accent-on); color: var(--on-accent); border-radius: 4px; }
   .scene.cream .cta { background: var(--accent-cream); color: #fff; }
-  .lbl { position: absolute; top: var(--st); font-family: var(--mono), monospace; font-size: 30px; letter-spacing: .08em; }
+  .lbl { position: absolute; top: calc(var(--st) + 38px); font-family: var(--mono), monospace; font-size: 30px; letter-spacing: .08em; }
   .lbl.l { left: calc(var(--sl) + 132px); }
   .lbl.r { right: var(--sr); }
-  .rule { position: absolute; top: calc(var(--st) + 54px); left: var(--sl); right: var(--sr); height: 3px; background: currentColor; transform-origin: left; }
-  #logo { position: absolute; top: calc(var(--st) - 24px); left: var(--sl); width: 108px; height: 108px; border-radius: 50%; background: #fff; z-index: 5; }
+  .rule { position: absolute; top: calc(var(--st) + 124px); left: var(--sl); right: var(--sr); height: 3px; background: currentColor; transform-origin: left; }
+  #logo { position: absolute; top: var(--st); left: var(--sl); width: 108px; height: 108px; border-radius: 50%; background: #fff; z-index: 5; }
   .meme { position: absolute; right: calc(var(--sr) + 10px); padding: 16px 26px; font-family: var(--display), sans-serif; font-weight: 800;
     font-size: 46px; background: #ffd400; color: #111; border: 4px solid #111; border-radius: 10px; opacity: 0; z-index: 4; white-space: nowrap; }
   #cap { position: absolute; left: var(--sl); right: var(--sr); bottom: calc(var(--sb) + 20px); text-align: center; z-index: 6; }
