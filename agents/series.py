@@ -20,8 +20,8 @@ from . import store
 
 DEFAULT = {
     "rotation": ["challenge", "explainer"],
-    "challenge": {"days": 100, "title": "100 Days of Data & AI", "min_sec": 30, "max_sec": 55},
-    "explainer": {"title": "Tinglish Explainer", "min_sec": 30, "max_sec": 45},
+    "challenge": {"days": 100, "title": "100 Days of Data & AI", "min_sec": 60, "max_sec": 90},
+    "explainer": {"title": "Tinglish Explainer", "min_sec": 40, "max_sec": 75},
 }
 SERIES = ("challenge", "explainer")
 
@@ -103,7 +103,7 @@ def label(lesson: dict) -> str:
 def bounds(lesson: dict) -> tuple[int, int]:
     """Target reel length in seconds for this lesson's series."""
     c = cfg().get(lesson.get("series") or "explainer") or DEFAULT["explainer"]
-    return int(c.get("min_sec", 30)), int(c.get("max_sec", 55))
+    return int(c.get("min_sec", 60)), int(c.get("max_sec", 90))
 
 
 def note(lesson: dict) -> str:

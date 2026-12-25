@@ -14,9 +14,12 @@ in config "pillars" (follower growth first, business credibility second):
   ai_news           a viral Data & AI story in Telugu: funny hook, meme-style stickers
                     and sounds (self-made), facts from the source, and one
                     discussion-starting take framed as an opinion or question
-  trend_remake      a topic that is working right now on fast-growing accounts
-                    (Trend Scout), remade as our own original reel. Never their
+  trend_remake      startup/business lessons and everyday tech/AI-tool stories in
+                    simple story form, plus topics working on fast-growing accounts
+                    (Trend Scout) remade as our own original reel. Never their
                     words, footage, audio or caption, and never their name.
+                    Content may go beyond Data & AI: the account's main job is
+                    building Telugu audience trust for our AI agency/startup.
 
 Pillar lessons have the same shape as curriculum lessons (title, key_points,
 kind, angle...) so every later agent works unchanged; they live in
@@ -33,9 +36,9 @@ from .curriculum import need
 
 PILLARS = ("concept_everyday", "local_business", "ai_news", "trend_remake")
 LABELS = {"concept_everyday": "Everyday Data & AI", "local_business": "AI for Local Business",
-          "ai_news": "AI News in Telugu", "trend_remake": "Trending in Tech"}
+          "ai_news": "AI News in Telugu", "trend_remake": "Startup & Tech Stories"}
 DEFAULT = {
-    "weights": {"concept_everyday": 0.3, "local_business": 0.3, "ai_news": 0.2, "trend_remake": 0.2},
+    "weights": {"concept_everyday": 0.35, "local_business": 0.35, "ai_news": 0.15, "trend_remake": 0.15},
     "recent_window": 20,
     "news_days": 4, "news_min_points": 100,
     "news_queries": ["AI", "LLM", "OpenAI", "Gemini", "Claude", "AI agent", "data engineering", "India AI"],
@@ -54,9 +57,11 @@ HARD_SELL = re.compile(r"(₹|\brs\.?\s*\d|\brupees\b|\b(our|maa|mana|ma)\s+(pri
                        r"\btestimonials?\b|\bbook now\b|\bcall now\b)", re.I)
 
 NOTES = {
-    "concept_everyday": ("Pillar: everyday Data & AI. Teach the term, then show where the viewer already meets it in "
-                         "daily Telugu life (UPI fraud alerts, Swiggy delivery time, YouTube recommendations, IRCTC "
-                         "tatkal rush, bank SMS). The viewer should leave able to explain it to a friend."),
+    "concept_everyday": ("Pillar: everyday Data & AI / tech story. Tell it as a tiny story with our cast "
+                         "(Raju, Amma, shopkeeper, friend, teacher) in one setting: a daily-life problem, confusion, "
+                         "a very simple example, then the concept name in English. UPI fraud alerts, Swiggy delivery "
+                         "time, YouTube recommendations, IRCTC tatkal rush, bank SMS. The viewer should leave able "
+                         "to explain it to a friend. Use story scenes for the story beats."),
     "local_business": ("Pillar: AI for local Telugu businesses. Speak to the owner of a {business}. One real everyday "
                        "problem, how a simple AI setup solves it step by step (WhatsApp bot, auto reminders, stock "
                        "forecast, review replies...), and what changes for the owner. Practical and honest: no prices, "
@@ -69,8 +74,11 @@ NOTES = {
                 "('Naa opinion lo... meeru agree chestara?'). Light criticism is fine, attacks on people, communities "
                 "or companies are not. Use 1-3 reaction stickers and 1-2 reaction sounds at the punchlines. End the "
                 "caption with a question that starts a debate in the comments. Source: {source}."),
-    "trend_remake": ("Pillar: a topic that is trending right now. Make it fully ours: our own angle, our own words, "
-                     "our own example from Telugu life. Do not quote, copy or name anyone else's post or account."),
+    "trend_remake": ("Pillar: startup/business lesson or everyday tech/AI-tool story (a trending topic remade "
+                     "fully ours also fits here). Tell it as a simple story with our cast: one small business or "
+                     "student problem, what they tried, the lesson, one soft line that we build AI solutions and "
+                     "products for businesses. Our own angle, words and Telugu-life example; never quote, copy or "
+                     "name anyone else's post or account. No prices, no fake client claims or results."),
 }
 
 

@@ -114,7 +114,7 @@ def check(lesson: dict, pack: dict | None = None):
             d["caption"] = lead_magnet.strip_lesson_label(d["caption"])
         if isinstance(d.get("hashtags"), str):
             d["hashtags"] = [h for h in re.split(r"[\s,#]+", d["hashtags"]) if h]
-        need(isinstance(sc, list) and 4 <= len(sc) <= 8, "4-8 scenes required")
+        need(isinstance(sc, list) and 4 <= len(sc) <= 12, "4-12 scenes required")
         for i, s in enumerate(sc):
             need(s.get("type") != "hook", "do not write the hook scene; it is added separately")
             SC.check_scene(s, f"scenes[{i}]")

@@ -74,7 +74,8 @@ class Report:
 
     def add(self, name: str, ok: bool, detail, category: str = "render", skipped: bool = False,
             advisory: bool = False):
-        self.checks.append({"check": name, "ok": ok, "skipped": skipped, "advisory": advisory, "detail": detail})
+        self.checks.append({"check": name, "ok": bool(ok), "skipped": bool(skipped),
+                            "advisory": bool(advisory), "detail": detail})
         if not ok and not skipped and not advisory:
             self.issues.append({"check": name, "category": category, "detail": detail})
 
@@ -281,6 +282,12 @@ def check_audio_feel(meta: dict, cfg: dict, r: Report) -> None:
     r.add("voice_expressive", lively, {"energy_spread_db": energy, "moods": moods,
                                        "mood_references": meta.get("mood_references", [])},
           category="audio", skipped=meta.get("voice_engine") == "silence", advisory=not a.get("expressive_blocking", False))
+    if a.get("require_clone", True) and "voice_reference" in meta:
+        his = meta.get("voice_engine") == "indicf5" and meta.get("voice_reference") == "secret"
+        r.add("voice_is_his_clone", his,
+              {"engine": meta.get("voice_engine"), "reference": meta.get("voice_reference"),
+               "note": "published reels must be IndicF5 in his cloned voice; Kokoro/silence never posts"},
+              category="audio")
     check_like_reference(voice, meta, a, r)
     if bpath and Path(bpath).exists() and a.get("bgm", True):
         music, _ = sf.read(bpath, dtype="float32")
@@ -368,7 +375,7 @@ def review(meta: dict, plan: dict, cfg: dict, workdir: Path, run, use_asr: bool 
     passed = sum(c["ok"] and not c["skipped"] for c in r.checks)
     report["warnings"] = [c["check"] for c in r.checks if c["advisory"] and not c["ok"]]
     report["skipped"] = [c["check"] for c in r.checks if c["skipped"]]
-    (workdir / "qa_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    (workdir / "qa_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, default=str))
     run.decide("qa", {"approved": approved, "passed": passed, "total": len(r.checks),
                       "failed": [i["check"] for i in r.issues], "warnings": report["warnings"],
                       "checks": [{"check": c["check"], "ok": c["ok"], "skipped": c["skipped"],

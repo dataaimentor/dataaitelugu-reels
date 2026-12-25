@@ -26,13 +26,20 @@ def read_json(path: Path, default=None):
         return json.load(fh)
 
 
+def _jsonable(obj):
+    """numpy bool_/float64/int64 from audio checks -> plain Python (QA report crash, 2026-12-25)."""
+    if hasattr(obj, "item"):
+        return obj.item()
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
 def write_json(path: Path, data) -> None:
     """Atomic write so a cancelled job never leaves half a JSON file behind."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-", suffix=".json")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
+        json.dump(data, fh, indent=2, ensure_ascii=False, default=_jsonable)
         fh.write("\n")
     os.replace(tmp, path)
 
