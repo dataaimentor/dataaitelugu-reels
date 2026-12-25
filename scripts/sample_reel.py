@@ -65,10 +65,11 @@ def main(out: Path) -> int:
     pipeline._save(lid, "hook", HOOK)
     pipeline.step_art(lid)
     meta = pipeline.step_render(lid)
-    rep = pipeline.step_qa(lid, use_asr=False, use_vision=False)
+    use_asr = os.environ.get("SAMPLE_ASR") == "1"  # checks the speech against the script
+    rep = pipeline.step_qa(lid, use_asr=use_asr, use_vision=False)
     first = [c["check"] for c in rep["checks"] if not (c["ok"] or c["skipped"] or c.get("advisory"))]
     if not rep["approved"]:  # let the supervisor's revision loop fix it, as in production
-        rep = pipeline.step_revise(lid, use_asr=False, use_vision=False)
+        rep = pipeline.step_revise(lid, use_asr=use_asr, use_vision=False)
         meta = pipeline._load(lid, "render_meta")
     out.mkdir(parents=True, exist_ok=True)
     render = pipeline.work(lid) / "render"

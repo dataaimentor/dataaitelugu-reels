@@ -22,6 +22,7 @@ jobs:
       AGENT_LLM: fake
       AGENT_OUT: out
       VOICE_ENGINES: ${{ inputs.voices || 'indicf5' }}
+      SAMPLE_ASR: "1"
       VOICE_BUDGET_SECONDS: "3000"  # IndicF5 on a 4-core CPU is slow; a sample may take a while
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}

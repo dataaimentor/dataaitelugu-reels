@@ -68,7 +68,10 @@ def transcribe(path: Path) -> str:
     """Words of the reference clip when VOICE_REF_TEXT is not set (Telugu script by default)."""
     import os
     from faster_whisper import WhisperModel
-    m = WhisperModel(os.environ.get("VOICE_ASR_MODEL", "small"), device="cpu", compute_type="int8")
+    # The reference words steer the whole clone, so the reference gets Whisper's strongest model;
+    # "small" wrote nonsense for a Tinglish clip. A 6-9 s clip takes about a minute on CPU.
+    m = WhisperModel(os.environ.get("VOICE_REF_ASR_MODEL") or os.environ.get("VOICE_ASR_MODEL") or "large-v3",
+                     device="cpu", compute_type="int8")
     lang = os.environ.get("VOICE_REF_LANG", "te") or None
     segs, _ = m.transcribe(str(path), beam_size=1, vad_filter=True, language=lang)
     return " ".join(s.text.strip() for s in segs).strip()
