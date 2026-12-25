@@ -11,19 +11,20 @@ runs:
         path: |
           ~/venv-indicf5
           ~/.cache/huggingface
-        key: telugu-voices-v1-py311
+        key: telugu-voices-v2-py311
     - name: IndicF5 venv
       shell: bash
       run: |
         if [ "${VOICE_INDICF5:-on}" = "off" ]; then echo "IndicF5 off (VOICE_INDICF5=off)"; exit 0; fi
-        if ! "$HOME/venv-indicf5/bin/python" -c "import f5_tts, transformers, faster_whisper" 2>/dev/null; then
+        if ! "$HOME/venv-indicf5/bin/python" -c "import f5_tts, transformers, faster_whisper, datasets" 2>/dev/null; then
           rm -rf "$HOME/venv-indicf5"
           python -m venv "$HOME/venv-indicf5"
           "$HOME/venv-indicf5/bin/pip" install -q --upgrade pip
           "$HOME/venv-indicf5/bin/pip" install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          "$HOME/venv-indicf5/bin/pip" install -q "git+https://github.com/ai4bharat/IndicF5.git" faster-whisper soundfile \
+          # IndicF5 pins numpy 1.26; pyarrow 20+ (pulled in by datasets) needs numpy 2, so keep pyarrow below 20
+          "$HOME/venv-indicf5/bin/pip" install -q "git+https://github.com/ai4bharat/IndicF5.git" faster-whisper soundfile "pyarrow<20" \
             || echo "::warning::IndicF5 install failed; Kokoro will speak"
         fi
-        if "$HOME/venv-indicf5/bin/python" -c "import f5_tts, transformers, faster_whisper" 2>/dev/null; then
+        if "$HOME/venv-indicf5/bin/python" -c "import f5_tts, transformers, faster_whisper, datasets" 2>/dev/null; then
           echo "VOICE_INDICF5_PYTHON=$HOME/venv-indicf5/bin/python" >> "$GITHUB_ENV"
         fi
