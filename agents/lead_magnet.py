@@ -451,8 +451,30 @@ def _wrap(s: str, width: int = 92) -> list[str]:
     return out
 
 
-def _page_stream(title: str, lines: list[str], footer: str) -> str:
-    parts = ["BT /F1 19 Tf 56 760 Td (%s) Tj ET" % _esc(_ascii(title)[:64])]
+NAVY_RGB, VIOLET_RGB = "0 0.059 0.188", "0.22 0 0.753"   # the logo's navy and violet
+
+
+def _logo_jpeg_hex(size: int = 360) -> str | None:
+    """The channel logo as a hex-encoded JPEG (keeps the PDF plain ASCII); None if it cannot be read."""
+    try:
+        import io
+        from PIL import Image
+        from . import store
+        im = Image.open(store.ROOT / store.config()["brand"]["logo"]).convert("RGBA")
+        flat = Image.new("RGB", im.size, (255, 255, 255))
+        flat.paste(im, mask=im.split()[3])
+        buf = io.BytesIO()
+        flat.resize((size, size), Image.LANCZOS).save(buf, "JPEG", quality=88)
+        return buf.getvalue().hex() + ">"
+    except Exception:  # noqa: BLE001 - a PDF without the logo is still a valid PDF
+        return None
+
+
+def _page_stream(title: str, lines: list[str], footer: str, logo: bool = False) -> str:
+    parts = [f"{VIOLET_RGB} RG 2 w 56 748 m 556 748 l S",
+             f"BT {NAVY_RGB} rg /F1 19 Tf 56 760 Td (%s) Tj ET" % _esc(_ascii(title)[:64]), "0 g"]
+    if logo:  # cover page: the round badge under the text
+        parts.append("q 180 0 0 180 216 250 cm /Logo Do Q")
     y = 714
     for raw in lines:
         for ln in _wrap(_ascii(raw)):
@@ -461,7 +483,7 @@ def _page_stream(title: str, lines: list[str], footer: str) -> str:
             parts.append("BT /F1 11.5 Tf 56 %d Td (%s) Tj ET" % (y, _esc(ln)))
             y -= 17
         y -= 8
-    parts.append("BT /F1 9 Tf 56 40 Td (%s) Tj ET" % _esc(_ascii(footer)[:110]))
+    parts.append(f"BT {VIOLET_RGB} rg /F1 9 Tf 56 40 Td (%s) Tj ET 0 g" % _esc(_ascii(footer)[:110]))
     return "\n".join(parts)
 
 
@@ -480,14 +502,19 @@ def build_pdf(title: str, subtitle: str, content_pages: list[tuple[str, list[str
         return len(objects)
 
     font = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    hexjpg = _logo_jpeg_hex()
+    logo = add(f"<< /Type /XObject /Subtype /Image /Width 360 /Height 360 /ColorSpace /DeviceRGB "
+               f"/BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length {len(hexjpg)} >>\n"
+               f"stream\n{hexjpg}\nendstream") if hexjpg else None
     page_ids = []
     for i, (page_title, lines) in enumerate(pages):
         stream = _page_stream(page_title, lines,
-                              f"{title} - page {i + 1} of {len(pages)} - @dataaitelugu")
+                              f"{title} - page {i + 1} of {len(pages)} - @dataaitelugu", logo=bool(logo) and i == 0)
         content = add(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
+        xobj = f" /XObject << /Logo {logo} 0 R >>" if logo and i == 0 else ""
         page_ids.append(add(
             f"<< /Type /Page /Parent PAGES /MediaBox [0 0 612 792] "
-            f"/Contents {content} 0 R /Resources << /Font << /F1 {font} 0 R >> >> >>"))
+            f"/Contents {content} 0 R /Resources << /Font << /F1 {font} 0 R >>{xobj} >> >>"))
     kids = " ".join(f"{p} 0 R" for p in page_ids)
     pages_id = add(f"<< /Type /Pages /Kids [{kids}] /Count {len(page_ids)} >>")
     catalog = add(f"<< /Type /Catalog /Pages {pages_id} 0 R >>")

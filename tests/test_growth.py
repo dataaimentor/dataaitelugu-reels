@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from datetime import timedelta
+from pathlib import Path
 from unittest import mock
 
 import numpy as np
@@ -487,3 +488,45 @@ class CoverFitTests(TempState):
         art["scene_plan"] = [{"mascot": "big"}]
         self.assertEqual(video_producer.assemble(lesson, {}, "C", {**hook, "compact": 2}, script, art, "v")["scenes"][0]["art"], "plate.png")
         self.assertIsNone(video_producer.assemble(lesson, {}, "C", {**hook, "compact": 3}, script, art, "v")["scenes"][0]["art"])
+
+
+# --- brand: the dataaitelugu logo and its navy/violet colours ------------------
+
+class BrandTests(TempState):
+    def test_logo_is_round_transparent_and_dataaitelugu(self):
+        from PIL import Image
+        cfg = store.config()
+        im = Image.open(Path(store.ROOT) / cfg["brand"]["logo"])
+        self.assertEqual(im.mode, "RGBA")
+        self.assertEqual(im.size[0], im.size[1])
+        self.assertEqual(im.getpixel((2, 2))[3], 0)                     # corners outside the circle are see-through
+        self.assertEqual(im.getpixel((im.size[0] // 2, im.size[1] // 2))[3], 255)
+        self.assertNotEqual(store.read_json(Path(store.ROOT) / "config" / "pipeline.json")["brand"]["handle"], "@dataaimentor")
+
+    def test_every_reel_uses_brand_hues_and_passes_contrast(self):
+        from engine import design as D
+        hues = store.config()["brand"]["palette_hues"]
+        recent = []
+        for i in range(8):
+            d = {"layout": "cards", "font_pair": "geometric", "transition": "slide", "background": "grid",
+                 "caption_style": "karaoke", "mood": ["dark", "light", "vivid"][i % 3], "base_hue": 10.0 + 50 * i,
+                 "accent_offset": 150.0}
+            d, _ = D.enforce_variety(d, recent, f"s{i}")
+            d, changes = D.apply_brand_hues(d, recent, hues, f"s{i}")
+            self.assertIn(round(d["base_hue"]), {h["base"] for h in hues})
+            pal = D.build_palette(d["base_hue"], d["mood"], d["accent_offset"])
+            self.assertGreaterEqual(min(pal["checks"].values()), 4.5, (d["mood"], d["base_hue"], pal["checks"]))
+            self.assertNotIn(D.fingerprint_id(D.fingerprint(d)), {D.fingerprint_id(r) for r in recent})
+            recent.append(D.fingerprint(d))
+
+    def test_pdf_cover_carries_the_logo_in_brand_colours(self):
+        from agents import lead_magnet as LM
+        pdf = LM.build_pdf("Idempotent loads Guide", "Sub", [("Page A", ["one", "two"])], "MERGE")
+        self.assertEqual(LM.pdf_page_count(pdf), 3)
+        self.assertEqual(pdf.count(b"/Logo Do"), 1)                      # cover only
+        self.assertIn(b"/Filter [/ASCIIHexDecode /DCTDecode]", pdf)
+        self.assertIn(LM.VIOLET_RGB.encode() + b" RG", pdf)
+        pdf.decode("ascii")                                              # still a plain ASCII file
+        with mock.patch.object(LM, "_logo_jpeg_hex", lambda size=360: None):
+            plain = LM.build_pdf("T", "S", [("P", ["x"])], "K")
+        self.assertNotIn(b"/Logo", plain)

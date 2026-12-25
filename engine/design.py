@@ -166,6 +166,27 @@ def enforce_variety(design: dict, recent: list[dict], seed: str) -> tuple[dict, 
     return design, changes
 
 
+def apply_brand_hues(design: dict, recent: list[dict], hues: list[dict], seed: str = "") -> tuple[dict, list[str]]:
+    """Keep every reel in the channel's own colours (the logo's navy and violet).
+
+    The base hue alternates between the brand hues; layout, mood, background, fonts
+    and motion still change from reel to reel, so the feed looks varied but owned.
+    hues: [{"base": 221, "accent_offset": 37}, ...]."""
+    if not hues:
+        return design, []
+    pick = hues[len(recent) % len(hues)]
+    design["base_hue"] = float(pick["base"]) % 360
+    design["accent_offset"] = float(pick.get("accent_offset", design.get("accent_offset", 150)))
+    changes = [f"brand colours: base hue {round(design['base_hue'])}"]
+    seen = {fingerprint_id(r) for r in recent}
+    rng = random.Random(seed + "brand")
+    guard = 0
+    while fingerprint_id(fingerprint(design)) in seen and guard < 20:  # vary the background, never the brand colour
+        design["background"] = rng.choice(BACKGROUNDS)
+        guard += 1
+    return design, changes
+
+
 def allocate_lanes(n: int, recent: list[dict], seed: str) -> list[dict]:
     """Give each reel in a batch a distinct layout, font pair and hue, away from recent reels."""
     rng = random.Random(seed)
