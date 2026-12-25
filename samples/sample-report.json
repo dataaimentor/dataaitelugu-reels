@@ -1,0 +1,171 @@
+{
+  "approved": true,
+  "failed_first_render": [],
+  "revisions": 0,
+  "duration_sec": 9.83,
+  "voice_engine": "kokoro",
+  "voice_tried": [
+    {
+      "engine": "kokoro",
+      "error": null
+    }
+  ],
+  "moods": [
+    "excited",
+    "surprised",
+    "excited"
+  ],
+  "checks": [
+    {
+      "check": "container",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": {
+        "size": "1080x1920",
+        "codec": "h264",
+        "pix": "yuv420p",
+        "fps": "24/1",
+        "duration": 9.83
+      }
+    },
+    {
+      "check": "length",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": "9.8s (allowed 8-62s)"
+    },
+    {
+      "check": "av_drift",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": "0.12s between audio and video"
+    },
+    {
+      "check": "layout",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": "all text inside safe zone, readable size, good contrast"
+    },
+    {
+      "check": "meme_stickers",
+      "ok": true,
+      "skipped": false,
+      "advisory": true,
+      "detail": [
+        {
+          "scene": "sc1",
+          "placed": true,
+          "at": [
+            666,
+            1066
+          ]
+        }
+      ]
+    },
+    {
+      "check": "black_frames",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": "none"
+    },
+    {
+      "check": "frozen_video",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": "none"
+    },
+    {
+      "check": "logo",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": {
+        "min_match": 0.999,
+        "inside_safe_zone": true
+      }
+    },
+    {
+      "check": "ocr_readability",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": [
+        {
+          "scene": 0,
+          "type": "cover",
+          "match": 0.86
+        },
+        {
+          "scene": 1,
+          "type": "points",
+          "match": 1.0
+        },
+        {
+          "scene": 2,
+          "type": "recap",
+          "match": 1.0
+        }
+      ]
+    },
+    {
+      "check": "loudness",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": {
+        "integrated_lufs": -16.2,
+        "true_peak_dbfs": -1.8
+      }
+    },
+    {
+      "check": "voice_natural",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": {
+        "pitch_spread_semitones": 4.48,
+        "pauses": 2,
+        "needed_pauses": 2,
+        "longest_pause": 0.97,
+        "seconds": 9.8
+      }
+    },
+    {
+      "check": "voice_expressive",
+      "ok": true,
+      "skipped": false,
+      "advisory": true,
+      "detail": {
+        "energy_spread_db": 3.69,
+        "moods": [
+          "excited",
+          "surprised"
+        ],
+        "mood_references": []
+      }
+    },
+    {
+      "check": "bgm_level",
+      "ok": true,
+      "skipped": false,
+      "advisory": false,
+      "detail": {
+        "voice_over_music_db": 27.9,
+        "bgm_present": true
+      }
+    },
+    {
+      "check": "voice_matches_script",
+      "ok": true,
+      "skipped": true,
+      "advisory": false,
+      "detail": "skipped (offline test)"
+    }
+  ]
+}
