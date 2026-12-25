@@ -1,10 +1,10 @@
 {
-  "run_id": "51823607662",
-  "checked": "2026-12-25T17:50:52Z",
+  "run_id": "51825670440",
+  "checked": "2026-12-25T18:08:00Z",
   "stats": {
     "claimed": 1,
     "approved": 0,
-    "tokens": 43946,
+    "tokens": 64857,
     "tokens_per_approved": null,
     "agents": {
       "supervisor": 2,
@@ -16,14 +16,14 @@
     },
     "failed_runs": 1,
     "qa_reels": 0,
-    "model_calls": 23,
-    "model_failures": 21
+    "model_calls": 19,
+    "model_failures": 17
   },
   "problems": [
     {
       "key": "failed:scriptwriter",
       "title": "scriptwriter failed 1x",
-      "detail": "1x LLMError: all open-weight models failed: qwenN-vl-Nb-aNb: do not write the hook scene; it is added separately | qwenN-v",
+      "detail": "1x LLMError: gave up after N model answers failed the checks (budget.max_requests_per_ask): Mistral-Small-N.N-NB-Instruct-",
       "severity": "high"
     },
     {
@@ -33,9 +33,18 @@
       "severity": "high"
     },
     {
+      "key": "provider:groq",
+      "title": "Model provider groq fails most calls",
+      "detail": "8 of 10 calls failed; retired models: minimaxai/minimax-m2.7",
+      "severity": "medium",
+      "retired": [
+        "minimaxai/minimax-m2.7"
+      ]
+    },
+    {
       "key": "provider:ovh",
       "title": "Model provider ovh fails most calls",
-      "detail": "12 of 12 calls failed",
+      "detail": "9 of 9 calls failed",
       "severity": "medium",
       "retired": []
     }

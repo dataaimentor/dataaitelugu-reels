@@ -7,7 +7,7 @@
     "detail": "1x TypeError: Object of type bool is not JSON serializable",
     "severity": "high",
     "last_seen": "2026-12-25T13:19:46Z",
-    "clean_runs": 1,
+    "clean_runs": 2,
     "status": "open"
   },
   "junk:no_illustrations": {
@@ -18,40 +18,54 @@
     "detail": "0 of 6 planned images across 1 reels; check the image chain (Cloudflare FLUX/SDXL)",
     "severity": "high",
     "last_seen": "2026-12-25T13:19:46Z",
-    "clean_runs": 1,
+    "clean_runs": 2,
     "status": "open"
   },
   "none:approved": {
     "first_seen": "2026-12-25T13:19:46Z",
-    "count": 2,
+    "count": 3,
     "key": "none:approved",
     "title": "Run approved no reel",
     "detail": "0 of 1 lessons approved",
     "severity": "high",
-    "last_seen": "2026-12-25T17:50:52Z",
+    "last_seen": "2026-12-25T18:08:00Z",
     "clean_runs": 0,
     "status": "open"
   },
   "failed:scriptwriter": {
     "first_seen": "2026-12-25T17:50:52Z",
-    "count": 1,
+    "count": 2,
     "key": "failed:scriptwriter",
     "title": "scriptwriter failed 1x",
-    "detail": "1x LLMError: all open-weight models failed: qwenN-vl-Nb-aNb: do not write the hook scene; it is added separately | qwenN-v",
+    "detail": "1x LLMError: gave up after N model answers failed the checks (budget.max_requests_per_ask): Mistral-Small-N.N-NB-Instruct-",
     "severity": "high",
-    "last_seen": "2026-12-25T17:50:52Z",
+    "last_seen": "2026-12-25T18:08:00Z",
     "clean_runs": 0,
     "status": "open"
   },
   "provider:ovh": {
     "first_seen": "2026-12-25T17:50:52Z",
-    "count": 1,
+    "count": 2,
     "key": "provider:ovh",
     "title": "Model provider ovh fails most calls",
-    "detail": "12 of 12 calls failed",
+    "detail": "9 of 9 calls failed",
     "severity": "medium",
     "retired": [],
-    "last_seen": "2026-12-25T17:50:52Z",
+    "last_seen": "2026-12-25T18:08:00Z",
+    "clean_runs": 0,
+    "status": "open"
+  },
+  "provider:groq": {
+    "first_seen": "2026-12-25T18:08:00Z",
+    "count": 1,
+    "key": "provider:groq",
+    "title": "Model provider groq fails most calls",
+    "detail": "8 of 10 calls failed; retired models: minimaxai/minimax-m2.7",
+    "severity": "medium",
+    "retired": [
+      "minimaxai/minimax-m2.7"
+    ],
+    "last_seen": "2026-12-25T18:08:00Z",
     "clean_runs": 0,
     "status": "open"
   }

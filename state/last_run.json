@@ -1,10 +1,10 @@
 {
   "workflow": "produce",
-  "run_id": "51823607662",
-  "finished": "2026-12-25T17:50:52Z",
+  "run_id": "51825670440",
+  "finished": "2026-12-25T18:08:00Z",
   "approved": [],
   "failed": [
-    "p-local-business-ai-powered-stock-alerts-for-kirana-store-261225"
+    "p-ai-news-open-source-ai-backers-gear-up-for-washi-261225"
   ],
   "events": 7
 }

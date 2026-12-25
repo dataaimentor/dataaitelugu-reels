@@ -1,8 +1,34 @@
 {
   "agent": "copyright_guard",
-  "runs": 2,
+  "runs": 3,
   "failures": 0,
   "recent": [
+    {
+      "subject": "Open-source AI Backers Gear Up for Washington Showdown",
+      "status": "ok",
+      "started": "2026-12-25T17:59:53Z",
+      "finished": "2026-12-25T17:59:53Z",
+      "seconds": 0.0,
+      "run_id": "51825670440",
+      "error": null,
+      "log": [
+        "approved 4 of 4 facts from 4 sources"
+      ],
+      "decisions": {
+        "approved": {
+          "facts": 4,
+          "of": 4,
+          "sources": [
+            "arXiv (open)",
+            "arXiv (open)",
+            "Wikipedia (open)",
+            "Wikipedia (open)"
+          ]
+        }
+      },
+      "models": [],
+      "model_failures": 0
+    },
     {
       "subject": "AI‑Powered Stock Alerts for Kirana Store",
       "status": "ok",
@@ -56,12 +82,12 @@
     }
   ],
   "last": {
-    "subject": "AI‑Powered Stock Alerts for Kirana Store",
+    "subject": "Open-source AI Backers Gear Up for Washington Showdown",
     "status": "ok",
-    "started": "2026-12-25T17:42:34Z",
-    "finished": "2026-12-25T17:42:34Z",
+    "started": "2026-12-25T17:59:53Z",
+    "finished": "2026-12-25T17:59:53Z",
     "seconds": 0.0,
-    "run_id": "51823607662",
+    "run_id": "51825670440",
     "error": null,
     "log": [
       "approved 4 of 4 facts from 4 sources"
@@ -71,7 +97,7 @@
         "facts": 4,
         "of": 4,
         "sources": [
-          "Wikipedia (open)",
+          "arXiv (open)",
           "arXiv (open)",
           "Wikipedia (open)",
           "Wikipedia (open)"
@@ -84,5 +110,5 @@
   "name": "Copyright Guard",
   "role": "Approves sources, blocks copied wording or code, writes the caption credits",
   "color": "#7a5c3e",
-  "updated": "2026-12-25T17:50:52Z"
+  "updated": "2026-12-25T18:08:00Z"
 }

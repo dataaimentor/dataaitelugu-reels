@@ -1,8 +1,30 @@
 {
   "agent": "scriptwriter",
-  "runs": 2,
-  "failures": 1,
+  "runs": 3,
+  "failures": 2,
   "recent": [
+    {
+      "subject": "Open-source AI Backers Gear Up for Washington Showdown",
+      "status": "failed",
+      "started": "2026-12-25T18:01:34Z",
+      "finished": "2026-12-25T18:07:46Z",
+      "seconds": 371.79,
+      "run_id": "51825670440",
+      "error": "LLMError: gave up after 8 model answers failed the checks (budget.max_requests_per_ask): Mistral-Small-3.2-24B-Instruct-2506: ovh/Mistral-Small-3.2-24B-Instruct-2506 HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"3d5d397ecc8bff2500dbb07be70d182b\"\n} | gpt-oss-120b: ovh/gpt-oss-120b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"f6157b275b17524c5204ff5eb4a8da18\"\n} | gpt-oss-20b: ovh/gpt-oss-20b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"2fb3257f961c3321f5b9fb7814684d6e\"\n} | Qwen2.5-VL-72B-Instruct: do not write the hook scene; it is",
+      "log": [],
+      "decisions": {
+        "recalled": [
+          "977d4d93c652",
+          "577b4664e6a3",
+          "1aa795669a09",
+          "4e7d766c5a3e",
+          "d8bd84c1f279"
+        ],
+        "research_facts": 4
+      },
+      "models": [],
+      "model_failures": 16
+    },
     {
       "subject": "AI‑Powered Stock Alerts for Kirana Store",
       "status": "failed",
@@ -57,28 +79,29 @@
     }
   ],
   "last": {
-    "subject": "AI‑Powered Stock Alerts for Kirana Store",
+    "subject": "Open-source AI Backers Gear Up for Washington Showdown",
     "status": "failed",
-    "started": "2026-12-25T17:44:25Z",
-    "finished": "2026-12-25T17:50:18Z",
-    "seconds": 352.51,
-    "run_id": "51823607662",
-    "error": "LLMError: all open-weight models failed: qwen3-vl-30b-a3b: do not write the hook scene; it is added separately | qwen3-vl-30b-a3b: ovh/qwen3-vl-30b-a3b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d8fa18750e6a324323763414d2c2d461\"\n} | Qwen3.5-9B: ovh/Qwen3.5-9B HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"d204a7269f429741eae421617ecfcc67\"\n} | Qwen3.8-27B: ovh/Qwen3.8-27B HTTP 400: {\"message\":\"Prompt too long, max size allowed for unauthenticated users is 1000 characters\",\"info\":{\"given\":17910,\"max\":1000}} | meta/llama-3.3-70b-instruct: github/meta/ll",
+    "started": "2026-12-25T18:01:34Z",
+    "finished": "2026-12-25T18:07:46Z",
+    "seconds": 371.79,
+    "run_id": "51825670440",
+    "error": "LLMError: gave up after 8 model answers failed the checks (budget.max_requests_per_ask): Mistral-Small-3.2-24B-Instruct-2506: ovh/Mistral-Small-3.2-24B-Instruct-2506 HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"3d5d397ecc8bff2500dbb07be70d182b\"\n} | gpt-oss-120b: ovh/gpt-oss-120b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"f6157b275b17524c5204ff5eb4a8da18\"\n} | gpt-oss-20b: ovh/gpt-oss-20b HTTP 429: {\n  \"message\":\"API rate limit exceeded\",\n  \"request_id\":\"2fb3257f961c3321f5b9fb7814684d6e\"\n} | Qwen2.5-VL-72B-Instruct: do not write the hook scene; it is",
     "log": [],
     "decisions": {
       "recalled": [
-        "96ab1fe8cf9e",
-        "e21893a7da78",
-        "d0305c590da4",
-        "864702607bfc"
+        "977d4d93c652",
+        "577b4664e6a3",
+        "1aa795669a09",
+        "4e7d766c5a3e",
+        "d8bd84c1f279"
       ],
       "research_facts": 4
     },
     "models": [],
-    "model_failures": 21
+    "model_failures": 16
   },
   "name": "Scriptwriter",
   "role": "Writes the narration and on-screen text for one lesson",
   "color": "#d62f8a",
-  "updated": "2026-12-25T17:50:52Z"
+  "updated": "2026-12-25T18:08:00Z"
 }

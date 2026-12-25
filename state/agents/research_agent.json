@@ -1,8 +1,36 @@
 {
   "agent": "research_agent",
-  "runs": 2,
+  "runs": 3,
   "failures": 0,
   "recent": [
+    {
+      "subject": "Open-source AI Backers Gear Up for Washington Showdown",
+      "status": "ok",
+      "started": "2026-12-25T17:59:49Z",
+      "finished": "2026-12-25T17:59:53Z",
+      "seconds": 4.84,
+      "run_id": "51825670440",
+      "error": null,
+      "log": [
+        "4 facts drafted from 6 sources; handing them to the Copyright Guard"
+      ],
+      "decisions": {
+        "sources": {
+          "found": 7,
+          "approved": 6
+        },
+        "facts": [
+          "The open‑source Docling package, released Jan 27 2025 on arXiv under an MIT license, converts documents with AI‑driven layout and table analysis.",
+          "A study with 1,305 participants showed AI predictions can sway human reasoning, causing many to forgo guaranteed rewards.",
+          "Digital activism uses online platforms for fundraising, lobbying, and organizing, enabling coordinated public campaigns against authorities.",
+          "Early free and open‑source software shared source code with hardware, fostering collaborative bug fixes and feature additions in the 1950s‑60s."
+        ]
+      },
+      "models": [
+        "groq:openai/gpt-oss-120b"
+      ],
+      "model_failures": 1
+    },
     {
       "subject": "AI‑Powered Stock Alerts for Kirana Store",
       "status": "ok",
@@ -60,35 +88,35 @@
     }
   ],
   "last": {
-    "subject": "AI‑Powered Stock Alerts for Kirana Store",
+    "subject": "Open-source AI Backers Gear Up for Washington Showdown",
     "status": "ok",
-    "started": "2026-12-25T17:42:30Z",
-    "finished": "2026-12-25T17:42:34Z",
-    "seconds": 3.48,
-    "run_id": "51823607662",
+    "started": "2026-12-25T17:59:49Z",
+    "finished": "2026-12-25T17:59:53Z",
+    "seconds": 4.84,
+    "run_id": "51825670440",
     "error": null,
     "log": [
       "4 facts drafted from 6 sources; handing them to the Copyright Guard"
     ],
     "decisions": {
       "sources": {
-        "found": 8,
+        "found": 7,
         "approved": 6
       },
       "facts": [
-        "Inventory management is the process of tracking stock levels and balancing demand with purchase orders.",
-        "Inventory management software records and monitors inventory, orders, sales, and deliveries to prevent shortages and overstock.",
-        "ONDC is a government-backed Indian platform promoting decentralized e‑commerce, enabling small retailers like kirana stores to sell online.",
-        "AI predictions can act as authoritative cues, causing people to change decisions, such as forgoing guaranteed rewards."
+        "The open‑source Docling package, released Jan 27 2025 on arXiv under an MIT license, converts documents with AI‑driven layout and table analysis.",
+        "A study with 1,305 participants showed AI predictions can sway human reasoning, causing many to forgo guaranteed rewards.",
+        "Digital activism uses online platforms for fundraising, lobbying, and organizing, enabling coordinated public campaigns against authorities.",
+        "Early free and open‑source software shared source code with hardware, fostering collaborative bug fixes and feature additions in the 1950s‑60s."
       ]
     },
     "models": [
       "groq:openai/gpt-oss-120b"
     ],
-    "model_failures": 0
+    "model_failures": 1
   },
   "name": "Research Agent",
   "role": "Finds fresh, sourced facts for each lesson (Wikipedia, arXiv, Hacker News, Tavily)",
   "color": "#3b8bd9",
-  "updated": "2026-12-25T17:50:52Z"
+  "updated": "2026-12-25T18:08:00Z"
 }

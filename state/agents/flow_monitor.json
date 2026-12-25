@@ -1,8 +1,56 @@
 {
   "agent": "flow_monitor",
-  "runs": 2,
+  "runs": 3,
   "failures": 0,
   "recent": [
+    {
+      "subject": "run 51825670440",
+      "status": "ok",
+      "started": "2026-12-25T18:08:00Z",
+      "finished": "2026-12-25T18:08:08Z",
+      "seconds": 7.64,
+      "run_id": "51825670440",
+      "error": null,
+      "log": [
+        "4 problems (2 high); 0/1 approved; issues: update #17 failed:video_qa, update #18 junk:no_illustrations, update #14 none:approved, update #20 failed:scriptwriter, update #21 provider:ovh, open provider:groq"
+      ],
+      "decisions": {
+        "stats": {
+          "claimed": 1,
+          "approved": 0,
+          "tokens": 64857,
+          "tokens_per_approved": null,
+          "agents": {
+            "supervisor": 2,
+            "topic_scout": 1,
+            "content_strategist": 1,
+            "research_agent": 1,
+            "copyright_guard": 1,
+            "scriptwriter": 1
+          },
+          "failed_runs": 1,
+          "qa_reels": 0,
+          "model_calls": 19,
+          "model_failures": 17
+        },
+        "problems": [
+          "failed:scriptwriter",
+          "none:approved",
+          "provider:groq",
+          "provider:ovh"
+        ],
+        "issues": [
+          "update #17 failed:video_qa",
+          "update #18 junk:no_illustrations",
+          "update #14 none:approved",
+          "update #20 failed:scriptwriter",
+          "update #21 provider:ovh",
+          "open provider:groq"
+        ]
+      },
+      "models": [],
+      "model_failures": 0
+    },
     {
       "subject": "run 51823607662",
       "status": "ok",
@@ -101,21 +149,21 @@
     }
   ],
   "last": {
-    "subject": "run 51823607662",
+    "subject": "run 51825670440",
     "status": "ok",
-    "started": "2026-12-25T17:50:52Z",
-    "finished": "2026-12-25T17:51:00Z",
-    "seconds": 8.11,
-    "run_id": "51823607662",
+    "started": "2026-12-25T18:08:00Z",
+    "finished": "2026-12-25T18:08:08Z",
+    "seconds": 7.64,
+    "run_id": "51825670440",
     "error": null,
     "log": [
-      "3 problems (2 high); 0/1 approved; issues: update #17 failed:video_qa, update #18 junk:no_illustrations, update #14 none:approved, open failed:scriptwriter, open provider:ovh"
+      "4 problems (2 high); 0/1 approved; issues: update #17 failed:video_qa, update #18 junk:no_illustrations, update #14 none:approved, update #20 failed:scriptwriter, update #21 provider:ovh, open provider:groq"
     ],
     "decisions": {
       "stats": {
         "claimed": 1,
         "approved": 0,
-        "tokens": 43946,
+        "tokens": 64857,
         "tokens_per_approved": null,
         "agents": {
           "supervisor": 2,
@@ -127,20 +175,22 @@
         },
         "failed_runs": 1,
         "qa_reels": 0,
-        "model_calls": 23,
-        "model_failures": 21
+        "model_calls": 19,
+        "model_failures": 17
       },
       "problems": [
         "failed:scriptwriter",
         "none:approved",
+        "provider:groq",
         "provider:ovh"
       ],
       "issues": [
         "update #17 failed:video_qa",
         "update #18 junk:no_illustrations",
         "update #14 none:approved",
-        "open failed:scriptwriter",
-        "open provider:ovh"
+        "update #20 failed:scriptwriter",
+        "update #21 provider:ovh",
+        "open provider:groq"
       ]
     },
     "models": [],
@@ -149,5 +199,5 @@
   "name": "Flow Monitor",
   "role": "Watches every stage; raises failed, skipped or empty steps as one issue each",
   "color": "#d93025",
-  "updated": "2026-12-25T17:51:00Z"
+  "updated": "2026-12-25T18:08:08Z"
 }
