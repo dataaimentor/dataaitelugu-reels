@@ -217,10 +217,15 @@ del{color:var(--del)}
     // first pass keeps clear of everything; second may overlap the presenter cartoon (decoration), never text or caption
     for (const [sl, avoid] of slots.map(x => [x, keep]).concat(slots.map(x => [x, noMasc]))) {
       Object.assign(k.style, sl);
-      const r = k.getBoundingClientRect(), safe = r.left >= sf.left && r.right <= 1080 - sf.right && r.top >= sf.top && r.bottom <= 1920 - sf.bottom;
+      let r = k.getBoundingClientRect();
+      // the tilt and pop make the badge wider than its box: nudge it back inside the safe zone
+      const dx = r.left < sf.left ? sf.left - r.left + 4 : r.right > 1080 - sf.right ? (1080 - sf.right) - r.right - 4 : 0;
+      if (dx) { if (sl.left !== 'auto') k.style.left = (parseFloat(sl.left) + dx) + 'px'; else k.style.right = (parseFloat(sl.right) - dx) + 'px'; r = k.getBoundingClientRect(); }
+      const safe = r.left >= sf.left && r.right <= 1080 - sf.right && r.top >= sf.top && r.bottom <= 1920 - sf.bottom;
       if (safe && !avoid.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) { k.style.opacity = 0; k.style.transform = ''; (window.__memes = window.__memes || []).push({scene: sc.id, placed: true, at: [Math.round(r.left), Math.round(r.top)]}); return; }
     }
-    (window.__memes = window.__memes || []).push({scene: sc.id, placed: false});
+    (window.__memes = window.__memes || []).push({scene: sc.id, placed: false, size: [Math.round(k.getBoundingClientRect().width), Math.round(k.getBoundingClientRect().height)],
+      safe: sf, content: [Math.round(body.top), Math.round(body.bottom)], blockers: keep.map(b => [b.left, b.top, b.right, b.bottom].map(Math.round))});
     k.remove();
   }
 
