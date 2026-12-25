@@ -108,6 +108,9 @@ def check_layout(meta: dict, r: Report) -> None:
             found.append({"scene": p["scene"], "type": p["type"], **i})
     r.add("layout", not found, found[:12] or "all text inside safe zone, readable size, good contrast",
           category="text")
+    memes = meta.get("memes") or []
+    if memes:  # a reaction sticker with no free spot is dropped rather than covering text: worth knowing, not a rejection
+        r.add("meme_stickers", all(m.get("placed") for m in memes), memes, category="text", advisory=True)
 
 
 def check_frames(meta: dict, cfg: dict, r: Report) -> None:

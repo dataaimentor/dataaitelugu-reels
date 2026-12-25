@@ -119,8 +119,8 @@ del{color:var(--del)}
 .masc{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 18px 28px rgba(0,0,0,.35));transform-origin:50% 100%}
 .masc.mb{height:600px;left:-40px;bottom:var(--sb)}
 .masc.mc{height:300px;right:-20px;bottom:var(--sb)}
-/* meme reaction sticker: self-made text badge that pops in on the punchline */
-.stk{position:absolute;z-index:4;right:calc(var(--sr) + 10px);top:calc(var(--st) + 170px);max-width:620px;font:900 max(var(--fmin),58px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.5px;background:var(--accent);color:var(--on-accent);padding:18px 30px;border-radius:22px;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transform-origin:70% 50%;opacity:0;pointer-events:none}
+/* meme reaction sticker: self-made text badge that pops in on the punchline (not the cover's .stk) */
+.meme{position:absolute;z-index:4;right:calc(var(--sr) + 10px);top:calc(var(--st) + 170px);max-width:620px;font:900 max(var(--fmin),58px)/1.05 var(--display);text-transform:uppercase;letter-spacing:.5px;background:var(--accent);color:var(--on-accent);padding:18px 30px;border-radius:22px;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);transform-origin:70% 50%;opacity:0;pointer-events:none}
 .masc.flip{transform:scaleX(-1)}
 .t-cover.mb .body{max-height:calc(1920px - var(--st) - 170px - var(--sb) - 330px)}
 .t-cover .masc.mb{height:540px;bottom:calc(var(--sb) - 250px)}
@@ -195,13 +195,13 @@ del{color:var(--del)}
     Object.entries(v).forEach(([a, b]) => root.style.setProperty(a, b));
     root.className = `l-${d.layout} bg-${d.background} cap-${d.caption_style} logo-${d.logo_corner}`;
     $('#logo').src = spec.logo; $('#series').textContent = '';
-    $('#scenes').innerHTML = spec.scenes.map((s, i) => `<section class="scene t-${s.type} ${s.art ? 'has-art' : ''} ${s.mascot === 'big' ? 'mb' : s.mascot === 'corner' ? 'mc' : ''}" id="sc${i}" style="visibility:hidden">${s.art ? `<div class="art" style="background-image:url('${s.art}')"></div><div class="scrim"></div>` : ''}${s.type === 'cover' && !s.art ? DECOR(s.content) : ''}<div class="body">${BUILD[s.type](s.content)}</div>${s.sticker ? `<div class="stk">${esc(s.sticker)}</div>` : ''}${s.mascot && s.mascot !== 'none' && spec.mascot ? `<img class="masc ${s.mascot === 'big' ? 'mb' : 'mc'}" src="${spec.mascot}" alt="">` : ''}</section>`).join('');
+    $('#scenes').innerHTML = spec.scenes.map((s, i) => `<section class="scene t-${s.type} ${s.art ? 'has-art' : ''} ${s.mascot === 'big' ? 'mb' : s.mascot === 'corner' ? 'mc' : ''}" id="sc${i}" style="visibility:hidden">${s.art ? `<div class="art" style="background-image:url('${s.art}')"></div><div class="scrim"></div>` : ''}${s.type === 'cover' && !s.art ? DECOR(s.content) : ''}<div class="body">${BUILD[s.type](s.content)}</div>${s.sticker ? `<div class="meme">${esc(s.sticker)}</div>` : ''}${s.mascot && s.mascot !== 'none' && spec.mascot ? `<img class="masc ${s.mascot === 'big' ? 'mb' : 'mc'}" src="${spec.mascot}" alt="">` : ''}</section>`).join('');
     return document.fonts.ready.then(() => { document.querySelectorAll('.scene').forEach(sc => { sc.style.visibility = 'visible'; fit(sc); placeSticker(sc); sc.style.visibility = 'hidden'; }); return [...document.querySelectorAll('.scene')].map(s => +s.dataset.k); });
   };
 
   /* Put the sticker where it covers no content and stays in the safe zone; drop it if no place is free. */
   function placeSticker(sc) {
-    const k = sc.querySelector('.stk'); if (!k) return;
+    const k = sc.querySelector('.meme'); if (!k) return;
     const items = [...sc.querySelectorAll('.body .in, .masc')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
     const sf = S.safe, cap = $('#cap').getBoundingClientRect(), top = $('#top').getBoundingClientRect();
     const keep = items.concat(cap.height ? [cap] : [], top.height ? [top] : []);
@@ -211,12 +211,16 @@ del{color:var(--del)}
     for (const y of [body.bottom + 34, body.top - 34 - 120, sf.top + 170, 1920 - sf.bottom - 420]) {
       if (y > 0 && y < 1920) { slots.push({right: Rr, left: 'auto', top: y + 'px', bottom: 'auto'}, {left: L, right: 'auto', top: y + 'px', bottom: 'auto'}); }
     }
+    const masc = [...sc.querySelectorAll('.masc')].map(e => e.getBoundingClientRect());
+    const noMasc = keep.filter(b => !masc.some(m => m.left === b.left && m.top === b.top && m.width === b.width));
     k.style.opacity = 1; k.style.transform = 'rotate(-7deg) scale(1.28)';  // worst case: biggest point of the pop
-    for (const sl of slots) {
+    // first pass keeps clear of everything; second may overlap the presenter cartoon (decoration), never text or caption
+    for (const [sl, avoid] of slots.map(x => [x, keep]).concat(slots.map(x => [x, noMasc]))) {
       Object.assign(k.style, sl);
       const r = k.getBoundingClientRect(), safe = r.left >= sf.left && r.right <= 1080 - sf.right && r.top >= sf.top && r.bottom <= 1920 - sf.bottom;
-      if (safe && !keep.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) { k.style.opacity = 0; k.style.transform = ''; return; }
+      if (safe && !avoid.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) { k.style.opacity = 0; k.style.transform = ''; (window.__memes = window.__memes || []).push({scene: sc.id, placed: true, at: [Math.round(r.left), Math.round(r.top)]}); return; }
     }
+    (window.__memes = window.__memes || []).push({scene: sc.id, placed: false});
     k.remove();
   }
 
@@ -244,7 +248,7 @@ del{color:var(--del)}
     ins.forEach(e => { const k = +e.dataset.i, at = 0.05 + k * step; const x = ease((local - at) / dur, S.design.motion); e.style.opacity = Math.max(0, Math.min(1, x * 1.3)); e.style.transform = `translateY(${(1 - x) * 40}px)`; });
     if (s.type === 'replace') { const into = Math.max(0, local - sp0); cur.querySelector('.x').style.setProperty('--x', Math.min(1, into / 0.5)); cur.querySelector('.arr').style.setProperty('--a', ease((into - 0.6) / 0.6, 'calm')); }
     if (s.type === 'terminal') { const tm = cur.querySelector('.term'), cmd = tm.dataset.cmd, typeEnd = sp0 + spd * 0.45, n = Math.round(cmd.length * Math.max(0, Math.min(1, (local - sp0 * 0.5) / Math.max(.5, typeEnd)))); tm.querySelector('.typed').textContent = cmd.slice(0, n); const outs = tm.querySelectorAll('.outl'); outs.forEach((o, j) => o.style.opacity = local > typeEnd + 0.3 + j * 0.45 ? 1 : 0); tm.querySelector('.cur').style.opacity = n < cmd.length || Math.floor(local * 2) % 2 ? 1 : 0; }
-    const stk = cur.querySelector('.stk');
+    const stk = cur.querySelector('.meme');
     if (stk) { const at = sp0 + spd * 0.55, x = Math.max(0, Math.min(1, (local - at) / 0.35)), pop = x < 1 ? 1.25 - 0.25 * Math.cos(x * Math.PI * 2.5) * (1 - x) : 1;
       stk.style.opacity = x > 0 ? 1 : 0; stk.style.transform = `rotate(${-7 + 3 * Math.sin(local * 3)}deg) scale(${x > 0 ? pop * Math.min(1, x * 3) : 0.2})`; }
     const art = cur.querySelector('.art');

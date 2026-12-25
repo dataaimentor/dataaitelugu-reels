@@ -142,6 +142,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
             page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
             page.goto(TEMPLATE.as_uri(), wait_until="load")
             fit_k = page.evaluate("s => window.initReel(s)", spec)
+            memes = page.evaluate("window.__memes || []")  # where each reaction sticker went (or why it was dropped)
             for f in range(frames):
                 t = f / fps
                 page.evaluate(f"window.renderAtTime({t:.4f})")
@@ -167,7 +168,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
                     "-shortest", str(final)], check=True)
     video_only.unlink(missing_ok=True)
     meta = {"duration": round(total, 2), "frames": frames, "fps": fps, "timings": timings,
-            "fit_k": fit_k, "probes": probes, "video": str(final), "cover": str(cover),
+            "fit_k": fit_k, "memes": memes, "probes": probes, "video": str(final), "cover": str(cover),
             "voice_track": str(master), "voice_only": str(out_dir / "_audio" / "voice.wav"),
             "bed_track": str(out_dir / "_audio" / "bed.wav"), "voice_engine": voice_info["engine"],
             "voice_tried": voice_info.get("tried", []), "voice_reference": voice_info.get("reference"),
