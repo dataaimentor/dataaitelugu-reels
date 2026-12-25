@@ -121,3 +121,7 @@ Workflow permissions: Settings → Actions → read and write. Run **Check Insta
 ## Setup check
 
 Actions > **Setup check** > Run workflow. It lists which secrets are set (never their values), checks the Instagram token and its permissions, IndicF5 access with HF_TOKEN, every model key, and the voice clip. It posts nothing.
+
+## Sample reel
+
+Actions > **Sample reel (not posted)** > Run workflow renders one 10-second reel in your cloned voice (IndicF5 with the VOICE_REF_B64 secret), runs Video QA and attaches the MP4 to the run under Artifacts. It posts nothing.
