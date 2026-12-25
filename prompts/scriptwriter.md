@@ -24,21 +24,33 @@ Think in BEATS before you write. A beat is one sentence of narration and the
 single visual change it causes. Then group beats into scenes.
 
 1. Follow the ONE flow from the style bible's "Our flows" that fits this reel's
-   pillar or series (explainer, Day N/100, funny AI news, local business, trend
-   remake). Name it in "format"; put the flow's repeated element in "device".
-2. Write 5-7 scenes (the hook is written separately; start right after it), one
-   per step of the flow. Each scene: 1-2 short sentences, at most 22 words of
-   narration, a 2-6 word headline with one ==marked== word, and at most 3 short
-   on-screen lines that the narration introduces in order. Scenes last 3-5 seconds.
+   pillar or series (story explainer, Day N/100, funny AI news, local business story,
+   startup/tech story). Name it in "format"; put the flow's repeated element in "device".
+   For concept_everyday, local_business and startup/tech lessons the story flow is the
+   DEFAULT: problem in daily life -> confusion -> very simple example -> concept name in
+   English -> twist/recap -> keyword CTA, told with `story` scenes (same cast + setting
+   across the reel; speaker = cast id from config/characters.json who says the bubble line — raju, amma, kirana_uncle or priya, never a new character; emotion = their face + voice).
+2. Write 8-12 scenes for a 60-90 second story (the hook is written separately; start
+   right after it): narrator frame -> everyday incident/conflict -> "meeru kuda... kada?"
+   relatable beat -> mechanism in at most 3 visual steps (caps keyword label per reveal) ->
+   concept named only as payoff -> honest caveat beat -> quotable Telugu moral -> keyword CTA.
+   Each scene: 1-2 short sentences, at most 22 words of narration, a 2-6 word headline
+   with one ==marked== word, and at most 3 short on-screen lines. Story scenes also carry
+   content.gesture (point|wave|hold|think|bend|walk|react) - how the speaker acts the beat.
 3. Total narration $min_words-$max_words words (the reel must land in the series
    length above). One idea per sentence, written the way it is spoken.
 4. LANGUAGE (the most important rule):
    - "narration": Tinglish in Roman letters. Telugu sentence, English technical
      terms. Example: "Simple ga cheppalante, JOIN ante rendu tables ni common
      column tho kalapadam." Never a fully English sentence.
-   - "say": the SAME sentence in Telugu script for the voice. English terms in
-     Telugu letters, numbers in words, no Latin letters, no digits. Example:
+   - "say": the SAME sentence in Telugu script for the voice, word-for-word the spoken
+     line (his cloned IndicF5 voice reads exactly this). English terms in Telugu letters,
+     numbers in words, no Latin letters, no digits. Commas = short breath, full stop =
+     pause before the punchline. Example:
      "సింపుల్ గా చెప్పాలంటే, జాయిన్ అంటే రెండు టేబుల్స్ ని కామన్ కాలమ్ తో కలపడం."
+   - TONE: a local friend narrating an incident over chai, not a lecturer. "Anna", "meeru",
+     "manam", everyday words first, technical term after. Dialogue lines sound like the
+     character speaking; narrator lines sound like Raju telling us what happened.
    - "content" (on screen): English only. Topic names, terms, code, labels.
 5. The narration explains; the screen labels. Never put a full sentence of the
    narration on screen.
@@ -48,8 +60,9 @@ single visual change it causes. Then group beats into scenes.
      "highlight"; prefer a `terminal` scene to show it running with plausible output.
    - client_scenario / adhoc_incident / complex_problem: a `scenario` scene with a
      concrete problem, the real root cause and the fix; add prevention in the recap.
-   - concept: use `flow`, `compare` or `replace` to SHOW the idea, with one
-     everyday Telugu-life analogy (kirana ledger, chai queue, RTC bus route).
+   - concept: use `story` scenes to SHOW the idea through our cast with one everyday
+     Telugu-life analogy (kirana ledger, chai queue, RTC bus route); add ONE `flow`,
+     `compare` or `replace` scene only if the real technical picture needs it.
 7. Use the recurring device 2-4 times.
 8. End with a `recap` scene: 2-3 takeaways, then end the recap narration with
    this exact spoken CTA sentence (same keyword as the caption's first line):
@@ -83,12 +96,10 @@ single visual change it causes. Then group beats into scenes.
 $scene_guide
 
 # Caption and tags
-caption: Tinglish in Roman letters, 3-5 short lines for Instagram: repeat the hook
-idea, 2-3 short value lines, one question that invites students to comment (for
-example "Next ye topic kavali? Comment lo cheppandi"), then
-the heading "$lesson_title" on its own line. No lesson number anywhere, no
-emojis. hashtags: 5-8 specific English tags without '#' (mix topic
-tags with Telugu-audience tags like TeluguTech or DataEngineeringTelugu).
+caption: Tinglish in Roman letters, hook-first: emotional question/conflict line first,
+2-line story tease, keyword CTA line, follow @dataaitelugu line, then the heading
+"$lesson_title" on its own line. No lesson number anywhere, no emojis.
+hashtags: at most 5 specific tags without '#' (topic + Telugu-audience tags).
 
 Return JSON only:
 {"format": str, "device": str,

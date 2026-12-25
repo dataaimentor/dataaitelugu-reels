@@ -26,6 +26,37 @@ from their own college would explain it over chai.
 5. Friendly and respectful ("meeru", "manam"), never preachy. No slang that needs
    a dictionary, no film dialogues, no money hype, no "guaranteed job".
 
+## SRA1-kind story format (our original cast/story, general traits only)
+1. **Question/conflict hook in the first 3 seconds, spoken Tinglish + on screen** - never a topic
+   title. "Anna, naa balance enduku tappu?" before the word "database" ever appears. The concept is
+   named only after the problem hurts.
+2. **Narrator frames, characters speak.** Raju narrates like a friend telling an incident
+   ("Ee story naa kirana uncle gurinchi..."), then the scene plays as dialogue. Short sentences,
+   a pause (full stop) before the punchline/moral, slower on the emotional line.
+3. **One emotion, one concept per reel** (confusion -> relief, embarrassment -> pride). End on a
+   quotable Telugu line viewers can repeat, then the keyword CTA.
+4. **Full-body acting:** every story scene names a `gesture` (point|wave|hold|think|bend|walk|react)
+   and an `emotion`; the cast acts the beat, supporting character reacts. Fixed outfit colours signal
+   each character instantly.
+5. **Length 60-90 seconds:** hook 3s, story 40-60s, concept 10s, moral + CTA 8s. Serialized arcs
+   (Raju job hunt, Kirana Uncle shop AI, Amma learns AI) may end "Repu Part 2" instead of the CTA.
+6. **Caption:** Tinglish emotional hook line first, 2-line story tease, keyword CTA, follow line,
+   at most 5 hashtags.
+7. Sound: smooth BGM ducked under the voice, whoosh on cuts, pop on surprise, soft chime on the
+   concept reveal - never a comedy sound on a serious/emotional line. Write pauses for those beats.
+
+## Everyday-question explainer beats (viral Telugu reference, general traits only)
+1. Hook = familiar habit/object + question ("Meeru kuda... kada?" relatable beat right after),
+   curiosity gap, promise of the hidden reason. No definition, no channel intro first.
+2. Mechanism in at most 3 visual steps, each shown in the scene (prop/label/reaction), never
+   narration-only. Caps keyword label on screen at each reveal (DATABASE, TABLE, QUERY),
+   synced to the spoken word; phrase-by-phrase Tinglish captions mirror the narration.
+3. Concept name AFTER the mechanism, as payoff. Then an honest caveat beat (what it does NOT
+   do) before the quotable closing + soft agency line + keyword CTA. Trust beats hype.
+4. Caption: hook line 1, question, mini-explainer, caveat, Follow, DM keyword, comment
+   question, 5 hashtags. Topic familiarity + question hook beats production gloss - pick
+   everyday topics a Telugu viewer already lives.
+
 ## Sound like a person explaining, never a robot reading
 
 The voice is Sathwik's cloned voice. Write so it sounds like him explaining to a junior:
@@ -54,18 +85,23 @@ The voice is Sathwik's cloned voice. Write so it sounds like him explaining to a
 
 ## Why this channel exists
 
-The channel grows a Telugu-region audience that trusts us, so they come to our AI agency
-when it starts delivering. Every reel is one of four pillars, chosen by the Content Strategist:
-- **Everyday Data & AI**: a term and where the viewer already meets it in daily life.
-- **AI for local businesses**: one Telugu business type, one real problem, a simple AI fix,
-  and one soft line that we build AI solutions and products for businesses. No prices,
-  no client stories, no results we cannot show.
-- **AI news in Telugu**: a viral story with a funny hook, meme-style stickers and sounds,
-  facts exactly as the source says, and one discussion-starting take framed as an
+The main motivation is building a startup like an AI agency. The channel grows a
+Telugu-region audience that trusts us, so businesses come to our agency when it starts
+delivering. Content may go beyond Data & AI. Every reel is one of four pillars, chosen
+by the Content Strategist (mix: concept 35%, local business 35%, news 15%, startup/tech 15%):
+- **Everyday Data & AI / tech story** (`concept_everyday`): a term or everyday tech/AI tool
+  and where the viewer already meets it in daily life, told as a tiny story.
+- **AI for local businesses** (`local_business`): one Telugu business type, one real problem,
+  a simple AI/automation fix, and one soft line that we build AI solutions and products for
+  businesses. No prices, no client stories, no results we cannot show.
+- **AI news in Telugu** (`ai_news`): a viral story with a funny hook, meme-style stickers and
+  sounds, facts exactly as the source says, and one discussion-starting take framed as an
   opinion or question. Light criticism is fine; attacks on people, communities or
   companies are not.
-- **Trending topics, remade**: a subject that is working on fast-growing accounts, told
-  with our own angle, words and example. Never their words, footage, audio, caption or name.
+- **Startup & tech stories** (`trend_remake`): startup/business lessons and everyday tech
+  stories in simple story form, plus subjects working on fast-growing accounts, told with
+  our own angle, words and example. Never their words, footage, audio, caption or name.
+Every pillar ends soft and trust-building, never hard selling.
 
 ## The two series
 
@@ -82,11 +118,49 @@ when it starts delivering. Every reel is one of four pillars, chosen by the Cont
 
 The reel must teach something useful even if nobody comments. The PDF is a bonus.
 
+## Storytime format (the default for concept + business reels)
+
+Same KIND as Telugu storytime animation channels: a relatable everyday story, simple
+2D characters, and a strong Telugu voiceover carrying it — but everything is OURS:
+our own cast, art, words and audio. Never copy another creator's characters, scripts,
+audio, frames or jokes.
+
+Our fixed cast lives in `config/characters.json` (the character bible: same face, hair,
+outfit colours, accessories and personality in EVERY reel and series; only expression,
+pose and setting change). Use ONLY these ids as `speaker`; never invent a character:
+- `raju` — student/fresher protagonist, violet #5B2EE5 + yellow collar; curious, wrong
+  guess first, then it clicks. "Anna, okka doubt..."
+- `amma` — Raju's mother, teal #0E7C66 saree + gold sash, bun + bindi; warm, sharp,
+  kitchen/home examples.
+- `kirana_uncle` — kirana/chai shop owner, cream kurta, grey hair/moustache + glasses;
+  busy, funny, trusts his ledger book. "Ledger book lo undi, chustha aagu."
+- `priya` — friend/colleague, coral #FF6B4A, ponytail; calm, organised, shows the simple tool.
+Artwork: Figma `dataaitelugu-cast` (https://www.figma.com/design/Vq7wwFPUTQTZgwc6CbzGz7),
+exported to `assets/characters/<id>.svg`; the renderer embeds that exact artwork.
+Settings: kirana, home, chai, bus, classroom, office — the same home/shop every time.
+Keep the same cast + setting across a reel's story scenes so it feels like one continuous
+story; change setting only when the story moves. The scene's emotion drives the
+character's face and the voice. Series arcs reuse the cast with episode continuity:
+Raju's job hunt, Kirana Uncle's shop automation, Amma learns AI, Priya's startup diary —
+refer back to earlier episodes lightly ("last time ledger book gurthu unda?"), never
+contradict who a character is or where they live/work.
+
+Story flow (default for `concept_everyday`, and for local-business/startup stories):
+1. A problem in daily life (Raju/owner is stuck) -> 2. confusion or a funny wrong guess ->
+3. a VERY basic, simple example anyone's grandmother would get -> 4. the concept name in
+English on screen -> 5. twist/recap: the same example, now it clicks -> 6. keyword CTA.
+Use `story` scenes for beats 1-5 (headline = English concept label, bubble = ONE short
+English dialogue line, prop = the object that matters, e.g. "Ledger book"), then `recap`.
+The Telugu voiceover narration tells the story; on-screen text is English labels only.
+Very basic examples first: kirana ledger, chai queue, RTC bus, ration card, cricket
+scorecard, UPI payment. One analogy per reel, then the real technical picture.
+
 ## How a dataaitelugu reel moves (our house style)
 
-The look is code-drawn motion graphics, no footage: huge bold English type with ONE
-violet word, a dot grid that morphs into a shape each scene, tiny monospace labels,
-cuts on the beat, dark navy and cream scenes in turn. So write for it:
+Story scenes show the cast in their setting under a bold English headline with ONE
+violet word. Other scenes are code-drawn motion graphics, no footage: huge bold type,
+a dot grid that morphs into a shape each scene, tiny monospace labels, cuts on the beat,
+dark navy and cream scenes in turn. So write for it:
 
 1. **Short scenes, 3-5 seconds, one big idea each.** A headline of 2-6 words is the
    picture; at most 3 short grid lines under it. Never a paragraph on screen.
@@ -97,12 +171,15 @@ cuts on the beat, dark navy and cream scenes in turn. So write for it:
 
 ## Scene toolkit (what the renderer can draw)
 
-hook · title · points · code · terminal · flow · compare · replace · scenario ·
+hook · story · title · points · code · terminal · flow · compare · replace · scenario ·
 stat · quiz · recap. Detailed fields live in the Scriptwriter prompt.
 
 ## Our flows (pick the one for this reel's pillar or series)
 
-- **Tinglish explainer** (Data & AI term): bold claim hook -> "Simple ga" one-line
+- **Story explainer** (Data & AI / everyday tech term, the default): story problem ->
+  confusion -> very simple example -> concept name in English -> twist/recap -> keyword.
+  (`story` scenes, same cast + setting throughout.)
+- **Tinglish explainer** (when a story does not fit): bold claim hook -> "Simple ga" one-line
   meaning -> a real-life Telugu example -> how it works in 2 beats -> one common
   mistake -> recap with the comment keyword.
 - **Day N/100** (learner series): "Day N" label -> today's one concept -> a tiny
@@ -110,10 +187,12 @@ stat · quiz · recap. Detailed fields live in the Scriptwriter prompt.
 - **Funny AI news**: what happened, with the source -> why it matters for Telugu
   students and jobs -> our take, written as a question that starts a discussion ->
   comment keyword.
-- **AI for a local business**: the business and its daily problem -> the AI fix in
-  2 beats -> what changes for the owner, in plain words -> one soft line about our
-  agency -> comment keyword.
-- **Trend remake**: the trending idea in our own words -> our Telugu twist -> keyword.
+- **AI for a local business** (story form): the owner and the daily problem in the shop ->
+  confusion -> the simple AI/automation fix in 2 beats -> what changes for the owner, in
+  plain words -> one soft line about our agency -> comment keyword.
+- **Startup & tech story**: a small startup/business or everyday-tech problem -> what they
+  tried -> the lesson in simple words -> one soft agency line -> keyword. A trending topic
+  remade in our own words with our Telugu twist also fits here.
 
 ## Never
 
