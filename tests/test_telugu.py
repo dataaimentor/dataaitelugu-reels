@@ -525,3 +525,23 @@ class AudioFeelTests(TempState):
         self.assertFalse(run(self._speechlike(gaps=False), quiet_bed)["voice_natural"])
         self.assertFalse(run(good, (0.3 * np.sin(np.arange(good.size) / 30)).astype(np.float32))["bgm_level"])
         self.assertFalse(run(good, np.zeros_like(good))["bgm_level"])  # no BGM at all
+
+
+class ReferenceTrimTests(TempState):
+    def test_long_clip_is_cut_at_its_quietest_moment(self):
+        sr = 24000
+        t = np.arange(int(sr * 15)) / sr
+        a = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+        a[int(sr * 7.2):int(sr * 7.5)] = 0.0  # the pause between two sentences
+        p = self.tmp / "ref.wav"
+        sf.write(p, a, sr)
+        got = tts.trim_reference(p, 9.0)
+        self.assertTrue(7.1 < got < 7.6, got)
+        b, _ = sf.read(p)
+        self.assertAlmostEqual(len(b) / sr, got, places=2)
+
+    def test_short_clip_is_left_alone(self):
+        sr = 24000
+        p = self.tmp / "short.wav"
+        sf.write(p, np.full(sr * 6, 0.2, dtype=np.float32), sr)
+        self.assertAlmostEqual(tts.trim_reference(p, 9.0), 6.0, places=2)

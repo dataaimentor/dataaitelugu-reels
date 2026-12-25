@@ -312,7 +312,8 @@
         "voice": "en_US-lessac-medium",
         "note": "Used only when Kokoro fails: Piper (MIT, CPU). Voices from huggingface.co/rhasspy/piper-voices."
       },
-      "kokoro_speed": 1.1
+      "kokoro_speed": 1.1,
+      "max_ref_sec": 9
     },
     "asr": {
       "engine": "faster-whisper",

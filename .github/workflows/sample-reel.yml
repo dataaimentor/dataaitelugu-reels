@@ -17,11 +17,12 @@ permissions:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     env:
       AGENT_LLM: fake
       AGENT_OUT: out
       VOICE_ENGINES: ${{ inputs.voices || 'indicf5' }}
+      VOICE_BUDGET_SECONDS: "3000"  # IndicF5 on a 4-core CPU is slow; a sample may take a while
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
       VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}

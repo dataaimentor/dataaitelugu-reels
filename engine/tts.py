@@ -304,7 +304,31 @@ def prepare_reference(work: Path) -> tuple[Path | None, str]:
     if proc.returncode != 0 or not ref.exists() or ref.stat().st_size < 48_000:
         print(f"[tts] voice reference could not be cleaned: {proc.stderr[-200:]}", flush=True)
         return None, ""
-    return ref, os.environ.get("VOICE_REF_TEXT", "").strip()
+    text = os.environ.get("VOICE_REF_TEXT", "").strip()
+    if not text:  # words unknown: Whisper writes them, so the clip can be cut to a shorter, faster reference
+        trim_reference(ref, float(tts_cfg().get("max_ref_sec", 9)))
+    return ref, text
+
+
+def trim_reference(ref: Path, max_sec: float) -> float:
+    """Cut a long reference clip at its quietest moment before max_sec.
+
+    IndicF5 redoes the whole reference on every line, so a 15 s clip costs far more CPU time
+    than an 8 s one. Only used when VOICE_REF_TEXT is unset, because the words must match the clip."""
+    a, sr = sf.read(ref, dtype="float32")
+    a = a.reshape(-1) if a.ndim == 1 else a.mean(axis=1)
+    if max_sec <= 0 or a.size <= sr * max_sec:
+        return a.size / sr
+    lo, hi, hop = int(sr * max(3.0, max_sec - 3.0)), int(sr * max_sec), int(sr * 0.02)
+    win = a[lo:hi]
+    frames = win[: win.size // hop * hop].reshape(-1, hop)
+    cut = lo + int(np.argmin((frames ** 2).mean(axis=1))) * hop + hop // 2
+    fade = min(int(sr * 0.03), cut)
+    out = a[:cut].copy()
+    out[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+    sf.write(ref, out, sr)
+    print(f"[tts] reference clip cut from {a.size / sr:.1f}s to {cut / sr:.1f}s", flush=True)
+    return cut / sr
 
 
 def _kokoro_te(text: str, voice: str, speed: float | None = None) -> tuple[np.ndarray, int]:
@@ -329,8 +353,8 @@ def _run_cli(engine: str, jobs: list[dict], work: Path, ref: Path | None, ref_te
     cmd = [py, str(CLI), "--mode", engine, "--jobs", str(jf), "--budget", str(budget)]
     if ref is not None:
         cmd += ["--ref", str(ref), "--ref-text", ref_text]
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=budget + 300)
+    try:  # progress lines show live in the log; errors are kept for the message
+        proc = subprocess.run(cmd, stdout=None, stderr=subprocess.PIPE, text=True, timeout=budget + 300)
     except subprocess.TimeoutExpired as exc:
         raise VoiceError(f"{engine} timed out after {budget + 300:.0f}s") from exc
     if proc.returncode != 0:

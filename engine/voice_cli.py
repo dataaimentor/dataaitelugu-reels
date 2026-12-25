@@ -79,9 +79,11 @@ def indicf5(jobs: list[dict], ref: Path, ref_text: str, budget: float) -> None:
     from transformers import AutoModel
     started = time.monotonic()
     ref_text = ref_text.strip() or transcribe(ref)
+    print(f"indicf5: reference words ready ({time.monotonic() - started:.0f}s): {ref_text[:120]}", flush=True)
     if len(ref_text.split()) < 3:
         raise RuntimeError("could not get the reference clip's words (set VOICE_REF_TEXT)")
     model = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True, low_cpu_mem_usage=False)
+    print(f"indicf5: model loaded ({time.monotonic() - started:.0f}s)", flush=True)
     for n, job in enumerate(jobs):
         pieces = []
         for sent in sentences(job["text"]):
@@ -90,7 +92,9 @@ def indicf5(jobs: list[dict], ref: Path, ref_text: str, budget: float) -> None:
             r, rt = (job["ref"], job.get("ref_text") or "") if job.get("ref") else (str(ref), ref_text)
             if job.get("ref") and len(rt.split()) < 3:
                 rt = transcribe(Path(r))
+            t0 = time.monotonic()
             a = np.asarray(model(sent, ref_audio_path=r, ref_text=rt))
+            print(f"indicf5: line {n + 1} sentence took {time.monotonic() - t0:.0f}s", flush=True)
             if a.dtype == np.int16:
                 a = a.astype("float32") / 32768.0
             pieces += [a.astype("float32").reshape(-1), gap_after(sent, SR)]
