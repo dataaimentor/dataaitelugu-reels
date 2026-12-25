@@ -540,4 +540,41 @@ class SampleReelScriptTests(TempState):
         for s in [mod.HOOK] + mod.SCENES:
             TG.check_say(s["say"], s["type"])
         scriptwriter.check_extras(mod.SCENES, {"key_points": []})
-        self.assertGreaterEqual(len({s.get("emotion") for s in [mod.HOOK] + mod.SCENES}), 3)
+        self.assertGreaterEqual(len({s.get("emotion") for s in [mod.HOOK] + mod.SCENES}), 2)
+        lines = [s["narration"] for s in [mod.HOOK] + mod.SCENES]
+        self.assertLessEqual(sum(l.count("?") for l in lines), 1)
+        self.assertLessEqual(sum(l.count("!") for l in lines), 1)
+
+
+class VoiceLikeHimTests(TempState):
+    def _voice(self, hz, sec=6.0, swing=0.0):
+        t = np.arange(int(24000 * sec)) / 24000
+        f = hz * 2 ** (swing / 12 * np.sin(2 * np.pi * 0.5 * t))
+        phase = 2 * np.pi * np.cumsum(f) / 24000
+        env = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 4 * t))  # four "syllables" a second
+        return (0.3 * np.sin(phase) * env).astype(np.float32)
+
+    def test_profile_and_comparison(self):
+        ref = FX.voice_profile(self._voice(120))
+        self.assertAlmostEqual(ref["median_hz"], 120, delta=4)
+        a = store.config()["audio"]
+        ok, d = video_qa.like_reference(FX.voice_profile(self._voice(122)), ref, a)
+        self.assertTrue(ok, d)
+        ok, d = video_qa.like_reference(FX.voice_profile(self._voice(160)), ref, a)  # pitched up ~5 semitones
+        self.assertFalse(ok)
+        self.assertGreater(d["pitch_shift_st"], 4)
+        self.assertEqual(video_qa.like_reference(None, ref, a)[0], True)
+
+    def test_calm_punctuation_and_soft_moods(self):
+        self.assertLess(tts.MOOD["excited"][0], 1.05)
+        seen = {}
+
+        def fake_cli(engine, jobs, work, ref, ref_text, budget):
+            seen["texts"] = [j["text"] for j in jobs]
+            for j in jobs:
+                sf.write(j["out"], self._voice(120, 1.5), 24000)
+        scenes = [{"narration": "Wow!", "say": "వావ్!", "emotion": "excited"}, {"narration": "Ok.", "say": "సరే.", "emotion": "calm"}]
+        with mock.patch.dict(os.environ, {"VOICE_ENGINES": "indicf5"}), mock.patch.object(tts, "_run_cli", fake_cli), \
+                mock.patch.object(tts, "_kokoro_te", lambda t, v, speed=None: (self._voice(120, 2.0), 24000)):
+            tts.voice_reel(scenes, self.tmp / "v", {"engines": ["indicf5"], "indicf5_calm_punctuation": True})
+        self.assertEqual(seen["texts"], ["వావ్.", "సరే."])

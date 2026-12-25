@@ -10,6 +10,9 @@ on:
         description: "Voice order (indicf5 = your voice only; indicf5,kokoro = fall back to Kokoro)"
         default: indicf5
         required: false
+      ref_text:
+        description: "Optional: the exact words of your voice clip's first part (else the VOICE_REF_TEXT secret or variable)"
+        required: false
 
 permissions:
   contents: read
@@ -26,7 +29,7 @@ jobs:
       VOICE_BUDGET_SECONDS: "3000"  # IndicF5 on a 4-core CPU is slow; a sample may take a while
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       VOICE_REF_B64: ${{ secrets.VOICE_REF_B64 }}
-      VOICE_REF_TEXT: ${{ secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
+      VOICE_REF_TEXT: ${{ inputs.ref_text || secrets.VOICE_REF_TEXT || vars.VOICE_REF_TEXT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

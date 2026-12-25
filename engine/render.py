@@ -172,6 +172,7 @@ def render(plan: dict, out_dir: Path, cfg: dict, use_tts: bool = True) -> dict:
             "voice_track": str(master), "voice_only": str(out_dir / "_audio" / "voice.wav"),
             "bed_track": str(out_dir / "_audio" / "bed.wav"), "voice_engine": voice_info["engine"],
             "voice_tried": voice_info.get("tried", []), "voice_reference": voice_info.get("reference"),
-            "voice_moods": voice_info.get("moods", []), "mood_references": voice_info.get("mood_references", [])}
+            "voice_moods": voice_info.get("moods", []), "mood_references": voice_info.get("mood_references", []),
+            "voice_reference_profile": voice_info.get("reference_profile")}
     (out_dir / "render.json").write_text(json.dumps(meta, indent=2))
     return meta

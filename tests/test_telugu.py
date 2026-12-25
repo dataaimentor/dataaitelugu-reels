@@ -516,7 +516,7 @@ class AudioFeelTests(TempState):
             r = video_qa.Report()
             video_qa.check_audio_feel({"voice_only": str(self.tmp / "v.wav"), "bed_track": str(self.tmp / "b.wav"),
                                        "voice_engine": "indicf5"}, cfg, r)
-            return {c["check"]: c["ok"] for c in r.checks if not c["advisory"]}
+            return {c["check"]: c["ok"] for c in r.checks if not c["advisory"] and not c.get("skipped")}
 
         good = self._speechlike()
         quiet_bed = (0.01 * np.sin(np.arange(good.size) / 30)).astype(np.float32)
