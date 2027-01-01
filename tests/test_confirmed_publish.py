@@ -11,20 +11,24 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-# Stub agents.meta_publish so these tests never import the reel pipeline.
-_agents = types.ModuleType("agents")
-_agents.__path__ = []
-_meta = types.ModuleType("agents.meta_publish")
+# Use the real agents.meta_publish when present (CI / repo checkout) so the
+# error class matches what confirmed_publish imports at runtime; stub it only
+# when running this file outside the repo. Never overwrite a real module:
+# that would poison later test modules in the same unittest process.
+try:
+    from agents.meta_publish import MetaPublishError
+except ImportError:
+    _agents = types.ModuleType("agents")
+    _agents.__path__ = []
+    _meta = types.ModuleType("agents.meta_publish")
 
+    class MetaPublishError(RuntimeError):
+        pass
 
-class MetaPublishError(RuntimeError):
-    pass
-
-
-_meta.MetaPublishError = MetaPublishError
-_meta.MetaPublisher = object
-sys.modules.setdefault("agents", _agents)
-sys.modules["agents.meta_publish"] = _meta
+    _meta.MetaPublishError = MetaPublishError
+    _meta.MetaPublisher = object
+    sys.modules.setdefault("agents", _agents)
+    sys.modules.setdefault("agents.meta_publish", _meta)
 
 _spec = importlib.util.spec_from_file_location(
     "confirmed_publish",
