@@ -3,20 +3,20 @@ name: Confirmed carousel publish (Data AI Telugu)
 # Sai Pavan's Confirmed-folder daily carousel (Mon-Sat) + Sunday recap for
 # @dataaitelugu. Separate from the reel pipeline (publish.yml / AUTO_PUBLISH,
 # which stays off). Scheduled publishing here is gated by the repo variable
-# CONFIRMED_AUTO_PUBLISH=true; until then only the 7:30 IST prep/check runs
+# CONFIRMED_AUTO_PUBLISH=true; until then only the 7:27 IST prep/check runs
 # and manual dry runs are possible. See docs/CONFIRMED_PUBLISHING.md.
 #
 # Times are UTC cron; IST = UTC+5:30.
-#   02:00 UTC = 07:30 IST prep/check (validate only, never publishes)
-#   02:30 UTC = 08:00 IST publish
-#   03:30 UTC = 09:00 IST retry (only if today's item is not live)
-#   04:30 UTC = 10:00 IST final retry (only if today's item is not live)
+#   01:57 UTC = 07:27 IST prep/check (validate only, never publishes)
+#   02:27 UTC = 07:57 IST publish
+#   03:27 UTC = 08:57 IST retry (only if today's item is not live)
+#   04:27 UTC = 09:57 IST final retry (only if today's item is not live)
 on:
   schedule:
-    - cron: "0 2 * * *"
-    - cron: "30 2 * * *"
-    - cron: "30 3 * * *"
-    - cron: "30 4 * * *"
+    - cron: "57 1 * * *"
+    - cron: "27 2 * * *"
+    - cron: "27 3 * * *"
+    - cron: "27 4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -47,7 +47,7 @@ jobs:
     # start; the step below decides dry-run vs real publish.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.schedule == '0 2 * * *' ||
+      github.event.schedule == '57 1 * * *' ||
       vars.CONFIRMED_AUTO_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -82,8 +82,8 @@ jobs:
           MODE=publish; DRY=""
           if [ "$EVENT_NAME" = "schedule" ]; then
             case "$SCHEDULE" in
-              "0 2 * * *") MODE=prep ;;
-              "30 2 * * *") MODE=publish ;;
+              "57 1 * * *") MODE=prep ;;
+              "27 2 * * *") MODE=publish ;;
               *) MODE=retry ;;
             esac
           else
